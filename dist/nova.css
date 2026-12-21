@@ -1,4 +1,4 @@
-/* 6.0: accessible catalogue tools, optimized for twenty-five worlds. */
+/* Catalogue search, filtering, and touch-sized interaction. */
 .nova-tools{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
 .nova-search{display:flex;align-items:center;gap:11px;flex:1;min-width:130px;min-height:46px;padding:0 14px;border:1px solid #ffffff24;border-radius:14px;background:#101f2e;color:#9db6c6}
 .nova-search span{font-size:25px;line-height:1}.nova-search input{min-width:0;flex:1;padding:11px 0;border:0;background:transparent;color:#edf5ff;font:500 14px system-ui,sans-serif;outline:none}.nova-search:focus-within{border-color:var(--theme-accent);box-shadow:0 0 0 2px #e6c28c18}.nova-search input::placeholder{color:#8296a8}.nova-search input::-webkit-search-cancel-button{display:none}.nova-search button{background:transparent;color:#b7cbd6;font-size:24px;line-height:1;padding:4px}
@@ -16,3 +16,12 @@
 
 /* Original fantasy crest; text fallback remains in the DOM. */
 .mark .logo{background-image:var(--frontier-crest);background-size:contain;background-position:center;background-repeat:no-repeat;color:transparent;background-color:transparent;box-shadow:none}
+
+/* 8.0 · map collection filters and compact mobile controls. */
+.map-tools{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:14px 0 9px;padding:9px 12px;background:#142436;border:1px solid #ffffff22;border-radius:12px}
+.map-tools label{color:#b8cfe1;font-size:13px}
+.map-tools select{border:1px solid #c8def42b;background:#25374c;color:#edf4ff;border-radius:8px;padding:9px 12px;font:600 14px system-ui;max-width:73%;min-height:40px}
+.map-tools select:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+#filters button:focus-visible,.favorite:focus-visible,.card-hit:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px}
+@media(max-width:420px){#controls .frontier-ctrl[data-action]{font-size:12px;min-height:44px;padding:6px 3px}}
+@media(prefers-reduced-motion:reduce){.card,.card .cover,.world-card,.ctrl,.favorite{transition:none!important}}

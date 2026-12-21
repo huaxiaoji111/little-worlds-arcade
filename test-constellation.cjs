@@ -1,0 +1,54 @@
+'use strict';
+const A=require('node:assert/strict');
+global.window=global;global.Image=class{constructor(){this.complete=false;this.naturalWidth=0;this.naturalHeight=0}};
+for(const f of ['catalog','progress','odyssey','backup','frontier-core','constellation-puzzles','constellation-strategy','constellation-action'])require('./dist/'+f);
+const keys=Object.keys(ConstellationSpec),O=ArcadeOdyssey,P=ArcadeProgress,M=ArcadeCatalog,CP=ConstellationPuzzle,CS=ConstellationStrategy,CA=ConstellationAction,modes=['casual','normal','expert'];
+function run(key,i,mode,seed){let out=null,calls=0;const sc=O.scenario(key,i+1),g=new ArcadeNew[key]({difficulty:mode,scenario:seed===undefined?sc:null,sfx(){},toast(){},tone(){},end(score,title,copy,stats,q){A.equal(++calls,1,key+' single settlement');A.ok(Array.isArray(stats)&&Number.isFinite(score)&&score>=0);A.equal(typeof q.campaignQualified,'boolean');out={score,ok:q.campaignQualified,reason:q.reason}}});if(seed!==undefined){g.freeSeed=seed;g.prepare(i);g.action('begin')}return {g,sc,get result(){return out}}}
+const click=(g,x,y)=>g.pointer('down',x,y,1);
+const key=(g,k)=>g.key(k,true);
+const tick=(g,fn,cap=20000,dt=.025)=>{for(let k=0;k<cap&&!g.done;k++){fn(g);g.update(dt)}};
+function constellation(g){
+ // Independent Euler traversal of the actual visible graph. Every pointer click is a legal board action.
+ const pool=new Set(g.edges.map(e=>CP.edge(...e))),stack=[g.odd[0]??g.nodes[0]],path=[];
+ while(stack.length){let a=stack.at(-1),b=g.edges.filter(e=>e.includes(a)&&pool.has(CP.edge(...e))).map(e=>e.find(n=>n!==a))[0];if(b===undefined)path.push(stack.pop());else{pool.delete(CP.edge(a,b));stack.push(b)}}
+ A.equal(pool.size,0);path.reverse().forEach(n=>click(g,g.points[n].x,g.points[n].y));
+}
+function lantern(g){let solution=CP.lightsSolve(g.board,g.w);A.ok(solution);solution.forEach(n=>{let p=g.pos(n);click(g,p.x,p.y)})}
+function cargo(g){for(let d of g.solution){if(g.done)break;key(g,['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'][d])}}
+function weave(g){for(let [t,j,d]of g.scramble.slice().reverse()){if(g.done)break;let s=320/g.w,x=t==='r'?(d===1?52:428):80+(j+.5)*s,y=t==='r'?258+(j+.5)*s:(d===1?240:594);click(g,x,y)}}
+function inn(g){while(!g.done){let room=g.guestPlan[g.turn],r=g.rooms[room];A.ok(g.open(r));A.equal(r.type,g.guest.type);click(g,g.roomPos(room).x,g.roomPos(room).y)}}
+function aqueduct(g){while(!g.done){let best=-1e9,mask=0;for(let m=0;m<8;m++){let c=0,v=0;for(let j=0;j<3;j++)if(m>>j&1){c+=g.data.needs[j];v+=g.data.values[j]}if(c<=g.water){v+=CS.irrigationMax(g.days.slice(g.day+1),g.cap,g.water-c,g.reserve);if(v>best){best=v;mask=m}}}for(let j=0;j<3;j++)if(mask>>j&1)click(g,93+j*147,350);g.action('advance')}}
+function museum(g){let steps=0;while(!g.done&&steps++<g.limit+2){let h=g.turn%2,j=g.choices.findIndex(a=>a.cost===4&&a.type===g.halls[h].type);A.ok(j>=0);click(g,93+j*147,250);click(g,125+h*230,445)}}
+function market(g){while(!g.done){let n=g.prices[g.day+1];if(n){let sell=[0,1,2].sort((a,b)=>(g.price[b]-n[b])-(g.price[a]-n[a]));for(let j of sell)while(g.ap&&g.inv[j]&&n[j]<=g.price[j])click(g,93+j*147,470);let buy=[0,1,2].sort((a,b)=>(n[b]-g.price[b])-(n[a]-g.price[a]));for(let j of buy)while(g.ap&&g.total<g.cap&&g.cash>=g.price[j]&&n[j]-g.price[j]>g.fees)click(g,93+j*147,410)}g.action('advance')}}
+function archery(g){tick(g,x=>{if(!x.shot){let p=x.targetAt(x.time+1);click(x,p.x,p.y);x.action('fire')}},20000,.02)}
+function shield(g){tick(g,x=>{let m=x.meteors.filter(m=>!m.processed).sort((a,b)=>(a.r-CA.RS)/a.v-(b.r-CA.RS)/b.v)[0];if(m)click(x,CA.CENTER.x+Math.cos(m.a)*80,CA.CENTER.y+Math.sin(m.a)*80)},20000,.02)}
+function echo(g){tick(g,x=>{if(x.phase==='respond')key(x,String(x.notes[x.index]+1))},20000,.10)}
+function curl(g){tick(g,x=>{if(!x.stone){let t2=2*Math.hypot(x.target.x-CA.CSTART.x,x.target.y-CA.CSTART.y)/x.friction;click(x,x.target.x-x.wind*t2*.28,x.target.y);x.action('launch')}},20000,.025)}
+const solve={constella:constellation,lantern,cargo,weave,inn,aqueduct,museum,market,archery,shield,echo,curl};
+function check(x,k){A.ok(x.result,k+' did not settle');A.ok(x.result.ok,k+': '+JSON.stringify(x.result));A.ok(x.result.score>=x.sc.goal);x.g.update(.1);x.g.action('advance');x.g.key('Enter',true)}
+let total=0;for(const k of keys){let won=0;for(let i=0;i<6;i++)for(const mode of modes){let x=run(k,i,mode);solve[k](x.g);check(x,k);won++;total++}console.log(k,won+'/18')}A.equal(total,216);
+let free=0;for(let k of keys){for(let i=0;i<6;i++)for(let s=0;s<6;s++){let x=run(k,i,modes[s%3],12345+s*38719+i*9877);solve[k](x.g);check(x,k+' free seed '+s+' stage '+i);free++}}
+console.log('PASS '+free+' generated free-play/seed/difficulty cases');
+// Failures, control edge cases, cancellation and no repeat settlement.
+let f=run('lantern',5,'expert'),g=f.g;while(!g.done){let p=g.pos(0);click(g,p.x,p.y)}A.equal(f.result.ok,false);A.ok(f.result.score<f.sc.goal);
+f=run('cargo',5,'expert');g=f.g;let d=g.solution[0];A.notEqual(d,undefined);while(!g.done){key(g,['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'][d]);if(!g.done)g.action('undo')}A.equal(f.result.ok,false);
+f=run('inn',5,'expert');g=f.g;while(!g.done)g.action('reject');A.equal(f.result.ok,false);
+f=run('aqueduct',5,'expert');g=f.g;while(!g.done)g.action('advance');A.equal(f.result.ok,false);
+f=run('museum',5,'expert');g=f.g;while(!g.done)g.action('skip');A.equal(f.result.ok,false);
+f=run('market',5,'expert');g=f.g;let start=g.cash;g.action('sell');A.equal(g.cash,start);while(!g.done)g.action('advance');A.equal(f.result.ok,false);
+f=run('archery',5,'expert');g=f.g;tick(g,x=>{if(!x.shot){click(x,145,151);x.action('fire')}},20000,.025);A.equal(f.result.ok,false);
+f=run('shield',5,'expert');g=f.g;tick(g,x=>{let m=x.meteors.filter(m=>!m.processed).sort((a,b)=>a.r-b.r)[0];if(m)click(x,CA.CENTER.x-Math.cos(m.a)*80,CA.CENTER.y-Math.sin(m.a)*80)},20000,.025);A.equal(f.result.ok,false);
+f=run('echo',5,'expert');g=f.g;tick(g,x=>{if(x.phase==='respond')x.action('n'+((x.notes[x.index]+1)%4))},20000,.1);A.equal(f.result.ok,false);
+f=run('curl',5,'expert');g=f.g;click(g,47,500);g.action('launch');g.pointer('down',240,410,3);A.ok(g.sweeping);g.pointer('cancel',240,410,3);A.ok(!g.sweeping);tick(g,x=>{if(!x.stone){click(x,47,500);x.action('launch')}},20000,.025);A.equal(f.result.ok,false);
+// Migration: 7.0 35-game archive and all its original achievements retain their meaning.
+let old=O.init(P.init({balanceVersion:5,reef:123,stats:{reef:{played:8,completed:7}},profile:{xp:883,coins:121,owned:['base','nova'],theme:'nova'},favorites:['prism','reef']},M));
+old.odyssey.maps.prism[0]={stars:3,best:999,tries:3,clears:2};for(let k of keys){delete old.stats[k];delete old[k];delete old.odyssey.maps[k]}
+let encoded=JSON.parse(ArcadeBackup.encode(old,{getItem(){return null}}));encoded.edition=7;let restored=ArcadeBackup.decode(JSON.stringify(encoded),M,P,O).record;
+A.equal(restored.reef,123);A.equal(restored.profile.xp,883);A.equal(restored.profile.coins,121);A.equal(restored.profile.theme,'nova');A.equal(restored.odyssey.maps.prism[0].stars,3);A.deepEqual(restored.favorites,['prism','reef']);
+for(let k of keys){A.equal(restored.stats[k].played,0);A.equal(restored.odyssey.maps[k].length,6);A.ok(O.unlocked(restored,k,1)&&!O.unlocked(restored,k,2))}
+for(let k of Object.keys(M).slice(0,35))restored.stats[k].completed=1;
+A.ok(ArcadeMilestones.find(x=>x.id==='all35').test(restored));A.ok(!ArcadeMilestones.find(x=>x.id==='all47').test(restored));
+for(let k of keys)restored.odyssey.maps[k][0].stars=3;
+A.ok(!ArcadeMilestones.find(x=>x.id==='nova10').test(restored),'8.0 clears cannot substitute for 6.0 collection');
+A.ok(ArcadeMilestones.find(x=>x.id==='constella12').test(restored));
+console.log('PASS 216 8.0 expedition cases, '+free+' procedural free modes, failure and pointer cancellation, 7.0 progress and achievement migration');

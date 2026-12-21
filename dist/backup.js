@@ -4,7 +4,7 @@ const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),own=(o,k)=>Objec
 const allowedKeys=['little-worlds-v1','little-worlds-sound','starcore-record-v1','midnight-elixirs-record-v1','odyssey-crystal-records-v1','odyssey-crystal-balanced-records-v1','odyssey-crystal-balanced-campaign-records-v1','odyssey-rhythm-records-v1'];
 function encode(record,storage){
  let extras={};for(const k of allowedKeys.slice(1)){try{let v=storage.getItem(k);if(v!==null&&v.length<250000)extras[k]=v}catch(_){}}
- return JSON.stringify({format:'LittleWorlds-save',version:1,edition:7,record,extras});
+ return JSON.stringify({format:'LittleWorlds-save',version:1,edition:8,record,extras});
 }
 function decode(text,meta,P,O){
  if(typeof text!=='string'||!text.trim()||text.length>1600000)throw Error('存档为空或长度异常');

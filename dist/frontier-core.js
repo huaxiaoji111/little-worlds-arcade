@@ -29,7 +29,7 @@ function glyph(c,k,x,y,r,col){
 function hex(c,x,y,r,fill,stroke,lw=1){poly(c,Array.from({length:6},(_,i)=>{let a=(i*60-30)*Math.PI/180;return [x+r*Math.cos(a),y+r*Math.sin(a)]}),fill,stroke,lw)}
 class Game{
  constructor(api,key){
-  this.api=api;this.id=key;this.def=g.FrontierSpec[key];this.meta=this.def.meta;this.accent=this.meta.color;this.scenario=api.scenario||null;
+  this.api=api;this.id=key;this.def=g.FrontierSpec[key]||g.ConstellationSpec?.[key];this.meta=this.def.meta;this.accent=this.meta.color;this.scenario=api.scenario||null;
   this.level=this.scenario?clamp(this.scenario.stage-1,0,5):0;this.mode=['casual','normal','expert'].includes(api.difficulty)?api.difficulty:'normal';this.diff=['casual','normal','expert'].indexOf(this.mode);
   this.selecting=!this.scenario;this.art=image(g,key);this.scene=image(g,'scene-'+key);this.sprites={};this.fx=[];this.visualR=rng(917+key.length*381);this.freeSeed=Math.floor(Math.random()*0xffffffff);
  }

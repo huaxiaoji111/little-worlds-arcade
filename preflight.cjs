@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),p=require('path'),assert=require('assert/strict');
 const base=p.join(__dirname,'dist');
-const expected=Number(process.argv[2]||35);
+const expected=Number(process.argv[2]||47);
 global.window=global;
 global.Image=class{constructor(){this.complete=false;this.naturalWidth=0}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
@@ -15,6 +15,8 @@ assert.deepEqual(new Set(O.KEYS),new Set(Object.keys(M)));
 let r=O.init(ArcadeProgress.init({},M));
 assert.deepEqual(O.stats(r),{clear:0,stars:0,gold:0,total:expected*6});
 for(const k of Object.keys(M)){
+ for(const field of ["title","en","genre","color","icon","sub","desc","intro","time","go"])assert.equal(typeof M[k][field],"string",k+" missing "+field);
+ assert.equal(M[k].medals.length,3,k+" medals");
  assert(fs.existsSync(p.join(base,k+'.webp')),k+' missing image');
  if(M[k].legacy)assert(fs.existsSync(p.join(base,'legacy',k,'index.html')));
  if(!M[k].legacy&&!['reef','train','garden'].includes(k)){
@@ -28,7 +30,7 @@ for(const k of Object.keys(M)){
    const s=O.scenario(k,i);assert(s&&Number.isFinite(s.goal)&&s.goal>0,k+' valid objective score');
  }
 }
-for(const k of Object.keys(FrontierSpec))assert(fs.existsSync(p.join(base,'scene-'+k+'.webp')),k+' missing unique gameplay background');
-for(const k of ['glider','rover','crate','fish-leaf','fish-silver','fish-fire','moth','crystal','flower','gold','violet','crest'])assert(fs.existsSync(p.join(base,'sprite-'+k+'.webp')),k+' missing sprite');
-assert(fs.existsSync(p.join(base,'frontier-map.webp')),'missing map hero');
+for(const k of [...Object.keys(FrontierSpec),...Object.keys(ConstellationSpec)])assert(fs.existsSync(p.join(base,'scene-'+k+'.webp')),k+' missing unique gameplay background');
+for(const k of ['glider','rover','crate','fish-leaf','fish-silver','fish-fire','moth','crystal','flower','gold','violet','crest','star-node','lantern-spirit','moss-courier','moss-crate','loom-shuttle','innkeeper','traveler','room-key','jade-valve','water-drop','museum-gem','museum-bird','trade-coins','merchant','arrow-gold','ring-target','star-shield','star-core','meteor-orb','moonharp','moon-fairy','curl-blue','curl-gold','ice-brush'])assert(fs.existsSync(p.join(base,'sprite-'+k+'.webp')),k+' missing sprite');
+assert(fs.existsSync(p.join(base,'frontier-map.webp'))&&fs.existsSync(p.join(base,'constellation-map.webp')),'missing map hero');
 console.log('PASS integration '+expected+' games / '+expected*6+' expedition stages / '+expected*18+' stars / '+expected*3+' relics, constructors, media and catalog');

@@ -11,4 +11,4 @@ assert.throws(()=>B.decode('garbage',M,P,O));assert.throws(()=>B.decode('{"__pro
 assert.throws(()=>B.decode('{"format":"LittleWorlds-save","version":1,"record":{}}',M,P,O));
 let prev=storage.getItem('little-worlds-v1');const failing={...storage,setItem(k,v){if(k==='starcore-record-v1')throw Error('fail');storage.setItem(k,v)}};
 rest.record.reef=999;assert.throws(()=>B.apply(rest,failing));assert.equal(storage.getItem('little-worlds-v1'),prev);
-console.log('PASS backup export, 35-game progress restore, additional records, validation and rollback');
+console.log('PASS backup export, 47-game progress restore, additional records, validation and rollback');

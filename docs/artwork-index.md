@@ -1,6 +1,6 @@
 # 美术素材索引
 
-73 张实际运行 WebP 对应 71 张原始 PNG（经典游戏封面共享原图）。原始素材只用于编辑，不进入 APK。
+122 张实际运行 WebP 对应 120 张原始 PNG（经典游戏封面共享原图）。原始素材只用于编辑，不进入 APK。
 
 | 运行素材（dist/） | 原始素材 | 原图分辨率 |
 |---|---|---|
@@ -82,3 +82,57 @@
 | sprite-moth.webp | artwork-originals/sprite-moth.png | 348 × 293 |
 | sprite-rover.webp | artwork-originals/sprite-rover.png | 233 × 318 |
 | sprite-violet.webp | artwork-originals/sprite-violet.png | 285 × 280 |
+
+## 8.0 星河长明 · 新增 49 张
+
+| 运行素材（dist/） | 原始素材 | 原图分辨率 |
+|---|---|---|
+| aqueduct.webp | artwork-originals/aqueduct.png | 643 × 611 |
+| archery.webp | artwork-originals/archery.png | 631 × 623 |
+| cargo.webp | artwork-originals/cargo.png | 627 × 627 |
+| constella.webp | artwork-originals/constella.png | 627 × 627 |
+| constellation-map.webp | artwork-originals/constellation-map.png | 1672 × 941 |
+| curl.webp | artwork-originals/curl.png | 632 × 623 |
+| echo.webp | artwork-originals/echo.png | 631 × 623 |
+| inn.webp | artwork-originals/inn.png | 643 × 611 |
+| lantern.webp | artwork-originals/lantern.png | 627 × 627 |
+| market.webp | artwork-originals/market.png | 643 × 612 |
+| museum.webp | artwork-originals/museum.png | 643 × 612 |
+| scene-aqueduct.webp | artwork-originals/scene-aqueduct.png | 887 × 443 |
+| scene-archery.webp | artwork-originals/scene-archery.png | 768 × 512 |
+| scene-cargo.webp | artwork-originals/scene-cargo.png | 656 × 600 |
+| scene-constella.webp | artwork-originals/scene-constella.png | 656 × 599 |
+| scene-curl.webp | artwork-originals/scene-curl.png | 768 × 512 |
+| scene-echo.webp | artwork-originals/scene-echo.png | 768 × 512 |
+| scene-inn.webp | artwork-originals/scene-inn.png | 887 × 443 |
+| scene-lantern.webp | artwork-originals/scene-lantern.png | 656 × 599 |
+| scene-market.webp | artwork-originals/scene-market.png | 887 × 444 |
+| scene-museum.webp | artwork-originals/scene-museum.png | 887 × 444 |
+| scene-shield.webp | artwork-originals/scene-shield.png | 768 × 512 |
+| scene-weave.webp | artwork-originals/scene-weave.png | 656 × 600 |
+| shield.webp | artwork-originals/shield.png | 632 × 623 |
+| sprite-arrow-gold.webp | artwork-originals/sprite-arrow-gold.png | 352 × 234 |
+| sprite-curl-blue.webp | artwork-originals/sprite-curl-blue.png | 317 × 284 |
+| sprite-curl-gold.webp | artwork-originals/sprite-curl-gold.png | 318 × 281 |
+| sprite-ice-brush.webp | artwork-originals/sprite-ice-brush.png | 339 × 327 |
+| sprite-innkeeper.webp | artwork-originals/sprite-innkeeper.png | 359 × 352 |
+| sprite-jade-valve.webp | artwork-originals/sprite-jade-valve.png | 328 × 336 |
+| sprite-lantern-spirit.webp | artwork-originals/sprite-lantern-spirit.png | 285 × 353 |
+| sprite-loom-shuttle.webp | artwork-originals/sprite-loom-shuttle.png | 326 × 304 |
+| sprite-merchant.webp | artwork-originals/sprite-merchant.png | 319 × 340 |
+| sprite-meteor-orb.webp | artwork-originals/sprite-meteor-orb.png | 312 × 303 |
+| sprite-moon-fairy.webp | artwork-originals/sprite-moon-fairy.png | 337 × 341 |
+| sprite-moonharp.webp | artwork-originals/sprite-moonharp.png | 310 × 362 |
+| sprite-moss-courier.webp | artwork-originals/sprite-moss-courier.png | 302 × 315 |
+| sprite-moss-crate.webp | artwork-originals/sprite-moss-crate.png | 289 × 294 |
+| sprite-museum-bird.webp | artwork-originals/sprite-museum-bird.png | 329 × 338 |
+| sprite-museum-gem.webp | artwork-originals/sprite-museum-gem.png | 286 × 339 |
+| sprite-ring-target.webp | artwork-originals/sprite-ring-target.png | 296 × 356 |
+| sprite-room-key.webp | artwork-originals/sprite-room-key.png | 341 × 328 |
+| sprite-star-core.webp | artwork-originals/sprite-star-core.png | 312 × 302 |
+| sprite-star-node.webp | artwork-originals/sprite-star-node.png | 330 × 344 |
+| sprite-star-shield.webp | artwork-originals/sprite-star-shield.png | 331 × 362 |
+| sprite-trade-coins.webp | artwork-originals/sprite-trade-coins.png | 321 × 298 |
+| sprite-traveler.webp | artwork-originals/sprite-traveler.png | 362 × 338 |
+| sprite-water-drop.webp | artwork-originals/sprite-water-drop.png | 222 × 338 |
+| weave.webp | artwork-originals/weave.png | 627 × 627 |

@@ -45,6 +45,7 @@ gardenlife:{"name":"木叶田园","lore":"种一颗种子，让整个山谷四�
 };
 const num=(v,d=0)=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):d;
 for(const [key,def] of Object.entries(g.FrontierSpec||{}))Worlds[key]=def.world;
+for(const [key,def] of Object.entries(g.ConstellationSpec||{}))Worlds[key]=def.world;
 const KEYS=Object.keys(Worlds);
 function init(r){
  const old=r.odyssey&&typeof r.odyssey==='object'?r.odyssey:{};
@@ -64,7 +65,7 @@ function week(r,date){let key=weekKey(date),w=r.odyssey.weeks[key];if(!w||typeof
 function weeklyTasks(r,date){let w=week(r,date);return [
 {id:'tour',title:'万象巡旅',desc:'本周在 5 款不同游戏中取得有效成绩',value:w.games.length,target:5,xp:90,coins:75},
 {id:'explore',title:'远征先驱',desc:'本周通关 6 个不同的远征关卡（复刷也计入一次）',value:w.clears.length,target:6,xp:120,coins:110},
-{id:'newfrontier',title:'新界先行者',desc:'本周在 6.0 或 7.0 扩展游戏中完成 4 个不同远征关卡',value:w.clears.filter(id=>KEYS.slice(15).includes(id.split(':')[0])).length,target:4,xp:110,coins:90},
+{id:'newfrontier',title:'新界先行者',desc:'本周在 6.0–8.0 扩展游戏中完成 4 个不同远征关卡',value:w.clears.filter(id=>KEYS.slice(15).includes(id.split(':')[0])).length,target:4,xp:110,coins:90},
 {id:'gold',title:'极限收藏者',desc:'本周在 3 个不同远征关卡取得专家三星',value:w.gold.length,target:3,xp:170,coins:150}
 ].map(t=>({...t,value:Math.min(t.target,t.value),done:!!w.claimed[t.id]}))}
 function relics(r,k){

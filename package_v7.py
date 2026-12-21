@@ -12,6 +12,8 @@ def run(*args,capture=False):
                           capture_output=capture,timeout=360).stdout
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
+    if "LITTLE WORLDS · 7.0" not in (ROOT/"dist/index.html").read_text(encoding="utf-8"):
+        raise SystemExit("Historical release tool; use package_v8.py on 8.0.")
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target',choices=['web','apk','all'],default='all')
     parser.add_argument('--keydir',type=Path,default=ROOT/'.local-signing')

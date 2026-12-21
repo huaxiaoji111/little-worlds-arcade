@@ -1,6 +1,25 @@
-# 微光游乐场 7.0 · 万象之旅
+# 微光游乐场 8.0 · 星河长明
 
-一个完整可维护的离线游戏工程。**35 款独立游戏、210 个远征关卡、630 枚远征星章、105 件藏品**，保留 6.0 全部 25 款游戏和旧存档，扩展十个新世界。原生 HTML / CSS / JavaScript / Canvas + Web Audio，不需要服务器、联网或游戏框架。
+一个完整可维护的离线游戏工程。**47 款独立游戏、282 个远征关卡、846 枚远征星章、141 件藏品**，保留 7.0 全部 35 款游戏和旧存档，新增十二个原创世界。原生 HTML / CSS / JavaScript / Canvas + Web Audio，无需游戏框架或网络。
+
+## 8.0 · 星河长明
+
+| 新游戏 | 类型 | 玩法 |
+|---|---|---|
+| 星弦绘图 | 益智 | 一笔完成星轨，不能重复经过任何边 |
+| 灯灵回响 | 益智 | 十字联动翻灯，解开全灭棋盘 |
+| 森灵搬运 | 益智 | 木箱推至目标位，可逆生成与撤销 |
+| 织梦锦机 | 益智 | 行列循环移动丝格，织出指定图案 |
+| 云绒旅馆 | 策略 | 按偏好和入住时长安排客房 |
+| 翡翠引泉 | 策略 | 预判降雨、调度水库、灌溉三田 |
+| 晓光博物馆 | 策略 | 按流派、预算和展位策展 |
+| 暮港行商 | 策略 | 观察趋势、买卖货物、规划库存 |
+| 风羽箭塔 | 动作 | 调节风力影响下的箭矢角度与力度 |
+| 星盾守望 | 动作 | 旋转盾牌反弹流星，保护星核 |
+| 月琴回声 | 动作 | 记忆原创音符和图形序列 |
+| 霜玉冰壶 | 动作 | 投壶、扫冰与摩擦物理 |
+
+新增 49 张原创图像（12 封面、12 背景、24 角色/道具、1 地图主视觉），六项成就、两款主题，世界地图和藏品按版本筛选。各新世界六幕和三档难度，新增关卡的真实操作模拟、随机种子与 Canvas 图像渲染检查。详见 [设计记录](docs/v8/design.md) 和 [发布说明](docs/v8/release-notes.md)。
 
 ## 7.0 · 十境新章
 
@@ -22,7 +41,7 @@
 ## 直接运行
 
 - 开发：仓库根目录执行 `python -m http.server 8000 --directory dist`，打开 http://localhost:8000/ 。
-- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场7.0-万象之旅网页版.html`。
+- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场8.0-星河长明网页版.html`。
 - Android：Python 3.12（需 cryptography）和 Linux / WSL：
   ```bash
   python -m pip install -r requirements-build.txt
@@ -30,7 +49,7 @@
   ```
   输出自签名 APK；最低 API 24，目标 API 32，包名不变。需系统 WebView 支持项目使用的现代 JavaScript。
 
-**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v7.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
+**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v8.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
 
 ## 7.0 美术扩建
 
@@ -41,7 +60,8 @@
 | 路径 | 内容 |
 |---|---|
 | dist/index.html、style.css、deluxe.css、ultimate.css、odyssey.css、nova.css | 大厅、响应式触控布局、成长和远征 |
-| dist/catalog.js | 35 款游戏元数据、7.0 的 FrontierSpec、成就 |
+| dist/catalog.js | 47 款游戏元数据、FrontierSpec、ConstellationSpec、成就 |
+| dist/constellation-puzzles.js、constellation-strategy.js、constellation-action.js | 8.0 十二个新世界 |
 | dist/app.js、progress.js、odyssey.js、backup.js | 游戏调度、输入、结算、存档迁移和远征 |
 | dist/frontier-core.js | 新世界共用绘制、关卡选择、输入与结算协议 |
 | dist/frontier-puzzles.js | 光路、密码、航线规划 |
@@ -53,6 +73,7 @@
 | dist/*.webp、artwork-originals/ | 优化运行素材与原始编辑美术 |
 | android_games_build/ | 原生轻量 WebView、DEX / 二进制 Manifest 生成和 APK 签名 |
 | test-*.cjs、qa/、tests/ | 回归和可通关性模拟 |
+| docs/v8/ | 8.0 策划、验证与发布说明 |
 | docs/v7/ | 7.0 策划与验证记录（6.0 历史验收仍保留在 docs/） |
 
 ## 测试与发布
@@ -60,7 +81,7 @@
 推荐 Node.js 18+、Python 3.12。完整验证并本地构建：
 
 ```bash
-python package_v7.py --target all
+python package_v8.py --target all
 ```
 
 仅验证新关卡：
@@ -68,11 +89,14 @@ python package_v7.py --target all
 ```bash
 node preflight.cjs
 node test-frontier.cjs
+node test-constellation.cjs
 node test-odyssey.cjs
 node test-backup.cjs
 node test-render-smoke.cjs
 ```
 
-新回归包含 180 个「10 款 × 6 幕 × 3 难度」操作驱动的模拟成功通关案例、输入/失败/重复结算边界、6.0 存档导入，以及 672 个构造/绘制/更新/输入冒烟组合（含旧游戏）。对战测试允许多种策略重试，不代表首次通关。独立可选的 `qa/frontier-raster.cjs` 使用 @napi-rs/canvas 渲染真实画面；`qa/browser-frontier.cjs` 需自行安装 Playwright 和 Chromium，提供真实浏览器冒烟命令，不能把未运行的脚本标为通过。
+7.0 回归包含 180 个「10 款 × 6 幕 × 3 难度」操作驱动的模拟成功通关案例、输入/失败/重复结算边界、6.0 存档导入，以及 当时 672 个构造/绘制/更新/输入冒烟组合（含旧游戏）。对战测试允许多种策略重试，不代表首次通关。独立可选的 `qa/frontier-raster.cjs` 使用 @napi-rs/canvas 渲染真实画面；`qa/browser-frontier.cjs` 需自行安装 Playwright 和 Chromium，提供真实浏览器冒烟命令，不能把未运行的脚本标为通过。
 
-原版 `package_v6.py` 保留在仓库作为历史发布工具，请勿用于 7.0。Git 不存储用户存档、私钥、APK 或单文件网页成品。构建输出位于被忽略的 build-output/。本仓库的 SHA256SUMS.txt 记录当前源码快照（不包括自身和生成成品），可执行 `sha256sum -c SHA256SUMS.txt` 验证。
+8.0 新增 216 个操作驱动远征案例、432 个自由随机组合，累计 924 个全游戏渲染冒烟组合；`qa/constellation-raster.cjs` 另验证 240 张实际画布。真实浏览器交互验证用 `qa/browser-v8.cjs`，需 Chromium。GitHub Actions 的 `release-v8.yml` 在工作分支通过回归、浏览器和 APK 校验后发布测试签名预览；不覆盖现有 Release。
+
+`package_v6.py` 与 `package_v7.py` 保留为历史发布工具，请勿用于 8.0。Git 不存储用户存档、私钥、APK 或单文件网页成品。构建输出位于被忽略的 build-output/。本仓库的 SHA256SUMS.txt 记录当前源码快照（不包括自身和生成成品），可执行 `sha256sum -c SHA256SUMS.txt` 验证。

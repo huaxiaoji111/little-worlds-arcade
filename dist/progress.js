@@ -1,7 +1,7 @@
 (function(g){
 'use strict';
 const MODES={casual:{name:'轻松',desc:'更宽容的节奏',xp:0.8},normal:{name:'标准',desc:'完整游戏体验',xp:1},expert:{name:'专家',desc:'更高强度 · 经验加成',xp:1.5}};
-const THEME={base:{name:'微光原色',desc:'经典深蓝大厅',price:0,level:1,color:'#edcf96'},lagoon:{name:'星湖夜航',desc:'极光、浮岛与灯火',price:60,level:2,color:'#a0e3e2'},sunrise:{name:'晨曦小镇',desc:'暖色云海与山间村庄',price:95,level:3,color:'#f3c39a'},cosmos:{name:'星环幻境',desc:'环形星球与流星轨迹',price:150,level:4,color:'#dfbbff'},forest:{name:'萤光秘林',desc:'古树书库与远古灯火',price:240,level:5,color:'#a8dfb4'},ocean:{name:'深海宫殿',desc:'琉璃水晶与流光珊瑚',price:360,level:7,color:'#88e1ed'},nova:{name:'群星万象',desc:'星界的金辉星门与旅行岛屿',price:550,level:8,color:'#f6d59d',art:'nova-map'}};
+const THEME={base:{name:'微光原色',desc:'经典深蓝大厅',price:0,level:1,color:'#edcf96'},lagoon:{name:'星湖夜航',desc:'极光、浮岛与灯火',price:60,level:2,color:'#a0e3e2'},sunrise:{name:'晨曦小镇',desc:'暖色云海与山间村庄',price:95,level:3,color:'#f3c39a'},cosmos:{name:'星环幻境',desc:'环形星球与流星轨迹',price:150,level:4,color:'#dfbbff'},forest:{name:'萤光秘林',desc:'古树书库与远古灯火',price:240,level:5,color:'#a8dfb4'},ocean:{name:'深海宫殿',desc:'琉璃水晶与流光珊瑚',price:360,level:7,color:'#88e1ed'},nova:{name:'群星万象',desc:'星界的金辉星门与旅行岛屿',price:550,level:8,color:'#f6d59d',art:'nova-map'},astral:{name:'星河长明',desc:'群星之城与金色天桥',price:760,level:10,color:'#c9d9ff',art:'constellation-map'},cloudinn:{name:'云绒暖灯',desc:'云上旅馆与暖色灯火',price:680,level:9,color:'#f8c89e',art:'scene-inn'}};
 const finite=(v,z=0)=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):z;
 function level(xp){xp=finite(xp);let lv=1,need=100;while(xp>=need&&lv<1000){xp-=need;lv++;need=100+(lv-1)*35}return {lv,xp,need,pct:xp/need}}
 const levels=[0,30,90,180,320,520,780,1120,1560,2120];
