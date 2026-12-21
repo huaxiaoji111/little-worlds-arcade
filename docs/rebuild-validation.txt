@@ -1,0 +1,96 @@
+微光游乐场6.0-二十五界奇旅网页版.html 12949788
+OK: /tmp/littleworlds-v6-5y_z_nr5/LittleWorlds-6.0/build-output/AndroidManifest.xml 1396 bytes
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="6" android:versionName="6.0" package="com.nxarcade.littleworlds"><uses-sdk android:minSdkVersion="24" android:targetSdkVersion="32" /><application android:theme="@0x0103022f" android:label="微光游乐场" android:allowBackup="false" android:hardwareAccelerated="true"><activity android:name="com.nxarcade.shell.MainActivity" android:exported="true" android:screenOrientation="1"><intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity></application></manifest>
+METHOD <init> regs 1 code_units 4
+  0x0 invoke-direct [0] Landroid/app/Activity; <init>
+METHOD onCreate regs 5 code_units 65
+  0x0 invoke-super [3, 4] Landroid/app/Activity; onCreate
+  0x4 invoke-virtual [3, 2] Landroid/app/Activity; requestWindowFeature
+  0x7 invoke-virtual [3] Landroid/app/Activity; getWindow
+  0xd invoke-virtual [0, 2] Landroid/view/Window; addFlags
+  0x10 invoke-virtual [0] Landroid/view/Window; getDecorView
+  0x16 invoke-virtual [1, 2] Landroid/view/View; setSystemUiVisibility
+  0x1b invoke-direct [0, 3] Landroid/webkit/WebView; <init>
+  0x20 invoke-virtual [0] Landroid/webkit/WebView; getSettings
+  0x25 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setJavaScriptEnabled
+  0x28 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setDomStorageEnabled
+  0x2b invoke-virtual [1, 2] Landroid/webkit/WebSettings; setMediaPlaybackRequiresUserGesture
+  0x2e invoke-virtual [0, 2] Landroid/view/View; setKeepScreenOn
+  0x32 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setAllowFileAccess
+  0x35 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setAllowContentAccess
+  0x38 invoke-virtual [3, 0] Landroid/app/Activity; setContentView
+  0x3d invoke-virtual [0, 1] Landroid/webkit/WebView; loadUrl
+METHOD onPause regs 2 code_units 14
+  0x0 invoke-super [1] Landroid/app/Activity; onPause
+  0x7 invoke-virtual [0] Landroid/webkit/WebView; onPause
+  0xa invoke-virtual [0] Landroid/webkit/WebView; pauseTimers
+METHOD onResume regs 2 code_units 14
+  0x0 invoke-super [1] Landroid/app/Activity; onResume
+  0x7 invoke-virtual [0] Landroid/webkit/WebView; onResume
+  0xa invoke-virtual [0] Landroid/webkit/WebView; resumeTimers
+Verified DEX 035: 1808 bytes, 39 strings, 27 method references
+METHOD <init> regs 1 code_units 4
+  0x0 invoke-direct [0] Landroid/app/Activity; <init>
+METHOD onCreate regs 5 code_units 65
+  0x0 invoke-super [3, 4] Landroid/app/Activity; onCreate
+  0x4 invoke-virtual [3, 2] Landroid/app/Activity; requestWindowFeature
+  0x7 invoke-virtual [3] Landroid/app/Activity; getWindow
+  0xd invoke-virtual [0, 2] Landroid/view/Window; addFlags
+  0x10 invoke-virtual [0] Landroid/view/Window; getDecorView
+  0x16 invoke-virtual [1, 2] Landroid/view/View; setSystemUiVisibility
+  0x1b invoke-direct [0, 3] Landroid/webkit/WebView; <init>
+  0x20 invoke-virtual [0] Landroid/webkit/WebView; getSettings
+  0x25 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setJavaScriptEnabled
+  0x28 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setDomStorageEnabled
+  0x2b invoke-virtual [1, 2] Landroid/webkit/WebSettings; setMediaPlaybackRequiresUserGesture
+  0x2e invoke-virtual [0, 2] Landroid/view/View; setKeepScreenOn
+  0x32 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setAllowFileAccess
+  0x35 invoke-virtual [1, 2] Landroid/webkit/WebSettings; setAllowContentAccess
+  0x38 invoke-virtual [3, 0] Landroid/app/Activity; setContentView
+  0x3d invoke-virtual [0, 1] Landroid/webkit/WebView; loadUrl
+METHOD onPause regs 2 code_units 14
+  0x0 invoke-super [1] Landroid/app/Activity; onPause
+  0x7 invoke-virtual [0] Landroid/webkit/WebView; onPause
+  0xa invoke-virtual [0] Landroid/webkit/WebView; pauseTimers
+METHOD onResume regs 2 code_units 14
+  0x0 invoke-super [1] Landroid/app/Activity; onResume
+  0x7 invoke-virtual [0] Landroid/webkit/WebView; onResume
+  0xa invoke-virtual [0] Landroid/webkit/WebView; resumeTimers
+Verified DEX 035: 1808 bytes, 39 strings, 27 method references
+Wrote /tmp/littleworlds-v6-5y_z_nr5/LittleWorlds-6.0/android_games_build/classes.dex sha256 f223f45abf0b0cff01fbcc10829116455a1c7f2e9e7861f20e126dce2da165f7
+Assembled littleworlds-unsigned.apk: 74 local assets, 9389160 bytes, SHA-256 faf2a1f9097a0dff60b86e6c22ea056605838d93d1c5969e36fda42223ba14cf
+{
+  "ok": true,
+  "signature_scheme": "APK Signature Scheme v2",
+  "algorithm": "RSA-2048 PKCS#1 v1.5 SHA-256",
+  "certificate_sha256": [
+    "fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3"
+  ],
+  "content_digest_sha256": "64dae3f404120e9669cab30a8f46ef2dedeeda9795ea72bf5a3d84a2eb4ab3f1",
+  "apk_sha256": "e4d3d5ef7590f73ec520234bf7cc8dc6b27fa1ab09f7c5a13d86dac20cf57773",
+  "bytes": 9390590,
+  "zip_crc_ok": true,
+  "zip_entries": 76,
+  "manifest": true,
+  "dex": true,
+  "assets": 74
+}
+{
+  "file": "/tmp/littleworlds-v6-5y_z_nr5/LittleWorlds-6.0/build-output/微光游乐场6.0-二十五界奇旅-自签名.apk",
+  "package": "com.nxarcade.littleworlds",
+  "label": "微光游乐场",
+  "version_code": 6,
+  "version_name": "6.0",
+  "bytes": 9390590,
+  "min_sdk": 24,
+  "target_sdk": 32,
+  "permission_count": 0,
+  "sha256": "e4d3d5ef7590f73ec520234bf7cc8dc6b27fa1ab09f7c5a13d86dac20cf57773",
+  "dex_methods": 4,
+  "dex_method_refs": 27,
+  "dex_instructions": 23,
+  "asset_count": 74,
+  "original_asset_bytes": 9905877,
+  "signing_block_bytes": 1430,
+  "v2_signers": 1
+}

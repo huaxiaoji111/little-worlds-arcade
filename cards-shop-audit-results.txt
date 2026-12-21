@@ -1,0 +1,54 @@
+┌─────────┬─────────┬──────────┬───┬──────┬─────┬────┬──────┐
+│ (index) │ 0       │ 1        │ 2 │ 3    │ 4   │ 5  │ 6    │
+├─────────┼─────────┼──────────┼───┼──────┼─────┼────┼──────┤
+│ 0       │ 'cards' │ 'casual' │ 1 │ 942  │ 83  │ 1  │ true │
+│ 1       │ 'tea'   │ 'casual' │ 1 │ 2491 │ 247 │ 9  │ true │
+│ 2       │ 'cards' │ 'casual' │ 2 │ 1560 │ 83  │ 2  │ true │
+│ 3       │ 'tea'   │ 'casual' │ 2 │ 3195 │ 335 │ 12 │ true │
+│ 4       │ 'cards' │ 'casual' │ 3 │ 1622 │ 83  │ 2  │ true │
+│ 5       │ 'tea'   │ 'casual' │ 3 │ 3707 │ 400 │ 14 │ true │
+│ 6       │ 'cards' │ 'casual' │ 4 │ 2252 │ 79  │ 3  │ true │
+│ 7       │ 'tea'   │ 'casual' │ 4 │ 3943 │ 427 │ 15 │ true │
+│ 8       │ 'cards' │ 'casual' │ 5 │ 2317 │ 73  │ 3  │ true │
+│ 9       │ 'tea'   │ 'casual' │ 5 │ 4510 │ 522 │ 17 │ true │
+│ 10      │ 'cards' │ 'casual' │ 6 │ 2545 │ 73  │ 6  │ true │
+│ 11      │ 'tea'   │ 'casual' │ 6 │ 5137 │ 581 │ 20 │ true │
+│ 12      │ 'cards' │ 'normal' │ 1 │ 947  │ 77  │ 1  │ true │
+│ 13      │ 'tea'   │ 'normal' │ 1 │ 2347 │ 185 │ 9  │ true │
+│ 14      │ 'cards' │ 'normal' │ 2 │ 1570 │ 71  │ 2  │ true │
+│ 15      │ 'tea'   │ 'normal' │ 2 │ 2991 │ 247 │ 12 │ true │
+│ 16      │ 'cards' │ 'normal' │ 3 │ 1628 │ 66  │ 4  │ true │
+│ 17      │ 'tea'   │ 'normal' │ 3 │ 3494 │ 309 │ 14 │ true │
+│ 18      │ 'cards' │ 'normal' │ 4 │ 2313 │ 73  │ 6  │ true │
+│ 19      │ 'tea'   │ 'normal' │ 4 │ 3811 │ 367 │ 15 │ true │
+│ 20      │ 'cards' │ 'normal' │ 5 │ 2379 │ 62  │ 5  │ true │
+│ 21      │ 'tea'   │ 'normal' │ 5 │ 4249 │ 408 │ 17 │ true │
+│ 22      │ 'cards' │ 'normal' │ 6 │ 2640 │ 58  │ 12 │ true │
+│ 23      │ 'tea'   │ 'normal' │ 6 │ 4882 │ 475 │ 20 │ true │
+│ 24      │ 'cards' │ 'expert' │ 1 │ 953  │ 75  │ 1  │ true │
+│ 25      │ 'tea'   │ 'expert' │ 1 │ 2347 │ 185 │ 9  │ true │
+│ 26      │ 'cards' │ 'expert' │ 2 │ 1575 │ 63  │ 3  │ true │
+│ 27      │ 'tea'   │ 'expert' │ 2 │ 2991 │ 247 │ 12 │ true │
+│ 28      │ 'cards' │ 'expert' │ 3 │ 1650 │ 61  │ 4  │ true │
+│ 29      │ 'tea'   │ 'expert' │ 3 │ 3494 │ 309 │ 14 │ true │
+│ 30      │ 'cards' │ 'expert' │ 4 │ 2365 │ 70  │ 6  │ true │
+│ 31      │ 'tea'   │ 'expert' │ 4 │ 3811 │ 367 │ 15 │ true │
+│ 32      │ 'cards' │ 'expert' │ 5 │ 2432 │ 56  │ 6  │ true │
+│ 33      │ 'tea'   │ 'expert' │ 5 │ 4249 │ 408 │ 17 │ true │
+│ 34      │ 'cards' │ 'expert' │ 6 │ 2687 │ 38  │ 13 │ true │
+│ 35      │ 'tea'   │ 'expert' │ 6 │ 4882 │ 475 │ 20 │ true │
+└─────────┴─────────┴──────────┴───┴──────┴─────┴────┴──────┘
+Free randomized successes 360/360 failures []
+cards free route 1 wins 30 score range 2330 2468
+cards free route 2 wins 30 score range 2222 2348
+cards free route 3 wins 30 score range 2289 2423
+cards free route 4 wins 30 score range 3016 3194
+cards free route 5 wins 30 score range 3094 3331
+cards free route 6 wins 30 score range 3311 3570
+tea free route 1 wins 30 score range 2302 2506
+tea free route 2 wins 30 score range 2931 3234
+tea free route 3 wins 30 score range 3425 3776
+tea free route 4 wins 30 score range 3739 4033
+tea free route 5 wins 30 score range 4105 4519
+tea free route 6 wins 30 score range 4753 5119
+PASS: 36 campaign wins, 36 idle/skip failures, input/economy boundaries and Canvas smoke.

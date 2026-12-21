@@ -1,0 +1,17 @@
+Garden: 5400 legal generated puzzles, all unsolved initially and solved by legal rotations
+Regression: expired banking, dry-loot exploit, lane teleport, passive points, special availability, blank pinball farming, mod pause, cancel, defeat gate pass
+train passive { score: 779, win: false, t: 22.86666666666665, dl: 10, hp: 0 }
+train verified 180/180 active clears; 0 full-clear below-score runs
+reef passive { score: 0, win: false, t: 108.01666666666182, hp: 3, div: 0 }
+reef verified 180/180 active clears; 0 full-clear below-score runs
+defense passive { score: 125, win: false, hp: 0, clears: 1, kills: 0, towers: 0 }
+defense verified 18/18 active clears; 0 full-clear below-score runs
+pinball passive {
+  score: 1328,
+  win: false,
+  lives: 0,
+  chapters: 0,
+  hits: 18,
+  t: 37.56666666666582
+}
+pinball verified 54/54 active clears; 0 full-clear below-score runs

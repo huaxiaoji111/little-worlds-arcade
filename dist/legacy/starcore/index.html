@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b17"><meta name="description" content="星核失控：原创快节奏弹幕生存游戏，进化你的星核，对抗异星风暴。">
+<title>星核失控 / STARCORE</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="arena" aria-label="星核失控战斗区域"></canvas>
+  <div class="vignette"></div>
+  <div id="menu" class="screen menu">
+    <header class="menu-top"><div class="logo"><span class="logo-mark">⬡</span><span>STARCORE<span class="logo-sub"> ARCADE SYSTEMS</span></span></div><div class="menu-badge"><i></i> 单人街机 · 原创游戏</div></header>
+    <div class="menu-main">
+      <div class="kicker"><span class="line"></span> ROGUELITE / 生存街机</div>
+      <h1>星核<span>失控</span></h1>
+      <div class="en-title">S T A R C O R E <span>//</span> OVERDRIVE</div>
+      <p>你是宇宙最后一颗活着的星。<br>在深空风暴中闪避、吞噬能量、不断进化。<br><strong>越杀越强，直到天地失色。</strong></p>
+      <div class="hull-label">星舰选择 <span>每种星舰拥有独立构筑</span></div><div class="hull-list" id="hullList"></div><button id="start" class="primary"><span class="play-icon">▶</span> 开始超载 <small>START RUN</small></button>
+      <div id="difficultyNote" class="difficulty-note">当前难度 · 标准</div><div class="scenario-text" id="scenarioText"></div><div class="record"><span>个人最高纪录</span><b id="menuBest">000000</b><span class="record-divider"></span><span>最长存活</span><b id="menuTime">00:00</b></div>
+    </div>
+    <footer class="menu-footer">
+      <div class="controls"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span></div><div><kbd>空格</kbd><span>冲刺</span></div><div><kbd>E</kbd><span>星核过载</span></div><div><kbd>自动</kbd><span>瞄准与开火</span></div><div><kbd>Esc</kbd><span>暂停</span></div></div>
+      <span class="mobile-hint">触摸拖动移动 · 点击冲刺与过载按钮</span>
+      <button id="menuSound" class="sound-button" aria-label="切换声音">♪ 音效开启</button>
+    </footer>
+  </div>
+
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="tiny-label">生命值 <span id="healthNum">100/100</span></div>
+        <div class="bar hp"><div id="hpFill"></div></div>
+        <div class="tiny-label xp-label">LV. <b id="levelNum">01</b> <span id="xpNum">0/5</span></div>
+        <div class="bar xp"><div id="xpFill"></div></div>
+      </div>
+      <div class="hud-center">
+        <div class="tiny-label">生存时间 · <b id="wave">第 1 波</b></div>
+        <div id="timer">00:00</div>
+        <div id="dangerText">敌群正在接近</div>
+      </div>
+      <div class="hud-right">
+        <div class="tiny-label">得分</div>
+        <div id="score">000000</div><div class="kill-line"><span id="kills">0 击破</span><span id="combo" class="combo"></span></div>
+      </div>
+      <div class="hud-actions"><button id="sound" class="icon-button" aria-label="切换音效">♪</button><button id="pause" class="icon-button" aria-label="暂停">Ⅱ</button></div>
+    </div>
+    <div id="bossbar" class="bossbar hidden"><div class="boss-title"><span>⚠</span> <span id="bossName">裂隙守卫</span> <span id="bossHealth">100%</span></div><div class="bar boss"><div id="bossFill"></div></div></div>
+    <div id="announcement" class="announcement"></div>
+    <div class="hud-bottom"><div class="mission-build"><div class="mission-chip"><small>战术任务 · 加分 / 回血 / 充能</small><b id="missionText">击破敌舰 0/10</b><div class="mission-track"><i id="missionFill"></i></div></div><div id="build" class="build"></div></div><div class="tactic-actions"><button id="overdrive" class="dash overdrive" aria-label="星核过载"><span>✦</span><b>过载</b><small id="overdriveText">0% 充能</small><div id="overdriveFill"></div></button><button id="dash" class="dash" aria-label="冲刺"><span>⚡</span><b>冲刺</b><small id="dashText">空格 · 就绪</small><div id="dashFill"></div></button></div></div>
+  </div>
+
+  <div id="upgrade" class="overlay hidden" role="dialog" aria-modal="true"><div class="upgrade-panel">
+    <div class="upgrade-overline">EVOLUTION AVAILABLE</div><h2>星核进化</h2><p>选择一项模块。叠加构筑，突破极限。</p>
+    <div id="upgradeCards" class="cards"></div>
+    <div class="overlay-note">按 1 / 2 / 3 快速选择</div>
+  </div></div>
+  <div id="paused" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal">
+    <div class="modal-eyebrow">SYSTEM PAUSED</div><h2>时间冻结</h2><p>深空风暴暂时停止。</p><button id="resume" class="primary">继续战斗 <small>RESUME</small></button><button id="restart" class="secondary">重新挑战</button><button id="settle" class="secondary">结算并返航</button><button id="quit" class="text-btn">返回标题</button>
+  </div></div>
+  <div id="gameover" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal end-modal">
+    <div id="endEyebrow" class="modal-eyebrow">SIGNAL LOST</div><h2 id="endTitle">星核熄灭</h2><p id="endMessage">这颗星落下了，但你的传奇没有结束。</p>
+    <div id="newRecord" class="new-record hidden">✦ 新纪录！</div>
+    <div class="end-score"><div id="finalScore">0</div><span>最终得分</span></div><div class="end-stats"><div><b id="finalTime">00:00</b><span>生存时间</span></div><div><b id="finalKills">0</b><span>击破敌人</span></div><div><b id="finalLevel">1</b><span>进化等级</span></div></div>
+    <p id="finalTactics" class="tactics-result"></p><button id="again" class="primary">再来一局 <small>RETRY</small></button><button id="back" class="text-btn">返回标题</button>
+  </div></div>
+  <div id="toast" class="toast" role="status"></div>
+</div>
+<script src="./audio.js"></script><script src="./ships.js"></script><script src="./game.js"></script>
+</body></html>

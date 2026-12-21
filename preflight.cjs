@@ -1,0 +1,31 @@
+'use strict';
+const fs=require('fs'),p=require('path'),assert=require('assert/strict');
+const base=p.join(__dirname,'dist');
+const expected=Number(process.argv[2]||25);
+global.window=global;
+global.Image=class{constructor(){this.complete=false;this.naturalWidth=0}};
+global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
+const html=fs.readFileSync(p.join(base,'index.html'),'utf8');
+const scripts=[...html.matchAll(/<script\s+src=["']([^"']+)["']/gi)].map(m=>m[1]);
+assert(scripts.includes('catalog.js')&&scripts.includes('odyssey.js')&&scripts.includes('app.js'));
+for(const src of scripts.filter(src=>src!=='app.js')) require(p.join(base,src));
+const M=global.ArcadeCatalog,O=global.ArcadeOdyssey;
+assert.equal(Object.keys(M).length,expected);
+assert.deepEqual(new Set(O.KEYS),new Set(Object.keys(M)));
+let r=O.init(ArcadeProgress.init({},M));
+assert.deepEqual(O.stats(r),{clear:0,stars:0,gold:0,total:expected*6});
+for(const k of Object.keys(M)){
+ assert(fs.existsSync(p.join(base,k+'.webp')),k+' missing image');
+ if(M[k].legacy)assert(fs.existsSync(p.join(base,'legacy',k,'index.html')));
+ if(!M[k].legacy&&!['reef','train','garden'].includes(k)){
+   assert.equal(typeof global.ArcadeNew[k],'function',k+' constructor missing');
+   for(const method of ['hud','control','action','pointer','key','update','draw'])
+    assert.equal(typeof global.ArcadeNew[k].prototype[method],'function',k+' '+method+' missing');
+ }
+ assert.equal(O.Worlds[k].stages.length,6,k+' six stages');
+ assert.equal(O.Worlds[k].relics.length,3,k+' relics');
+ for(let i=1;i<=6;i++){
+   const s=O.scenario(k,i);assert(s&&Number.isFinite(s.goal)&&s.goal>0,k+' valid objective score');
+ }
+}
+console.log('PASS integration '+expected+' games / '+expected*6+' expedition stages / '+expected*18+' stars / '+expected*3+' relics, constructors, media and catalog');

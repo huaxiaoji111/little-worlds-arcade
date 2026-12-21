@@ -1,0 +1,21 @@
+Deduction unique / win cases: 390
+TACTIC casual 1 1085 HP [ 17, 9, 13 ] rounds 2
+TACTIC casual 2 1199 HP [ 17, 13, 13 ] rounds 5
+TACTIC casual 3 1505 HP [ 17, 13, 13 ] rounds 5
+TACTIC casual 4 1632 HP [ 14, 8, 13 ] rounds 2
+TACTIC casual 5 1722 HP [ 17, 13, 11 ] rounds 4
+TACTIC casual 6 2062 HP [ 17, 8, 2 ] rounds 4
+TACTIC normal 1 1129 HP [ 14, 8, 10 ] rounds 3
+TACTIC normal 2 1275 HP [ 14, 10, 10 ] rounds 4
+TACTIC normal 3 1460 HP [ 14, 10, 10 ] rounds 5
+TACTIC normal 4 1676 HP [ 11, 7, 10 ] rounds 3
+TACTIC normal 5 1766 HP [ 14, 10, 10 ] rounds 5
+TACTIC normal 6 2020 HP [ 10, 0, 10 ] rounds 6
+TACTIC expert 1 1189 HP [ 13, 7, 9 ] rounds 3
+TACTIC expert 2 1319 HP [ 12, 9, 9 ] rounds 5
+TACTIC expert 3 1480 HP [ 13, 7, 9 ] rounds 5
+TACTIC expert 4 1651 HP [ 13, 1, 5 ] rounds 3
+TACTIC expert 5 1686 HP [ 13, 0, 0 ] rounds 5
+TACTIC expert 6 2096 HP [ 1, 0, 9 ] rounds 6
+Free-play full campaign wins 18, free detective routes 3, failure gate OK
+draw smoke passed

@@ -1,0 +1,381 @@
+orbit {
+  stage: 1,
+  mode: 'casual',
+  score: 1232,
+  ok: true,
+  signals: 4,
+  hp: 5,
+  time: 79,
+  collisions: 0
+}
+forge {
+  stage: 1,
+  mode: 'casual',
+  score: 758,
+  ok: true,
+  a: 2,
+  r: 0,
+  time: 99,
+  strikes: 5,
+  shots: 10
+}
+orbit {
+  stage: 1,
+  mode: 'normal',
+  score: 1173,
+  ok: true,
+  signals: 4,
+  hp: 4,
+  time: 68,
+  collisions: 0
+}
+forge {
+  stage: 1,
+  mode: 'normal',
+  score: 749,
+  ok: true,
+  a: 2,
+  r: 0,
+  time: 84,
+  strikes: 4,
+  shots: 4
+}
+orbit {
+  stage: 1,
+  mode: 'expert',
+  score: 1118,
+  ok: true,
+  signals: 4,
+  hp: 3,
+  time: 60,
+  collisions: 0
+}
+forge {
+  stage: 1,
+  mode: 'expert',
+  score: 754,
+  ok: true,
+  a: 2,
+  r: 0,
+  time: 52,
+  strikes: 14,
+  shots: 19
+}
+orbit {
+  stage: 2,
+  mode: 'casual',
+  score: 1487,
+  ok: true,
+  signals: 5,
+  hp: 5,
+  time: 91,
+  collisions: 0
+}
+forge {
+  stage: 2,
+  mode: 'casual',
+  score: 1011,
+  ok: true,
+  a: 3,
+  r: 0,
+  time: 118,
+  strikes: 6,
+  shots: 12
+}
+orbit {
+  stage: 2,
+  mode: 'normal',
+  score: 1427,
+  ok: true,
+  signals: 5,
+  hp: 4,
+  time: 78,
+  collisions: 0
+}
+forge {
+  stage: 2,
+  mode: 'normal',
+  score: 999,
+  ok: true,
+  a: 3,
+  r: 0,
+  time: 84,
+  strikes: 11,
+  shots: 17
+}
+orbit {
+  stage: 2,
+  mode: 'expert',
+  score: 1371,
+  ok: true,
+  signals: 5,
+  hp: 3,
+  time: 70,
+  collisions: 0
+}
+forge {
+  stage: 2,
+  mode: 'expert',
+  score: 964,
+  ok: true,
+  a: 3,
+  r: 0,
+  time: 43,
+  strikes: 24,
+  shots: 38
+}
+orbit {
+  stage: 3,
+  mode: 'casual',
+  score: 1563,
+  ok: true,
+  signals: 6,
+  hp: 5,
+  time: 103,
+  collisions: 0
+}
+forge {
+  stage: 3,
+  mode: 'casual',
+  score: 1025,
+  ok: true,
+  a: 3,
+  r: 0,
+  time: 128,
+  strikes: 7,
+  shots: 7
+}
+orbit {
+  stage: 3,
+  mode: 'normal',
+  score: 1502,
+  ok: true,
+  signals: 6,
+  hp: 4,
+  time: 88,
+  collisions: 0
+}
+forge {
+  stage: 3,
+  mode: 'normal',
+  score: 986,
+  ok: true,
+  a: 3,
+  r: 0,
+  time: 92,
+  strikes: 13,
+  shots: 16
+}
+orbit {
+  stage: 3,
+  mode: 'expert',
+  score: 1444,
+  ok: true,
+  signals: 6,
+  hp: 3,
+  time: 79,
+  collisions: 0
+}
+forge {
+  stage: 3,
+  mode: 'expert',
+  score: 1031,
+  ok: true,
+  a: 3,
+  r: 0,
+  time: 84,
+  strikes: 13,
+  shots: 20
+}
+orbit {
+  stage: 4,
+  mode: 'casual',
+  score: 1662,
+  ok: true,
+  signals: 6,
+  hp: 5,
+  time: 106,
+  collisions: 0
+}
+forge {
+  stage: 4,
+  mode: 'casual',
+  score: 1278,
+  ok: true,
+  a: 4,
+  r: 0,
+  time: 148,
+  strikes: 6,
+  shots: 7
+}
+orbit {
+  stage: 4,
+  mode: 'normal',
+  score: 1600,
+  ok: true,
+  signals: 6,
+  hp: 4,
+  time: 91,
+  collisions: 0
+}
+forge {
+  stage: 4,
+  mode: 'normal',
+  score: 1267,
+  ok: true,
+  a: 4,
+  r: 0,
+  time: 120,
+  strikes: 8,
+  shots: 9
+}
+orbit {
+  stage: 4,
+  mode: 'expert',
+  score: 1541,
+  ok: true,
+  signals: 6,
+  hp: 3,
+  time: 81,
+  collisions: 0
+}
+forge {
+  stage: 4,
+  mode: 'expert',
+  score: 1268,
+  ok: true,
+  a: 4,
+  r: 0,
+  time: 98,
+  strikes: 12,
+  shots: 19
+}
+orbit {
+  stage: 5,
+  mode: 'casual',
+  score: 1766,
+  ok: true,
+  signals: 7,
+  hp: 5,
+  time: 127,
+  collisions: 0
+}
+forge {
+  stage: 5,
+  mode: 'casual',
+  score: 1293,
+  ok: true,
+  a: 4,
+  r: 0,
+  time: 159,
+  strikes: 7,
+  shots: 14
+}
+orbit {
+  stage: 5,
+  mode: 'normal',
+  score: 1699,
+  ok: true,
+  signals: 7,
+  hp: 4,
+  time: 109,
+  collisions: 0
+}
+forge {
+  stage: 5,
+  mode: 'normal',
+  score: 1259,
+  ok: true,
+  a: 4,
+  r: 1,
+  time: 125,
+  strikes: 12,
+  shots: 17
+}
+orbit {
+  stage: 5,
+  mode: 'expert',
+  score: 1637,
+  ok: true,
+  signals: 7,
+  hp: 3,
+  time: 97,
+  collisions: 0
+}
+forge {
+  stage: 5,
+  mode: 'expert',
+  score: 1280,
+  ok: true,
+  a: 4,
+  r: 0,
+  time: 98,
+  strikes: 17,
+  shots: 37
+}
+orbit {
+  stage: 6,
+  mode: 'casual',
+  score: 2059,
+  ok: true,
+  signals: 8,
+  hp: 4,
+  time: 146,
+  collisions: 1
+}
+forge {
+  stage: 6,
+  mode: 'casual',
+  score: 1557,
+  ok: true,
+  a: 5,
+  r: 0,
+  time: 187,
+  strikes: 9,
+  shots: 9
+}
+orbit {
+  stage: 6,
+  mode: 'normal',
+  score: 1985,
+  ok: true,
+  signals: 8,
+  hp: 3,
+  time: 124,
+  collisions: 1
+}
+forge {
+  stage: 6,
+  mode: 'normal',
+  score: 1528,
+  ok: true,
+  a: 5,
+  r: 0,
+  time: 128,
+  strikes: 20,
+  shots: 29
+}
+orbit {
+  stage: 6,
+  mode: 'expert',
+  score: 1922,
+  ok: true,
+  signals: 8,
+  hp: 2,
+  time: 111,
+  collisions: 1
+}
+forge {
+  stage: 6,
+  mode: 'expert',
+  score: 1498,
+  ok: true,
+  a: 5,
+  r: 0,
+  time: 116,
+  strikes: 19,
+  shots: 21
+}
+Orbit 18 / 18 Forge 18 / 18
+Canvas draw calls exercised 11286
+36 idle cases yielded zero points & no qualification, pointer cancel/multitouch ownership passed

@@ -1,0 +1,22 @@
+{
+  "passed": [
+    "test-backup.cjs",
+    "test-cards-shop.cjs",
+    "test-new-puzzles.cjs",
+    "test-new-worlds.cjs",
+    "test-nova-arcade.cjs",
+    "test-nova-logic-builder.cjs",
+    "test-nova-ocean.cjs",
+    "test-nova-rogue-craft.cjs",
+    "test-odyssey.cjs",
+    "test-progress.cjs",
+    "test-render-smoke.cjs",
+    "test-rhythm-audit.cjs",
+    "test-starcore-audit.cjs",
+    "test-strategy-audit.cjs",
+    "qa/audit-actions.cjs",
+    "tests/crystal-balance.js"
+  ],
+  "count": 16,
+  "note": "程序测试和模拟操作，不等同于实体手机试玩。"
+}

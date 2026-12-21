@@ -1,0 +1,10 @@
+/* 6.0: accessible catalogue tools, optimized for twenty-five worlds. */
+.nova-tools{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
+.nova-search{display:flex;align-items:center;gap:11px;flex:1;min-width:130px;min-height:46px;padding:0 14px;border:1px solid #ffffff24;border-radius:14px;background:#101f2e;color:#9db6c6}
+.nova-search span{font-size:25px;line-height:1}.nova-search input{min-width:0;flex:1;padding:11px 0;border:0;background:transparent;color:#edf5ff;font:500 14px system-ui,sans-serif;outline:none}.nova-search:focus-within{border-color:var(--theme-accent);box-shadow:0 0 0 2px #e6c28c18}.nova-search input::placeholder{color:#8296a8}.nova-search input::-webkit-search-cancel-button{display:none}.nova-search button{background:transparent;color:#b7cbd6;font-size:24px;line-height:1;padding:4px}
+.nova-tools select{min-height:46px;max-width:140px;font-size:13px;color:#e8eef6;background:#182d3b;border:1px solid #ffffff22;border-radius:12px;padding:10px;outline-color:var(--theme-accent)}.random-game{padding:10px 16px;min-height:46px;font-size:13px;white-space:nowrap;border-radius:13px;border:1px solid #ecd4a564;color:#161d25;background:var(--theme-accent);font-weight:800}.random-game:disabled{opacity:.4}
+#filters{min-width:0;flex:1}
+@media(max-width:650px){.nova-tools{gap:7px;margin:14px 0 10px;flex-wrap:wrap}.nova-search{flex:1 1 100%;min-height:42px}.nova-tools select,.random-game{flex:1;min-height:42px;max-width:none}.nova-search input{font-size:15px}.nova-tools select{font-size:13px}.collection-nav{margin-bottom:12px}.filters button{flex:none}}
+
+#backup-text{width:100%;min-height:150px;box-sizing:border-box;padding:11px;border:1px solid #ffffff2a;border-radius:12px;background:#0c1a27;color:#e1e7ed;resize:vertical;font:12px ui-monospace,monospace;line-height:1.5}
+.backup-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.backup-actions button{flex:1 1 43%;min-width:0}#backup-status{white-space:normal;overflow-wrap:anywhere;min-height:2.6em}

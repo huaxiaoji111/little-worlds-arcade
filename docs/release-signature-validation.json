@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "signature_scheme": "APK Signature Scheme v2",
+  "algorithm": "RSA-2048 PKCS#1 v1.5 SHA-256",
+  "certificate_sha256": [
+    "fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3"
+  ],
+  "content_digest_sha256": "64dae3f404120e9669cab30a8f46ef2dedeeda9795ea72bf5a3d84a2eb4ab3f1",
+  "apk_sha256": "e4d3d5ef7590f73ec520234bf7cc8dc6b27fa1ab09f7c5a13d86dac20cf57773",
+  "bytes": 9390590,
+  "zip_crc_ok": true,
+  "zip_entries": 76,
+  "manifest": true,
+  "dex": true,
+  "assets": 74
+}

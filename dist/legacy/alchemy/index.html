@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#140f23"><meta name="description" content="喵术炼金铺：午夜魔药店，原创魔法经营街机游戏。"><title>喵术炼金铺 · Midnight Elixirs</title><link rel="preload" as="image" href="./hero.webp"><link rel="preload" as="image" href="./interior.webp"><link rel="preload" as="image" href="./ingredients.webp"><link rel="preload" as="image" href="./patrons.webp"><link rel="stylesheet" href="./style.css"></head>
+<body><div id="app">
+<section id="menu" class="menu">
+  <header class="menu-head"><div class="brand"><span class="brand-symbol">☾</span><span>MIDNIGHT ELIXIRS</span></div><button id="menuSound" class="sound">♪ 音效开启</button></header>
+  <div class="menu-content">
+    <div class="overline">✦ 夜幕下的魔法小店</div>
+    <h1>喵术<span>炼金铺</span></h1>
+    <p class="english">MIDNIGHT ELIXIRS</p>
+    <p class="intro">当小镇入睡，魔法才刚刚醒来。<br>调配奇妙药剂，招待神秘访客，把你的午夜小铺经营成传奇！</p>
+    <button id="start" class="primary"><span>开始营业</span><span class="primary-detail">OPEN SHOP</span></button>
+    <div id="difficultyNote" class="difficulty-note">当前难度 · 标准 · 六夜经营</div><button id="codexOpen" class="codex-open">魔药图鉴 0/26</button><div class="record"><div><small>最高营收</small><strong id="menuBest">0 G</strong></div><div class="record-line"></div><div><small>最佳连续订单</small><strong id="menuCombo">0</strong></div></div>
+  </div>
+  <footer class="menu-footer"><span>按配方调配魔药；金边订单计入月夜委托，急件耐心短但赏金高。</span><span>鼠标 / 触屏 · 键盘快捷键</span></footer>
+</section>
+<section id="play" class="play hidden">
+  <header class="topbar">
+    <div class="shop-logo"><span>☾</span><div><b>喵术炼金铺</b><small>午夜营业中</small></div></div>
+    <div class="hud-block night-hud"><div class="hud-label">第 <b id="night">1</b> 夜 / <span id="nightTotal">共 6 夜</span></div><strong id="clock">01:00</strong><div class="meter"><i id="timeBar"></i></div></div>
+    <div class="hud-block revenue"><div class="hud-label">本夜营收 <span id="goalText">0/180 G</span></div><strong id="coins">0 <small>G</small></strong><div class="meter gold"><i id="goalBar"></i></div></div>
+    <div class="hud-block reputation"><div class="hud-label">店铺信誉</div><div id="hearts" class="hearts">♥♥♥♥</div><div id="comboText" class="combo-text">0 连续订单</div></div>
+    <div class="top-actions"><button id="sound" class="icon-btn" aria-label="切换音效">♪</button><button id="pause" class="icon-btn" aria-label="暂停">Ⅱ</button></div>
+  </header>
+  <main class="game-board">
+    <section class="orders-section"><div class="section-title"><div><span class="section-icon">☾</span><h2>等待中的客人</h2><span id="orderCount" class="section-count"></span></div><span class="subcaption">按配方调配，时间越短小费越高</span></div>
+      <div id="nightEvent" class="night-event">星露开张</div><div id="goalOrders" class="goal-orders" aria-live="polite"></div><div id="commission" class="commission"><span>✦</span><b id="commissionText">月夜委托</b><div class="commission-track"><i id="commissionFill"></i></div><small id="commissionReward"></small></div><div id="orders" class="orders"></div>
+    </section>
+    <section class="workbench">
+      <div class="ingredients-panel panel"><div class="section-title"><div><span class="section-icon">✦</span><h2>材料架</h2></div><span class="subcaption">点选 / 再点取消，或按 1–8</span></div><div id="ingredients" class="ingredients"></div></div>
+      <div class="cauldron-panel panel"><div class="section-title"><div><span class="section-icon">⚗</span><h2>炼金台</h2></div><span id="selectedCount" class="section-count">0 / 3</span></div>
+       <div class="brew-stage"><div class="moon-glow"></div><div class="pot"><div class="steam s1"></div><div class="steam s2"></div><div class="steam s3"></div><div class="pot-lip"><i></i><i></i><i></i></div><div class="pot-body"><span>✦</span></div><div class="pot-leg l"></div><div class="pot-leg r"></div></div><div id="brewFeedback" class="brew-feedback">准备调配</div></div>
+       <div id="slots" class="slots" aria-label="已选择的材料"></div><div id="hint" class="hint">先选择订单中的材料</div>
+       <div class="brew-actions"><button id="undo" class="small-btn" aria-label="撤销材料">↶ 撤销</button><button id="clear" class="small-btn">清空</button><button id="brew" class="primary brew-btn">调配并交付 <small>空格</small></button></div>
+      </div>
+      <div class="magic-panel panel"><div class="section-title"><div><span class="section-icon">✧</span><h2>月光魔法</h2></div></div><div class="magic-orb" id="magicOrb"><span>☾</span></div><div id="powerText" class="magic-value">0%</div><div class="meter magic"><i id="powerBar"></i></div><p id="powerHint">完成订单积蓄月光能量，充满后冻结客人的耐心。</p><button id="freeze" class="magic-btn" disabled>冻结耐心 <small>F</small></button><div id="perkList" class="perk-list"></div></div>
+    </section>
+  </main>
+  <div class="bottom-instructions"><span><kbd>1–8</kbd> 选材料</span><span><kbd>空格</kbd> 调配交付</span><span><kbd>Backspace</kbd> 撤销</span><span><kbd>C</kbd> 清空</span><span><kbd>F</kbd> 月光魔法</span><span><kbd>Esc</kbd> 暂停</span></div>
+  <div id="floating" class="floating-layer"></div>
+</section>
+<section id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal"><div class="overline">月光暂停</div><h2>稍作歇息</h2><p>客人会等你的。</p><button id="resume" class="primary">继续营业</button><button id="restart" class="secondary">重新开始</button><button id="settle" class="secondary">提前结算营业</button><button id="quit" class="text-button">返回标题</button></div></section>
+<section id="intermission" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal wide"><div class="overline">今夜打烊 · 选择进化</div><h2 id="nightTitle">第一夜结束</h2><p id="nightSummary"></p><div class="shop-header"><b>店铺投资 · 本局持续生效</b><span id="shopMoney"></span></div><div id="shopCards" class="shop-cards"></div><p class="shop-header">选择一项强化，进入下一夜</p><div id="perkCards" class="perk-cards"></div><button class="text-button" id="finishNight">结算并离开</button></div></section>
+<section id="result" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal result-modal"><div id="resultOverline" class="overline">营业结束</div><h2 id="resultTitle">午夜小店</h2><p id="resultText"></p><span class="result-label">累计金币</span><div id="finalCoins" class="final-coins">0 G</div><div class="result-metrics"><div><strong id="finalServed">0</strong><span>完成订单</span></div><div><strong id="finalCombo">0</strong><span>最高连击</span></div><div><strong id="finalNight">1</strong><span>抵达夜晚</span></div></div><p id="resultExtra" class="result-extra"></p><div id="recordNotice" class="record-notice hidden">✦ 新纪录 ✦</div><button id="again" class="primary">再开一次店</button><button id="back" class="text-button">返回标题</button></div></section>
+<section id="codex" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal wide"><div class="overline">月夜图鉴</div><h2>魔药收藏册</h2><p>成功交付即永久收藏，并显示配方材料。</p><div class="recipe-book" id="recipeBook"></div><button id="codexClose" class="secondary">关闭图鉴</button></div></section><div id="toast" class="toast" role="status"></div>
+</div><script src="./audio.js"></script><script src="./engine.js"></script><script src="./game.js"></script></body></html>

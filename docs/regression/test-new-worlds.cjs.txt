@@ -1,0 +1,41 @@
+┌─────────┬───────────┬──────────┬───┬──────┬────┬────┐
+│ (index) │ 0         │ 1        │ 2 │ 3    │ 4  │ 5  │
+├─────────┼───────────┼──────────┼───┼──────┼────┼────┤
+│ 0       │ 'jump'    │ 'casual' │ 1 │ 1152 │ 0  │ 8  │
+│ 1       │ 'jump'    │ 'casual' │ 2 │ 1443 │ 0  │ 10 │
+│ 2       │ 'jump'    │ 'casual' │ 3 │ 1679 │ 0  │ 11 │
+│ 3       │ 'jump'    │ 'casual' │ 4 │ 1883 │ 0  │ 12 │
+│ 4       │ 'jump'    │ 'casual' │ 5 │ 2213 │ 0  │ 14 │
+│ 5       │ 'jump'    │ 'casual' │ 6 │ 2508 │ 0  │ 16 │
+│ 6       │ 'jump'    │ 'normal' │ 1 │ 1140 │ 0  │ 8  │
+│ 7       │ 'jump'    │ 'normal' │ 2 │ 1430 │ 0  │ 10 │
+│ 8       │ 'jump'    │ 'normal' │ 3 │ 1665 │ 0  │ 11 │
+│ 9       │ 'jump'    │ 'normal' │ 4 │ 1868 │ 0  │ 12 │
+│ 10      │ 'jump'    │ 'normal' │ 5 │ 2196 │ 0  │ 14 │
+│ 11      │ 'jump'    │ 'normal' │ 6 │ 2489 │ 0  │ 16 │
+│ 12      │ 'jump'    │ 'expert' │ 1 │ 1135 │ 0  │ 8  │
+│ 13      │ 'jump'    │ 'expert' │ 2 │ 1424 │ 0  │ 10 │
+│ 14      │ 'jump'    │ 'expert' │ 3 │ 1658 │ 0  │ 11 │
+│ 15      │ 'jump'    │ 'expert' │ 4 │ 1861 │ 0  │ 12 │
+│ 16      │ 'jump'    │ 'expert' │ 5 │ 2189 │ 0  │ 14 │
+│ 17      │ 'jump'    │ 'expert' │ 6 │ 2481 │ 0  │ 16 │
+│ 18      │ 'factory' │ 'casual' │ 1 │ 745  │ 8  │ 3  │
+│ 19      │ 'factory' │ 'casual' │ 2 │ 882  │ 9  │ 4  │
+│ 20      │ 'factory' │ 'casual' │ 3 │ 1098 │ 7  │ 5  │
+│ 21      │ 'factory' │ 'casual' │ 4 │ 1415 │ 9  │ 5  │
+│ 22      │ 'factory' │ 'casual' │ 5 │ 1824 │ 9  │ 6  │
+│ 23      │ 'factory' │ 'casual' │ 6 │ 2589 │ 15 │ 7  │
+│ 24      │ 'factory' │ 'normal' │ 1 │ 721  │ 8  │ 3  │
+│ 25      │ 'factory' │ 'normal' │ 2 │ 858  │ 9  │ 4  │
+│ 26      │ 'factory' │ 'normal' │ 3 │ 1074 │ 7  │ 5  │
+│ 27      │ 'factory' │ 'normal' │ 4 │ 1391 │ 9  │ 5  │
+│ 28      │ 'factory' │ 'normal' │ 5 │ 1800 │ 9  │ 6  │
+│ 29      │ 'factory' │ 'normal' │ 6 │ 2565 │ 15 │ 7  │
+│ 30      │ 'factory' │ 'expert' │ 1 │ 709  │ 8  │ 3  │
+│ 31      │ 'factory' │ 'expert' │ 2 │ 846  │ 9  │ 4  │
+│ 32      │ 'factory' │ 'expert' │ 3 │ 1050 │ 9  │ 5  │
+│ 33      │ 'factory' │ 'expert' │ 4 │ 1379 │ 9  │ 5  │
+│ 34      │ 'factory' │ 'expert' │ 5 │ 1788 │ 9  │ 6  │
+│ 35      │ 'factory' │ 'expert' │ 6 │ 2553 │ 15 │ 7  │
+└─────────┴───────────┴──────────┴───┴──────┴────┴────┘
+36 successful campaign routes and failure/deadline/network tests.

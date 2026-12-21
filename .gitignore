@@ -1,0 +1,24 @@
+.local-signing/
+build-output/
+__pycache__/
+*.pyc
+private-signing/
+*.pem
+*.jks
+*.keystore
+
+# Generated releases and local signing material
+release/
+build-output/
+.local-signing/
+private-signing/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+__pycache__/
+.venv/
+node_modules/
+.DS_Store

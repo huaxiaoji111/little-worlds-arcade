@@ -1,0 +1,6 @@
+require('./dist/progress.js');const P=ArcadeProgress,A=require('assert/strict'),M={train:{medals:[100,300,600],title:'火车'},garden:{medals:[1,3,8],title:'花园'},defense:{medals:[100,300,600],title:'塔防'}};
+let r=P.init({train:240,garden:3,stats:{train:{played:3,completed:2}},daily:{'2026-01-01':true}},M);A.equal(r.train,240);A.equal(r.garden,3);A.ok(r.stats.train.mastery>0);A.ok(P.expertUnlocked(r,'train',M));const originalXP=r.profile.xp;P.init(r,M);A.equal(r.profile.xp,originalXP);
+const d='2026-01-02',k=P.dailyId(d,Object.keys(M));r.stats[k].played++;let q=P.complete(r,M,k,k==='garden'?3:700,'normal',d);A.ok(q.xp>0);A.ok(q.coins>0);A.ok(r.daily[d]);let day=P.day(r,d);A.equal(day.valid,1);A.equal(day.claimed.challenge,true);
+let before=r.profile.coins;let q2=P.complete(r,M,k,k==='garden'?4:800,'normal',d);A.ok(!q2.challenge);A.ok(r.profile.coins>=before);let other=Object.keys(M).find(a=>a!==k);P.complete(r,M,other,other==='garden'?5:800,'expert',d);A.ok(day.claimed.valid&&day.claimed.variety);
+A.ok(P.tasks(r,M,d).every(t=>t.done));r.profile.xp=1000;r.profile.coins=200;A.ok(P.selectTheme(r,'lagoon').ok);A.equal(r.profile.coins,140);A.ok(P.selectTheme(r,'lagoon').ok);A.equal(r.profile.coins,140);A.equal(r.profile.theme,'lagoon');
+console.log('PASS migration, per-mode record, mastery, all daily conditions, one-time rewards, theme unlock and no double spend')

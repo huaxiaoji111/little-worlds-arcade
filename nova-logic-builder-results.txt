@@ -1,0 +1,41 @@
+┌─────────┬──────────┬──────────┬───────┬───────┬──────┐
+│ (index) │ game     │ mode     │ stage │ score │ turn │
+├─────────┼──────────┼──────────┼───────┼───────┼──────┤
+│ 0       │ 'rail'   │ 'casual' │ 1     │ 957   │ 6    │
+│ 1       │ 'mosaic' │ 'casual' │ 1     │ 520   │ 22   │
+│ 2       │ 'rail'   │ 'casual' │ 2     │ 1187  │ 8    │
+│ 3       │ 'mosaic' │ 'casual' │ 2     │ 663   │ 25   │
+│ 4       │ 'rail'   │ 'casual' │ 3     │ 1417  │ 9    │
+│ 5       │ 'mosaic' │ 'casual' │ 3     │ 828   │ 28   │
+│ 6       │ 'rail'   │ 'casual' │ 4     │ 1442  │ 11   │
+│ 7       │ 'mosaic' │ 'casual' │ 4     │ 1015  │ 40   │
+│ 8       │ 'rail'   │ 'casual' │ 5     │ 1647  │ 14   │
+│ 9       │ 'mosaic' │ 'casual' │ 5     │ 1224  │ 56   │
+│ 10      │ 'rail'   │ 'casual' │ 6     │ 1877  │ 16   │
+│ 11      │ 'mosaic' │ 'casual' │ 6     │ 1708  │ 57   │
+│ 12      │ 'rail'   │ 'normal' │ 1     │ 934   │ 6    │
+│ 13      │ 'mosaic' │ 'normal' │ 1     │ 510   │ 22   │
+│ 14      │ 'rail'   │ 'normal' │ 2     │ 1164  │ 8    │
+│ 15      │ 'mosaic' │ 'normal' │ 2     │ 653   │ 25   │
+│ 16      │ 'rail'   │ 'normal' │ 3     │ 1394  │ 9    │
+│ 17      │ 'mosaic' │ 'normal' │ 3     │ 818   │ 28   │
+│ 18      │ 'rail'   │ 'normal' │ 4     │ 1419  │ 11   │
+│ 19      │ 'mosaic' │ 'normal' │ 4     │ 1005  │ 40   │
+│ 20      │ 'rail'   │ 'normal' │ 5     │ 1624  │ 14   │
+│ 21      │ 'mosaic' │ 'normal' │ 5     │ 1214  │ 56   │
+│ 22      │ 'rail'   │ 'normal' │ 6     │ 1854  │ 16   │
+│ 23      │ 'mosaic' │ 'normal' │ 6     │ 1698  │ 57   │
+│ 24      │ 'rail'   │ 'expert' │ 1     │ 911   │ 6    │
+│ 25      │ 'mosaic' │ 'expert' │ 1     │ 512   │ 22   │
+│ 26      │ 'rail'   │ 'expert' │ 2     │ 1141  │ 8    │
+│ 27      │ 'mosaic' │ 'expert' │ 2     │ 655   │ 25   │
+│ 28      │ 'rail'   │ 'expert' │ 3     │ 1371  │ 9    │
+│ 29      │ 'mosaic' │ 'expert' │ 3     │ 820   │ 28   │
+│ 30      │ 'rail'   │ 'expert' │ 4     │ 1396  │ 11   │
+│ 31      │ 'mosaic' │ 'expert' │ 4     │ 1007  │ 40   │
+│ 32      │ 'rail'   │ 'expert' │ 5     │ 1601  │ 14   │
+│ 33      │ 'mosaic' │ 'expert' │ 5     │ 1216  │ 56   │
+│ 34      │ 'rail'   │ 'expert' │ 6     │ 1831  │ 16   │
+│ 35      │ 'mosaic' │ 'expert' │ 6     │ 1700  │ 57   │
+└─────────┴──────────┴──────────┴───────┴───────┴──────┘
+PASS 36 stage/mode completions; 300 random rail paths; 240 unique logically solvable mosaic puzzles, 238 distinct samples; free six-stage tours; collisions, deadline, undo, drag, hints, wrong submissions and draw calls.

@@ -1,0 +1,1 @@
+PASS integration 25 games / 150 expedition stages / 450 stars / 75 relics, constructors, media and catalog

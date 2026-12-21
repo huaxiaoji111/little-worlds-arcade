@@ -1,0 +1,471 @@
+sail {
+  index: 1,
+  mode: 'casual',
+  score: 1004,
+  qual: true,
+  landed: undefined,
+  buoy: 4,
+  hits: 0,
+  inc: undefined,
+  clock: 56.2,
+  t: 9.8,
+  gained: 0
+}
+sail {
+  index: 2,
+  mode: 'casual',
+  score: 1292,
+  qual: true,
+  landed: undefined,
+  buoy: 5,
+  hits: 0,
+  inc: undefined,
+  clock: 68.5,
+  t: 13.1,
+  gained: 1
+}
+sail {
+  index: 3,
+  mode: 'casual',
+  score: 1353,
+  qual: true,
+  landed: undefined,
+  buoy: 6,
+  hits: 0,
+  inc: undefined,
+  clock: 76.5,
+  t: 17.1,
+  gained: 0
+}
+sail {
+  index: 4,
+  mode: 'casual',
+  score: 1639,
+  qual: true,
+  landed: undefined,
+  buoy: 7,
+  hits: 0,
+  inc: undefined,
+  clock: 87.1,
+  t: 18.5,
+  gained: 1
+}
+sail {
+  index: 5,
+  mode: 'casual',
+  score: 2031,
+  qual: true,
+  landed: undefined,
+  buoy: 8,
+  hits: 0,
+  inc: undefined,
+  clock: 91.6,
+  t: 34.3,
+  gained: 3
+}
+sail {
+  index: 6,
+  mode: 'casual',
+  score: 1989,
+  qual: true,
+  landed: undefined,
+  buoy: 9,
+  hits: 0,
+  inc: undefined,
+  clock: 107.3,
+  t: 39.1,
+  gained: 1
+}
+sail {
+  index: 1,
+  mode: 'normal',
+  score: 1035,
+  qual: true,
+  landed: undefined,
+  buoy: 4,
+  hits: 0,
+  inc: undefined,
+  clock: 44.4,
+  t: 10.6,
+  gained: 0
+}
+sail {
+  index: 2,
+  mode: 'normal',
+  score: 1341,
+  qual: true,
+  landed: undefined,
+  buoy: 5,
+  hits: 0,
+  inc: undefined,
+  clock: 52.9,
+  t: 15.1,
+  gained: 1
+}
+sail {
+  index: 3,
+  mode: 'normal',
+  score: 1405,
+  qual: true,
+  landed: undefined,
+  buoy: 6,
+  hits: 0,
+  inc: undefined,
+  clock: 60.4,
+  t: 17.6,
+  gained: 0
+}
+sail {
+  index: 4,
+  mode: 'normal',
+  score: 1708,
+  qual: true,
+  landed: undefined,
+  buoy: 7,
+  hits: 0,
+  inc: undefined,
+  clock: 66.9,
+  t: 21.1,
+  gained: 1
+}
+sail {
+  index: 5,
+  mode: 'normal',
+  score: 2007,
+  qual: true,
+  landed: undefined,
+  buoy: 8,
+  hits: 0,
+  inc: undefined,
+  clock: 69.6,
+  t: 35.3,
+  gained: 2
+}
+sail {
+  index: 6,
+  mode: 'normal',
+  score: 2074,
+  qual: true,
+  landed: undefined,
+  buoy: 9,
+  hits: 0,
+  inc: undefined,
+  clock: 79.4,
+  t: 42.5,
+  gained: 1
+}
+sail {
+  index: 1,
+  mode: 'expert',
+  score: 1187,
+  qual: true,
+  landed: undefined,
+  buoy: 4,
+  hits: 0,
+  inc: undefined,
+  clock: 40.4,
+  t: 9.7,
+  gained: 1
+}
+sail {
+  index: 2,
+  mode: 'expert',
+  score: 1380,
+  qual: true,
+  landed: undefined,
+  buoy: 5,
+  hits: 0,
+  inc: undefined,
+  clock: 46.3,
+  t: 15.6,
+  gained: 1
+}
+sail {
+  index: 3,
+  mode: 'expert',
+  score: 1365,
+  qual: true,
+  landed: undefined,
+  buoy: 6,
+  hits: 1,
+  inc: undefined,
+  clock: 50.6,
+  t: 20.4,
+  gained: 0
+}
+sail {
+  index: 4,
+  mode: 'expert',
+  score: 1688,
+  qual: true,
+  landed: undefined,
+  buoy: 7,
+  hits: 1,
+  inc: undefined,
+  clock: 58.9,
+  t: 21.2,
+  gained: 1
+}
+sail {
+  index: 5,
+  mode: 'expert',
+  score: 1952,
+  qual: true,
+  landed: undefined,
+  buoy: 8,
+  hits: 0,
+  inc: undefined,
+  clock: 58.2,
+  t: 37.3,
+  gained: 1
+}
+sail {
+  index: 6,
+  mode: 'expert',
+  score: 2147,
+  qual: true,
+  landed: undefined,
+  buoy: 9,
+  hits: 0,
+  inc: undefined,
+  clock: 65.4,
+  t: 45.6,
+  gained: 1
+}
+air {
+  index: 1,
+  mode: 'casual',
+  score: 1526,
+  qual: true,
+  landed: 6,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 61,
+  t: 46.9,
+  gained: undefined
+}
+air {
+  index: 2,
+  mode: 'casual',
+  score: 1998,
+  qual: true,
+  landed: 8,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 64.4,
+  t: 49.6,
+  gained: undefined
+}
+air {
+  index: 3,
+  mode: 'casual',
+  score: 2473,
+  qual: true,
+  landed: 10,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 74.4,
+  t: 52.8,
+  gained: undefined
+}
+air {
+  index: 4,
+  mode: 'casual',
+  score: 2619,
+  qual: true,
+  landed: 11,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 78.1,
+  t: 59.9,
+  gained: undefined
+}
+air {
+  index: 5,
+  mode: 'casual',
+  score: 3168,
+  qual: true,
+  landed: 13,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 78.3,
+  t: 66.9,
+  gained: undefined
+}
+air {
+  index: 6,
+  mode: 'casual',
+  score: 3592,
+  qual: true,
+  landed: 15,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 94.9,
+  t: 67,
+  gained: undefined
+}
+air {
+  index: 1,
+  mode: 'normal',
+  score: 1535,
+  qual: true,
+  landed: 6,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 49.4,
+  t: 40.6,
+  gained: undefined
+}
+air {
+  index: 2,
+  mode: 'normal',
+  score: 2007,
+  qual: true,
+  landed: 8,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 52.2,
+  t: 42.8,
+  gained: undefined
+}
+air {
+  index: 3,
+  mode: 'normal',
+  score: 2483,
+  qual: true,
+  landed: 10,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 60.3,
+  t: 45.7,
+  gained: undefined
+}
+air {
+  index: 4,
+  mode: 'normal',
+  score: 2634,
+  qual: true,
+  landed: 11,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 63.5,
+  t: 51.4,
+  gained: undefined
+}
+air {
+  index: 5,
+  mode: 'normal',
+  score: 3199,
+  qual: true,
+  landed: 13,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 63.4,
+  t: 57.6,
+  gained: undefined
+}
+air {
+  index: 6,
+  mode: 'normal',
+  score: 3608,
+  qual: true,
+  landed: 15,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 73.2,
+  t: 61.7,
+  gained: undefined
+}
+air {
+  index: 1,
+  mode: 'expert',
+  score: 1575,
+  qual: true,
+  landed: 6,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 45.6,
+  t: 36.3,
+  gained: undefined
+}
+air {
+  index: 2,
+  mode: 'expert',
+  score: 2059,
+  qual: true,
+  landed: 8,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 48.6,
+  t: 37.8,
+  gained: undefined
+}
+air {
+  index: 3,
+  mode: 'expert',
+  score: 2540,
+  qual: true,
+  landed: 10,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 54.2,
+  t: 42.2,
+  gained: undefined
+}
+air {
+  index: 4,
+  mode: 'expert',
+  score: 2699,
+  qual: true,
+  landed: 11,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 59,
+  t: 45.6,
+  gained: undefined
+}
+air {
+  index: 5,
+  mode: 'expert',
+  score: 3287,
+  qual: true,
+  landed: 13,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 58.9,
+  t: 51.2,
+  gained: undefined
+}
+air {
+  index: 6,
+  mode: 'expert',
+  score: 3631,
+  qual: true,
+  landed: 15,
+  buoy: undefined,
+  hits: undefined,
+  inc: 0,
+  clock: 70.6,
+  t: 52.3,
+  gained: undefined
+}
+Failures: 0 []
+Randomized free layouts { sail: 180, air: 177 } { sail: 180, air: 180 }
+PASS 36 campaigns, 12 idle rejections, clearance/holding/fuel/boost boundaries, Canvas smoke.

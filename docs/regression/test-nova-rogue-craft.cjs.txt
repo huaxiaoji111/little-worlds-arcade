@@ -1,0 +1,42 @@
+┌─────────┬─────────┬──────────┬───────┬──────┬──────┬────────┐
+│ (index) │ game    │ diff     │ stage │ min  │ max  │ detail │
+├─────────┼─────────┼──────────┼───────┼──────┼──────┼────────┤
+│ 0       │ 'ruins' │ 'casual' │ 1     │ 1303 │ 1326 │ 20     │
+│ 1       │ 'ruins' │ 'casual' │ 2     │ 1608 │ 1628 │ 20     │
+│ 2       │ 'ruins' │ 'casual' │ 3     │ 1748 │ 1768 │ 20     │
+│ 3       │ 'ruins' │ 'casual' │ 4     │ 2110 │ 2127 │ 20     │
+│ 4       │ 'ruins' │ 'casual' │ 5     │ 2322 │ 2342 │ 20     │
+│ 5       │ 'ruins' │ 'casual' │ 6     │ 2652 │ 2669 │ 20     │
+│ 6       │ 'ruins' │ 'normal' │ 1     │ 1438 │ 1466 │ 20     │
+│ 7       │ 'ruins' │ 'normal' │ 2     │ 1791 │ 1815 │ 20     │
+│ 8       │ 'ruins' │ 'normal' │ 3     │ 1952 │ 1976 │ 20     │
+│ 9       │ 'ruins' │ 'normal' │ 4     │ 2361 │ 2381 │ 20     │
+│ 10      │ 'ruins' │ 'normal' │ 5     │ 2621 │ 2645 │ 20     │
+│ 11      │ 'ruins' │ 'normal' │ 6     │ 3006 │ 3026 │ 20     │
+│ 12      │ 'ruins' │ 'expert' │ 1     │ 1571 │ 1602 │ 20     │
+│ 13      │ 'ruins' │ 'expert' │ 2     │ 1942 │ 1968 │ 20     │
+│ 14      │ 'ruins' │ 'expert' │ 3     │ 2066 │ 2093 │ 20     │
+│ 15      │ 'ruins' │ 'expert' │ 4     │ 2570 │ 2592 │ 20     │
+│ 16      │ 'ruins' │ 'expert' │ 5     │ 2826 │ 2853 │ 20     │
+│ 17      │ 'ruins' │ 'expert' │ 6     │ 3316 │ 3338 │ 20     │
+│ 18      │ 'farm'  │ 'casual' │ 1     │ 853  │ 853  │ 4      │
+│ 19      │ 'farm'  │ 'casual' │ 2     │ 1072 │ 1072 │ 4      │
+│ 20      │ 'farm'  │ 'casual' │ 3     │ 1382 │ 1382 │ 5      │
+│ 21      │ 'farm'  │ 'casual' │ 4     │ 1382 │ 1382 │ 7      │
+│ 22      │ 'farm'  │ 'casual' │ 5     │ 1691 │ 1691 │ 7      │
+│ 23      │ 'farm'  │ 'casual' │ 6     │ 2230 │ 2230 │ 7      │
+│ 24      │ 'farm'  │ 'normal' │ 1     │ 934  │ 934  │ 4      │
+│ 25      │ 'farm'  │ 'normal' │ 2     │ 1192 │ 1192 │ 4      │
+│ 26      │ 'farm'  │ 'normal' │ 3     │ 1556 │ 1556 │ 5      │
+│ 27      │ 'farm'  │ 'normal' │ 4     │ 1556 │ 1556 │ 7      │
+│ 28      │ 'farm'  │ 'normal' │ 5     │ 1850 │ 1850 │ 9      │
+│ 29      │ 'farm'  │ 'normal' │ 6     │ 2484 │ 2484 │ 9      │
+│ 30      │ 'farm'  │ 'expert' │ 1     │ 1006 │ 1006 │ 4      │
+│ 31      │ 'farm'  │ 'expert' │ 2     │ 1295 │ 1295 │ 4      │
+│ 32      │ 'farm'  │ 'expert' │ 3     │ 1664 │ 1664 │ 6      │
+│ 33      │ 'farm'  │ 'expert' │ 4     │ 1664 │ 1664 │ 8      │
+│ 34      │ 'farm'  │ 'expert' │ 5     │ 2032 │ 2032 │ 9      │
+│ 35      │ 'farm'  │ 'expert' │ 6     │ 2703 │ 2703 │ 10     │
+└─────────┴─────────┴──────────┴───────┴──────┴──────┴────────┘
+PASS 360 seeded ruins routes and 18 farm campaign routes, all with real controls and score floors; 36 failure tests
+PASS 87 additional seasonal-weather rotations, resource edge cases, fatal reckless route, Canvas draw smoke.
