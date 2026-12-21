@@ -15,15 +15,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify the checked-out release revision
+      # The repository can use either SHA-1 or SHA-256 Git object format.
+      # Initialize the correct format before fetching; never persist the job token.
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          checked_out="$(git rev-parse HEAD)"
-          test "$checked_out" = "$GITHUB_SHA" || { echo 'Branch moved or checkout did not resolve to the triggering revision; refusing to publish.'; exit 1; }
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
