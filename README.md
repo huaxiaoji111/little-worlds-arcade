@@ -1,6 +1,25 @@
-# 微光游乐场 9.0 · 星穹万象
+# 微光游乐场 10.0 · 万界织梦
 
-一个完整可维护的离线游戏工程。**60 款独立游戏、360 个远征关卡、1080 枚远征星章、180 件藏品**，保留 8.0 全部 47 款游戏和旧存档，新增十三个原创世界。原生 HTML / CSS / JavaScript / Canvas + Web Audio，无需游戏框架或网络。
+一个完整可维护的离线游戏工程。**72 款独立游戏、432 个远征关卡、1296 枚远征星章、216 件藏品**，保留 9.0 全部 60 款游戏和旧存档，新增十二个原创世界。原生 HTML / CSS / JavaScript / Canvas + Web Audio，无需游戏框架或网络。
+
+## 10.0 · 万界织梦
+
+| 新游戏 | 核心玩法 |
+|---|---|
+| 纸灯数织 | 根据连续段数字线索填出唯一解 |
+| 蜜脉双格 | 邻接宝石与双格库存配对 |
+| 翡翠染池 | 在限定染色步数内扩展同色连通区 |
+| 星阙排阵 | 行列与对角线不冲突的王冠配置 |
+| 温室轮作 | 多季订单、用水与地力 |
+| 珍宝竞拍 | 有限预算、多类藏品、收藏价值 |
+| 霜钟调度 | 多设备时间窗互斥排程 |
+| 云港配载 | 船舶类别与载重分配 |
+| 流光穿针 | 实时旋转环与飞行预测 |
+| 星环拾遗 | 三轨连续变轨与星晶收集 |
+| 风帆竞渡 | 风力、航向、漂移和浮标 |
+| 云海救援 | 飞艇、漂移伙伴与可控绳索 |
+
+新增织梦竞技：每天固定一个世界/阶段和随机种子，标准难度，近七天补赛。成绩与自由、远征互相隔离，首胜一次性奖励；旧存档可迁移。新增四条永久星路、八项里程碑、两个主题、减少动态效果和高对比度选项。52 张新的运行美术来自 10 张 PNG 母图。详见 [设计](docs/v10/design.md)、[验证](docs/v10/validation.md) 和 [发布说明](docs/v10/release-notes.md)。
 
 ## 9.0 · 星穹万象
 
@@ -61,7 +80,7 @@
 ## 直接运行
 
 - 开发：仓库根目录执行 `python -m http.server 8000 --directory dist`，打开 http://localhost:8000/ 。
-- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场9.0-星穹万象网页版.html`。
+- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场10.0-万界织梦网页版.html`。
 - Android：Python 3.12（需 cryptography）和 Linux / WSL：
   ```bash
   python -m pip install -r requirements-build.txt
@@ -69,7 +88,7 @@
   ```
   输出自签名 APK；最低 API 24，目标 API 32，包名不变。需系统 WebView 支持项目使用的现代 JavaScript。
 
-**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v9.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
+**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v10.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
 
 ## 7.0 美术扩建
 
@@ -80,7 +99,8 @@
 | 路径 | 内容 |
 |---|---|
 | dist/index.html、style.css、deluxe.css、ultimate.css、odyssey.css、nova.css | 大厅、响应式触控布局、成长和远征 |
-| dist/catalog.js | 60 款游戏元数据、FrontierSpec、ConstellationSpec、HorizonSpec、成就 |
+| dist/catalog.js | 72 款游戏元数据、FrontierSpec、ConstellationSpec、HorizonSpec、DreamSpec、成就 |
+| dist/dream-core.js、dream-puzzles.js、dream-strategy.js、dream-action.js、league.js | 10.0 十二世界、确定随机种子竞技 |
 | dist/horizon-puzzles.js、horizon-strategy.js、horizon-action.js | 9.0 十三个新世界 |
 | dist/constellation-puzzles.js、constellation-strategy.js、constellation-action.js | 8.0 十二个新世界 |
 | dist/app.js、progress.js、odyssey.js、backup.js | 游戏调度、输入、结算、存档迁移和远征 |
@@ -94,6 +114,7 @@
 | dist/*.webp、artwork-originals/ | 优化运行素材与原始编辑美术 |
 | android_games_build/ | 原生轻量 WebView、DEX / 二进制 Manifest 生成和 APK 签名 |
 | test-*.cjs、qa/、tests/ | 回归和可通关性模拟 |
+| docs/v10/ | 10.0 策划、验证与发布说明 |
 | docs/v9/ | 9.0 策划、验证与发布说明 |
 | docs/v8/ | 8.0 策划、验证与发布说明 |
 | docs/v7/ | 7.0 策划与验证记录（6.0 历史验收仍保留在 docs/） |
@@ -103,7 +124,7 @@
 推荐 Node.js 18+、Python 3.12。完整验证并本地构建：
 
 ```bash
-python package_v9.py --target all
+python package_v10.py --target all
 ```
 
 仅验证新关卡：
@@ -113,6 +134,8 @@ node preflight.cjs
 node test-frontier.cjs
 node test-constellation.cjs
 node test-horizon.cjs --stress
+node test-dream.cjs --stress
+node test-league.cjs
 node test-trails.cjs
 node test-odyssey.cjs
 node test-backup.cjs
@@ -126,3 +149,5 @@ node test-render-smoke.cjs
 `package_v6.py` 与 `package_v7.py` 保留为历史发布工具，请勿用于 8.0。Git 不存储用户存档、私钥、APK 或单文件网页成品。构建输出位于被忽略的 build-output/。本仓库的 SHA256SUMS.txt 记录当前源码快照（不包括自身和生成成品），可执行 `sha256sum -c SHA256SUMS.txt` 验证。
 
 9.0 新增 234 个远征操作案例与 4680 个自由随机组合压力检查；1197 全游戏渲染冒烟组合、260 张真实 Canvas 渲染。发布工作流 release-v9.yml 测试三个视口及独立离线包后以独立测试签名发布预览。
+
+10.0：216 新远征操作案例、4320 随机组合压力测试、21600 独立种子深度检查、72 固定竞技日期案例、1449 全游戏渲染冒烟组合、240 真实图像画布。GitHub Actions release-v10.yml 在 3 个视口验证 47 款新世界并执行离线包测试，测试通过后创建不可覆盖的预览 Release。

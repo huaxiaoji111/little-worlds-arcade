@@ -4,7 +4,7 @@ const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),own=(o,k)=>Objec
 const allowedKeys=['little-worlds-v1','little-worlds-sound','starcore-record-v1','midnight-elixirs-record-v1','odyssey-crystal-records-v1','odyssey-crystal-balanced-records-v1','odyssey-crystal-balanced-campaign-records-v1','odyssey-rhythm-records-v1'];
 function encode(record,storage){
  let extras={};for(const k of allowedKeys.slice(1)){try{let v=storage.getItem(k);if(v!==null&&v.length<250000)extras[k]=v}catch(_){}}
- return JSON.stringify({format:'LittleWorlds-save',version:1,edition:9,record,extras});
+ return JSON.stringify({format:'LittleWorlds-save',version:1,edition:10,record,extras});
 }
 function decode(text,meta,P,O){
  if(typeof text!=='string'||!text.trim()||text.length>1600000)throw Error('存档为空或长度异常');
@@ -25,9 +25,10 @@ function decode(text,meta,P,O){
  const q=r.profile,logs=isObj(q.dayLogs)?q.dayLogs:{},dayLogs={};
  for(const k of Object.keys(logs).filter(daykey).sort().slice(-90)){let d=isObj(logs[k])?logs[k]:{},c=isObj(d.claimed)?d.claimed:{};dayLogs[k]={valid:safeInt(d.valid),games:Array.isArray(d.games)?[...new Set(d.games.filter(validGame))]:[],xp:safeInt(d.xp),best:safeInt(d.best),game:validGame(d.game)?d.game:undefined,claimed:{challenge:c.challenge===true,valid:c.valid===true,variety:c.variety===true},reward:safeInt(d.reward)}}
  const history=Array.isArray(q.history)?q.history.filter(h=>isObj(h)&&validGame(h.game)&&daykey(h.date)).slice(0,20).map(h=>({game:h.game,score:safeInt(h.score),mode:own(P.MODES,h.mode)?h.mode:'normal',date:h.date,xp:safeInt(h.xp),coins:safeInt(h.coins),qual:h.qual===true,scenario:typeof h.scenario==='string'?h.scenario.slice(0,80):undefined,passed:typeof h.passed==='boolean'?h.passed:undefined})):[];
- r2.profile={xp:safeInt(q.xp),coins:safeInt(q.coins),earned:safeInt(q.earned),theme:own(P.THEME,q.theme)?q.theme:'base',owned:Array.isArray(q.owned)?q.owned.filter(k=>typeof k==='string'&&own(P.THEME,k)):[],dayLogs,expertWins:safeInt(q.expertWins),runs:safeInt(q.runs),history};
+ r2.profile={xp:safeInt(q.xp),coins:safeInt(q.coins),earned:safeInt(q.earned),theme:own(P.THEME,q.theme)?q.theme:'base',owned:Array.isArray(q.owned)?q.owned.filter(k=>typeof k==='string'&&own(P.THEME,k)):[],dayLogs,expertWins:safeInt(q.expertWins),runs:safeInt(q.runs),history,settings:{reducedMotion:q.settings?.reducedMotion===true,contrast:q.settings?.contrast===true}};
  const weeks=isObj(r.odyssey.weeks)?r.odyssey.weeks:{};
  for(const k of Object.keys(weeks).filter(daykey).sort().slice(-16)){let w=isObj(weeks[k])?weeks[k]:{},c=isObj(w.claimed)?w.claimed:{};r2.odyssey.weeks[k]={valid:safeInt(w.valid),games:Array.isArray(w.games)?[...new Set(w.games.filter(validGame))]:[],clears:Array.isArray(w.clears)?[...new Set(w.clears.filter(validStage))]:[],gold:Array.isArray(w.gold)?[...new Set(w.gold.filter(validStage))]:[],claimed:{tour:c.tour===true,explore:c.explore===true,newfrontier:c.newfrontier===true,gold:c.gold===true}}}
+ if(g.ArcadeLeague)r2.league=g.ArcadeLeague.normalize(r.league);
  const extras={};if(isObj(v.extras))for(const k of allowedKeys.slice(1)){let item=v.extras[k];if(typeof item!=='string'||item.length>250000)continue;try{let x=JSON.parse(item,(key,val)=>{if(['__proto__','prototype','constructor'].includes(key))throw Error();return val});if(k==='little-worlds-sound'?typeof x==='boolean':isObj(x))extras[k]=item}catch(_){}}
  return {record:O.init(P.init(r2,meta)),extras};
 }

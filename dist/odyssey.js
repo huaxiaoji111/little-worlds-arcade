@@ -47,6 +47,7 @@ const num=(v,d=0)=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):
 for(const [key,def] of Object.entries(g.FrontierSpec||{}))Worlds[key]=def.world;
 for(const [key,def] of Object.entries(g.ConstellationSpec||{}))Worlds[key]=def.world;
 for(const [key,def] of Object.entries(g.HorizonSpec||{}))Worlds[key]=def.world;
+for(const [key,def] of Object.entries(g.DreamSpec||{}))Worlds[key]=def.world;
 const KEYS=Object.keys(Worlds);
 // Permanent cross-world expeditions. Stage stars are the source of truth; claims are idempotent.
 const TRAILS=[
@@ -55,7 +56,11 @@ const TRAILS=[
  {id:'journey',title:'雾雪巡旅路',desc:'走过岛链、矿层和霜原，最终穿越雾港。',color:'#bde5ff',art:'convoy',stages:[['post',2,1],['mine',2,1],['convoy',1,2],['beacon',2,2],['sail',3,2]],xp:280,coins:200},
  {id:'cosmos',title:'银月观星路',desc:'在长夜中探索引力、摄影、星庭与月舟。',color:'#d5caff',art:'lander',stages:[['orbit',2,1],['photo',2,1],['observatory',2,2],['lander',1,2],['shield',3,2]],xp:310,coins:235},
  {id:'wind',title:'风雨跃动路',desc:'用节奏与操作穿越冰湖、云廊和魔法雨幕。',color:'#ffdfa0',art:'sling',stages:[['glide',2,1],['curl',2,1],['sling',2,2],['rain',2,2],['archery',3,2]],xp:300,coins:220},
- {id:'horizon',title:'天穹终章',desc:'五座新世界的深幕试炼，要求专家三星。',color:'#ffd3ad',art:'horizon-map',stages:[['slide',6,3],['balance',6,3],['gridpower',6,3],['observatory',6,3],['beacon',6,3]],xp:750,coins:520}
+ {id:'horizon',title:'天穹终章',desc:'五座新世界的深幕试炼，要求专家三星。',color:'#ffd3ad',art:'horizon-map',stages:[['slide',6,3],['balance',6,3],['gridpower',6,3],['observatory',6,3],['beacon',6,3]],xp:750,coins:520},
+ {id:'dreamlogic',title:'机巧织纹路',desc:'从光影拼合进入数织、双格染色和王冠排阵。',color:'#f7d0a1',art:'nonogram',stages:[['mosaic',2,1],['nonogram',1,2],['domino',2,2],['flood',3,2],['crown',4,2]],xp:310,coins:220},
+ {id:'dreamcraft',title:'丰收钟港路',desc:'让世界的田地、工坊与海港运转起来。',color:'#aee4cf',art:'rotation',stages:[['gardenlife',1,1],['rotation',2,2],['auction',1,2],['clockwork',3,2],['dockyard',3,2]],xp:330,coins:240},
+ {id:'dreamflight',title:'流光飞渡路',desc:'穿过星环，驶过风海，带伙伴回归。',color:'#c7caff',art:'orbitfall',stages:[['sling',1,1],['thread',1,2],['orbitfall',2,2],['windrace',3,2],['rescue',3,2]],xp:330,coins:240},
+ {id:'dreammaster',title:'万界织梦终章',desc:'献给熟练冒险者的远征组合。',color:'#f4cae8',art:'dream-map',stages:[['sudoku',6,2],['crown',6,3],['clockwork',6,3],['orbitfall',6,3],['rescue',6,3]],xp:520,coins:400}
 ];
 function trails(r){return TRAILS.map(t=>{let stages=t.stages.map(([game,stage,need])=>{const stars=r.odyssey.maps[game]?.[stage-1]?.stars||0;return {game,stage,need,stars,complete:stars>=need,unlocked:unlocked(r,game,stage)}});let progress=stages.filter(s=>s.complete).length;return {...t,stages,progress,total:stages.length,done:progress===stages.length,claimed:r.odyssey.trailClaims?.[t.id]===true}})}
 function claimTrail(r,id){let t=trails(r).find(t=>t.id===id);if(!t||!t.done||t.claimed)return {ok:false,reason:t?.claimed?'星路奖励已经领取':'星路目标尚未全部完成'};let prev=g.ArcadeProgress.level(r.profile.xp).lv;r.odyssey.trailClaims[id]=true;r.profile.xp+=t.xp;r.profile.coins+=t.coins;r.profile.earned+=t.coins;return {ok:true,xp:t.xp,coins:t.coins,level:g.ArcadeProgress.level(r.profile.xp).lv>prev};}

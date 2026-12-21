@@ -1,6 +1,6 @@
 # 美术素材索引
 
-176 张实际运行 WebP 对应 131 张原始 PNG（经典游戏封面共享原图，9.0 使用原始母图切分）。原始素材只用于编辑，不进入 APK。
+228 张实际运行 WebP 对应 141 张原始 PNG（经典游戏封面共享原图，9.0 使用原始母图切分）。原始素材只用于编辑，不进入 APK。
 
 | 运行素材（dist/） | 原始素材 | 原图分辨率 |
 |---|---|---|
@@ -154,3 +154,20 @@
 | sprites-c.png | sprite-habitat-otter, sprite-moon-capsule, sprite-landing-pad, sprite-swing-cat, sprite-cloud-ring, sprite-rain-frog, sprite-jewel-drop, sprite-mist-boat, sprite-moon-pearl |
 
 四宫格和九宫格均按从左至右、从上至下顺序切分；beacon-pair 上半区封面、下半区场景；horizon-hero 为单张主视觉。可复现裁切见 `qa/build-horizon-art.sh`。
+
+## 10.0 万界织梦图集（52 张运行素材 / 10 张母图）
+
+| 原始 PNG（artwork-originals/v10-atlases/） | 输出（dist/，.webp） |
+|---|---|
+| covers-puzzle.png | nonogram, domino, flood, crown |
+| covers-strategy.png | rotation, auction, clockwork, dockyard |
+| covers-action.png | thread, orbitfall, windrace, rescue |
+| scenes-puzzle.png | scene-nonogram, scene-domino, scene-flood, scene-crown |
+| scenes-strategy.png | scene-rotation, scene-auction, scene-clockwork, scene-dockyard |
+| scenes-action.png | scene-thread, scene-orbitfall, scene-windrace, scene-rescue |
+| hero.png | dream-map |
+| sprites-one.png | sprite-paper-fox, sprite-paper-tile, sprite-honey-domino, sprite-honey-bee, sprite-paint-dragon, sprite-ink-drop, sprite-crown-owl, sprite-royal-crown, sprite-greenhouse-hare |
+| sprites-two.png | sprite-crop-wheat, sprite-crop-flower, sprite-crop-berry, sprite-auction-fox, sprite-auction-gem, sprite-clock-mouse, sprite-clock-gear, sprite-harbor-otter, sprite-cargo-sailboat |
+| sprites-three.png | sprite-thread-bird, sprite-thread-ring, sprite-comet-rabbit, sprite-stardust-gem, sprite-wind-fox, sprite-wind-flag, sprite-rescue-balloon, sprite-rescue-bunny, sprite-rescue-basket |
+
+按实际图集接缝与透明边界切分，避免相邻角色碎片混入；使用 `bash qa/build-dream-art.sh` 复现。

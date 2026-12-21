@@ -29,16 +29,16 @@ function glyph(c,k,x,y,r,col){
 function hex(c,x,y,r,fill,stroke,lw=1){poly(c,Array.from({length:6},(_,i)=>{let a=(i*60-30)*Math.PI/180;return [x+r*Math.cos(a),y+r*Math.sin(a)]}),fill,stroke,lw)}
 class Game{
  constructor(api,key){
-  this.api=api;this.id=key;this.def=g.FrontierSpec[key]||g.ConstellationSpec?.[key]||g.HorizonSpec?.[key];this.meta=this.def.meta;this.accent=this.meta.color;this.scenario=api.scenario||null;
-  this.level=this.scenario?clamp(this.scenario.stage-1,0,5):0;this.mode=['casual','normal','expert'].includes(api.difficulty)?api.difficulty:'normal';this.diff=['casual','normal','expert'].indexOf(this.mode);
-  this.selecting=!this.scenario;this.art=image(g,key);this.scene=image(g,'scene-'+key);this.sprites={};this.fx=[];this.visualR=rng(917+key.length*381);this.freeSeed=Math.floor(Math.random()*0xffffffff);
+  this.api=api;this.id=key;this.def=g.FrontierSpec[key]||g.ConstellationSpec?.[key]||g.HorizonSpec?.[key]||g.DreamSpec?.[key];this.meta=this.def.meta;this.accent=this.meta.color;this.scenario=api.scenario||null;this.league=api.league||null;
+  this.level=this.scenario?clamp(this.scenario.stage-1,0,5):this.league?clamp(this.league.stage-1,0,5):0;this.mode=['casual','normal','expert'].includes(api.difficulty)?api.difficulty:'normal';this.diff=['casual','normal','expert'].indexOf(this.mode);
+  this.selecting=!this.scenario&&!this.league;this.art=image(g,key);this.scene=image(g,'scene-'+key);this.sprites={};this.fx=[];this.visualR=rng(917+key.length*381);this.freeSeed=this.league?this.league.seed>>>0:Math.floor(Math.random()*0xffffffff);
  }
  loadSprites(...ids){for(const id of ids)this.sprites[id]=image(g,'sprite-'+id)}
  sprite(c,id,x,y,w,h){const im=this.sprites[id];if(!im||!im.complete||!im.naturalWidth||!im.naturalHeight)return false;let r=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x-im.naturalWidth*r/2,y-im.naturalHeight*r/2,im.naturalWidth*r,im.naturalHeight*r);return true}
  boot(){this.prepare(this.level)}
  prepare(i){this.level=i;this.challenge=this.def.world.stages[i];this.goal=this.scenario?.goal||this.challenge[1];this.random=rng((this.scenario?17237+this.id.length*127:this.freeSeed)+i*10309);this.done=false;this.time=0;this.score=0;this.fx=[];this.keys={};this.message='';this.messageTime=0;this.setup(i)}
  feedback(s,type='move'){this.message=s;this.messageTime=2.7;this.api.sfx?.(type)}
- burst(x,y,color=this.accent,n=14){for(let i=0;i<n;i++){let a=this.visualR()*TAU,v=25+this.visualR()*118,t=.35+this.visualR()*.5;this.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t,max:t,color,r:1+this.visualR()*3})}if(this.fx.length>140)this.fx.splice(0,this.fx.length-140)}
+ burst(x,y,color=this.accent,n=14){if(this.api.reducedMotion)return;for(let i=0;i<n;i++){let a=this.visualR()*TAU,v=25+this.visualR()*118,t=.35+this.visualR()*.5;this.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t,max:t,color,r:1+this.visualR()*3})}if(this.fx.length>140)this.fx.splice(0,this.fx.length-140)}
  animate(dt){for(const p of this.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=48*dt;p.t-=dt}this.fx=this.fx.filter(p=>p.t>0)}
  fxDraw(c){for(const p of this.fx){c.globalAlpha=clamp(p.t/p.max,0,1);dot(c,p.x,p.y,p.r,p.color)}c.globalAlpha=1}
  finish(ok,progress,bonus,stats,reason='目标尚未完成'){
@@ -52,7 +52,7 @@ class Game{
  pointer(type,x,y,id){if(this.done)return;if(this.selecting){if(type==='down'){if(y>=158&&y<508&&x>=18&&x<462){let row=Math.floor((y-158)/117),col=x>=240?1:0;if(row<3)this.prepare(row*2+col)}else if(y>=535&&y<=597)this.action('begin')}return}this.touch(type,x,y,id)}
  key(k,down){if(this.done)return;if(this.selecting){if(!down)return;if(k==='ArrowLeft'||k==='ArrowUp')this.action('prev');if(k==='ArrowRight'||k==='ArrowDown')this.action('next');if(k==='Enter'||k===' ')this.action('begin');return}this.input(k,down)}
  update(dt){if(this.done||this.selecting||!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.1);this.time+=dt;this.messageTime=Math.max(this.messageTime-dt,0);this.tick(dt);this.animate(dt)}
- draw(c){gradient(c,'#0d1627','#273347');cover(c,this.scene,.59);if(this.selecting){this.picker(c);return}this.paint(c);this.fxDraw(c);this.header(c);this.footer(c)}
+ draw(c){gradient(c,'#0d1627','#273347');cover(c,this.scene,this.meta.edition===10?.82:.59);if(this.selecting){this.picker(c);return}this.paint(c);this.fxDraw(c);this.header(c);this.footer(c)}
  picker(c){
   cover(c,this.art,.65);rect(c,12,11,456,658,21,'#101d2bd6','#788da47a');txt(c,this.meta.title,28,42,26,this.accent);txt(c,this.meta.en,29,69,12,'#a4b8c9','left',700);wrap(c,this.meta.desc,29,102,422,16,'#d7e9f0',23,2);txt(c,'选择任意一幕自由挑战',28,140,13,'#9fb3c7');
   this.def.world.stages.forEach((s,i)=>{let x=22+(i%2)*220,y=158+Math.floor(i/2)*117,sel=i===this.level;rect(c,x,y,216,108,13,sel?'#344d65':'#19293b',sel?this.accent:'#5a6c8570',sel?2:1);txt(c,String(i+1).padStart(2,'0'),x+12,y+20,12,this.accent);txt(c,s[0],x+43,y+20,17,'#f0f6fc');wrap(c,s[2],x+12,y+47,194,14,'#c7d9e8',19,2);txt(c,'目标 '+s[1]+' 分',x+12,y+91,12,sel?this.accent:'#8fa4b8')});

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),p=require('path'),assert=require('assert/strict');
 const base=p.join(__dirname,'dist');
-const expected=Number(process.argv[2]||60);
+const expected=Number(process.argv[2]||72);
 global.window=global;
 global.Image=class{constructor(){this.complete=false;this.naturalWidth=0}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
@@ -30,9 +30,11 @@ for(const k of Object.keys(M)){
    const s=O.scenario(k,i);assert(s&&Number.isFinite(s.goal)&&s.goal>0,k+' valid objective score');
  }
 }
-for(const k of [...Object.keys(FrontierSpec),...Object.keys(ConstellationSpec),...Object.keys(HorizonSpec)])assert(fs.existsSync(p.join(base,'scene-'+k+'.webp')),k+' missing unique gameplay background');
+for(const k of [...Object.keys(FrontierSpec),...Object.keys(ConstellationSpec),...Object.keys(HorizonSpec),...Object.keys(DreamSpec)])assert(fs.existsSync(p.join(base,'scene-'+k+'.webp')),k+' missing unique gameplay background');
 for(const k of ['glider','rover','crate','fish-leaf','fish-silver','fish-fire','moth','crystal','flower','gold','violet','crest','star-node','lantern-spirit','moss-courier','moss-crate','loom-shuttle','innkeeper','traveler','room-key','jade-valve','water-drop','museum-gem','museum-bird','trade-coins','merchant','arrow-gold','ring-target','star-shield','star-core','meteor-orb','moonharp','moon-fairy','curl-blue','curl-gold','ice-brush'])assert(fs.existsSync(p.join(base,'sprite-'+k+'.webp')),k+' missing sprite');
 for(const k of ['island-node','bridge-fox','sudoku-owl','star-glyph','slide-tile','artisan-rabbit','moon-white','moon-purple','amber-gem','gold-scale','grid-crystal','village-home','caravan-wagon','snow-reindeer','star-telescope','glowing-comet','habitat-deer','habitat-bird','habitat-otter','moon-capsule','landing-pad','swing-cat','cloud-ring','rain-frog','jewel-drop','mist-boat','moon-pearl'])assert(fs.existsSync(p.join(base,'sprite-'+k+'.webp')),k+' missing 9.0 sprite');
+for(const k of ['paper-fox','paper-tile','honey-domino','honey-bee','paint-dragon','ink-drop','crown-owl','royal-crown','greenhouse-hare','crop-wheat','crop-flower','crop-berry','auction-fox','auction-gem','clock-mouse','clock-gear','harbor-otter','cargo-sailboat','thread-bird','thread-ring','comet-rabbit','stardust-gem','wind-fox','wind-flag','rescue-balloon','rescue-bunny','rescue-basket'])assert(fs.existsSync(p.join(base,'sprite-'+k+'.webp')),k+' missing 10.0 sprite');
+assert(fs.existsSync(p.join(base,'dream-map.webp')),'missing 10.0 hero');
 assert(fs.existsSync(p.join(base,'horizon-map.webp')),'missing 9.0 cover');
 assert(fs.existsSync(p.join(base,'frontier-map.webp'))&&fs.existsSync(p.join(base,'constellation-map.webp')),'missing map hero');
 console.log('PASS integration '+expected+' games / '+expected*6+' expedition stages / '+expected*18+' stars / '+expected*3+' relics, constructors, media and catalog');
