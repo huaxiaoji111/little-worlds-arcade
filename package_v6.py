@@ -221,4 +221,7 @@ def main():
             new=dst.with_suffix(dst.suffix+".new")
             shutil.copyfile(p,new);os.replace(new,dst)
         print("RELEASE PASS: 3 verified artifacts published.",flush=True)
-if __name__=="__main__":main()
+if __name__=="__main__":
+    if "LITTLE WORLDS · 7.0" in (ROOT/"dist/index.html").read_text(encoding="utf8"):
+        raise SystemExit("This is the historical 6.0 release tool. Use package_v7.py for the current branch.")
+    main()

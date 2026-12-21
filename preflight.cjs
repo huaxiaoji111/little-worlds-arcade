@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),p=require('path'),assert=require('assert/strict');
 const base=p.join(__dirname,'dist');
-const expected=Number(process.argv[2]||25);
+const expected=Number(process.argv[2]||35);
 global.window=global;
 global.Image=class{constructor(){this.complete=false;this.naturalWidth=0}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
@@ -28,4 +28,7 @@ for(const k of Object.keys(M)){
    const s=O.scenario(k,i);assert(s&&Number.isFinite(s.goal)&&s.goal>0,k+' valid objective score');
  }
 }
+for(const k of Object.keys(FrontierSpec))assert(fs.existsSync(p.join(base,'scene-'+k+'.webp')),k+' missing unique gameplay background');
+for(const k of ['glider','rover','crate','fish-leaf','fish-silver','fish-fire','moth','crystal','flower','gold','violet','crest'])assert(fs.existsSync(p.join(base,'sprite-'+k+'.webp')),k+' missing sprite');
+assert(fs.existsSync(p.join(base,'frontier-map.webp')),'missing map hero');
 console.log('PASS integration '+expected+' games / '+expected*6+' expedition stages / '+expected*18+' stars / '+expected*3+' relics, constructors, media and catalog');

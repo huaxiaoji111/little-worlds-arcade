@@ -21,8 +21,8 @@ let res2=run('reef',1,300,'normal');assert.equal(res2.campaign.earned,2);assert(
 let res3=run('reef',1,300,'casual');assert.equal(res3.campaign.best,2);assert(!res3.finished.some(x=>x.includes('远征首通')||x.includes('新星章')));
 res=run('garden',1,1,'expert');assert.equal(res.campaign.earned,3);assert.equal(r.garden,7);
 for(const k of O.KEYS){for(let i=1;i<=6;i++){const sc=O.scenario(k,i);assert(O.unlocked(r,k,i));run(k,i,sc.goal,'expert')}}
-assert.deepEqual(O.stats(r),{clear:150,stars:450,gold:150,total:150});assert.equal(O.relicCount(r),75);
+assert.deepEqual(O.stats(r),{clear:210,stars:630,gold:210,total:210});assert.equal(O.relicCount(r),105);
 assert(O.weeklyTasks(r,date).every(t=>t.done));assert(O.weeklyTasks(r,'2026-12-28').every(t=>!t.done&&t.value===0));
-let next=O.init(P.init(JSON.parse(JSON.stringify(r)),M));assert.equal(O.stats(next).stars,450);assert.equal(O.relicCount(next),75);
-assert.equal(O.KEYS.length,25);assert.equal(Object.keys(P.THEME).length,7);
-console.log('PASS 150 stage sequence, 450 stars, 75 relics, migration, first-clear/replay rewards, garden isolation, weekly reset, seven themes.');
+let next=O.init(P.init(JSON.parse(JSON.stringify(r)),M));assert.equal(O.stats(next).stars,630);assert.equal(O.relicCount(next),105);
+assert.equal(O.KEYS.length,35);assert.equal(Object.keys(P.THEME).length,7);
+console.log('PASS 210 stage sequence, 630 stars, 105 relics, migration, first-clear/replay rewards, garden isolation, weekly reset, seven themes.');

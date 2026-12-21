@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Run the complete 7.0 regression suite and build verified local release artifacts."""
+from pathlib import Path
+import argparse, hashlib, json, re, subprocess, sys, tempfile, base64
+ROOT=Path(__file__).resolve().parent
+OUT=ROOT/'build-output'
+NAME='微光游乐场7.0-万象之旅'
+TOOLS=ROOT/'android_games_build'
+def run(*args,capture=False):
+    print('+',' '.join(map(str,args)),flush=True)
+    return subprocess.run(list(map(str,args)),cwd=ROOT,check=True,text=True,
+                          capture_output=capture,timeout=360).stdout
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--target',choices=['web','apk','all'],default='all')
+    parser.add_argument('--keydir',type=Path,default=ROOT/'.local-signing')
+    parser.add_argument('--official',action='store_true',help='Require the authorized original release certificate and existing private key.')
+    args=parser.parse_args()
+    if args.official:
+        key=args.keydir/'arcade-signing-key.pem'; cert=args.keydir/'arcade-certificate.der'
+        if args.target=='web' or not key.is_file() or not cert.is_file() or sha(cert)!=sha(TOOLS/'release-public-certificate.der'):
+            parser.error('--official requires the existing original release signing identity, not a generated key')
+    for f in sorted((ROOT/'dist').rglob('*.js')):run('node','--check',f.relative_to(ROOT))
+    run('node','preflight.cjs')
+    tests=sorted(ROOT.glob('test-*.cjs'))+[ROOT/'qa/audit-actions.cjs',ROOT/'tests/crystal-balance.js']
+    for f in tests:
+        extra=['all','--multi'] if f.name=='audit-actions.cjs' else ['20','200'] if f.name=='crystal-balance.js' else ['--assert'] if f.name=='test-nova-arcade.cjs' else []
+        run('node',f.relative_to(ROOT),*extra)
+    run(sys.executable,'build.py',args.target,'--keydir',args.keydir.resolve())
+    result={'version':'7.0','tests_passed':len(tests),'artifacts':[],'official':args.official}
+    if args.target in ('web','all'):
+        web=OUT/(NAME+'网页版.html'); text=web.read_text(encoding='utf8')
+        assert not re.search(r'<script\s+src=|<link\s+rel=["\']stylesheet',text,re.I)
+        assert 'window.ARCADE_LEGACY_HTML' in text and 'window.ARCADE_IMAGES' in text
+        for f in (ROOT/'dist').rglob('*.webp'):assert base64.b64encode(f.read_bytes()).decode() in text, f.name
+        with tempfile.TemporaryDirectory() as tmp:
+            for i,src in enumerate(re.findall(r'<script>(.*?)</script>',text,re.I|re.S)):
+                p=Path(tmp)/f'{i}.js'; p.write_text(src,encoding='utf8');run('node','--check',p)
+        result['artifacts'].append({'file':web.name,'bytes':web.stat().st_size,'sha256':sha(web)})
+    if args.target in ('apk','all'):
+        apk=OUT/(NAME+'-自签名.apk'); info=json.loads(run(sys.executable,TOOLS/'verify_apk.py',apk,capture=True))
+        sig=json.loads(run(sys.executable,TOOLS/'apk_sign.py','verify',apk,capture=True))
+        assert info['version_code']==7 and info['version_name']=='7.0' and sig['ok']
+        assert info['sha256']==sig['apk_sha256']==sha(apk)
+        if args.official:
+            assert sig['certificate_sha256']==[sha(TOOLS/'release-public-certificate.der')]
+            dest=OUT/(NAME+'-原证书.apk');apk.replace(dest);apk=dest
+        result['artifacts'].append({'file':apk.name,'bytes':apk.stat().st_size,'sha256':sha(apk),'certificate_sha256':sig['certificate_sha256']})
+    (OUT/'validation-v7.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+if __name__=='__main__':main()

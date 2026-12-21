@@ -44,6 +44,7 @@ ruins:{"name":"古森迷城","lore":"古代遗迹在萤火间苏醒，等待新�
 gardenlife:{"name":"木叶田园","lore":"种一颗种子，让整个山谷四季丰收。","relics":["春芽种袋","露水风车","森林丰收冠"],"stages":[["春芽起垄",500,"季末前交付萝卜6、浆果6"],["雨季订单",700,"季末前交付萝卜8、茶叶8"],["炽阳山田",1050,"季末前交付浆果9、蘑菇8、萝卜6"],["霜露收成",1150,"季末前交付茶叶8、甜瓜9、浆果6"],["丰年集市",1500,"季末前交付甜瓜12、蘑菇10、茶叶8"],["林间盛宴",1950,"季末前交付萝卜8、浆果9、茶叶10、甜瓜15"]]}
 };
 const num=(v,d=0)=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):d;
+for(const [key,def] of Object.entries(g.FrontierSpec||{}))Worlds[key]=def.world;
 const KEYS=Object.keys(Worlds);
 function init(r){
  const old=r.odyssey&&typeof r.odyssey==='object'?r.odyssey:{};
@@ -61,9 +62,9 @@ function stats(r,k){
 function weekKey(date){let d=new Date(date+'T12:00:00Z'),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.toISOString().slice(0,10)}
 function week(r,date){let key=weekKey(date),w=r.odyssey.weeks[key];if(!w||typeof w!=='object')w=r.odyssey.weeks[key]={valid:0,games:[],clears:[],gold:[],claimed:{}};for(let k of ['games','clears','gold'])if(!Array.isArray(w[k]))w[k]=[];if(!w.claimed||typeof w.claimed!=='object')w.claimed={};return w}
 function weeklyTasks(r,date){let w=week(r,date);return [
-{id:'tour',title:'二十五界巡旅',desc:'本周在 5 款不同游戏中取得有效成绩',value:w.games.length,target:5,xp:90,coins:75},
+{id:'tour',title:'万象巡旅',desc:'本周在 5 款不同游戏中取得有效成绩',value:w.games.length,target:5,xp:90,coins:75},
 {id:'explore',title:'远征先驱',desc:'本周通关 6 个不同的远征关卡（复刷也计入一次）',value:w.clears.length,target:6,xp:120,coins:110},
-{id:'newfrontier',title:'新界先行者',desc:'本周在 6.0 的十款新作中完成 4 个不同远征关卡',value:w.clears.filter(id=>KEYS.slice(15).includes(id.split(':')[0])).length,target:4,xp:110,coins:90},
+{id:'newfrontier',title:'新界先行者',desc:'本周在 6.0 或 7.0 扩展游戏中完成 4 个不同远征关卡',value:w.clears.filter(id=>KEYS.slice(15).includes(id.split(':')[0])).length,target:4,xp:110,coins:90},
 {id:'gold',title:'极限收藏者',desc:'本周在 3 个不同远征关卡取得专家三星',value:w.gold.length,target:3,xp:170,coins:150}
 ].map(t=>({...t,value:Math.min(t.target,t.value),done:!!w.claimed[t.id]}))}
 function relics(r,k){
