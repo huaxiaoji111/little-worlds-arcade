@@ -20,3 +20,5 @@
 本地文件大小、SHA-256 及签名证书 SHA-256：见 [local-build-validation.json](local-build-validation.json)。本地测试证书与此前 7.0 聊天下载包相同，但 CI 的临时签名身份可能不同。未访问原发行私钥、未把私钥写入仓库。
 
 实际游戏渲染的测试通过不等于全平台交互验收；8.0 GitHub 预发布的 Chromium 检查和真机验证分别记录，不能混淆。
+
+首次 GitHub Actions 运行 50819817255 在 checkout（无法找到触发提交的远端 ref）阶段失败，未执行构建或发布。随后调整为显式工作分支检出，并验证检出 HEAD 与触发提交完全一致，避免发布错误版本。

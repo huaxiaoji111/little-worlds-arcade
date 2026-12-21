@@ -16,6 +16,14 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the checked-out release revision
+        run: |
+          checked_out="$(git rev-parse HEAD)"
+          test "$checked_out" = "$GITHUB_SHA" || { echo 'Branch moved or checkout did not resolve to the triggering revision; refusing to publish.'; exit 1; }
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
