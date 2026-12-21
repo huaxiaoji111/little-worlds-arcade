@@ -14,6 +14,7 @@ const targets=['constella','lantern','cargo','weave','inn','aqueduct','museum','
    let page=await browser.newPage({viewport,hasTouch:viewport.width<600,isMobile:viewport.width<600});
    page.on('pageerror',e=>errors.push(e.message));page.on('response',res=>{if(res.status()>=400)badRequests.push(res.status()+' '+res.url())});
    await page.goto(url);await page.locator('#cards .card').first().waitFor();
+   assert.ok(await page.locator('#cards .cover').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('constella.webp')),'new game cover not applied');
    assert.equal(await page.locator('#cards .card').count(),47);assert.equal(await page.title(),'微光游乐场 8.0');
    await page.locator('#filters [data-filter="new"]').click();assert.equal(await page.locator('#cards .card').count(),12);
    const screenshots=process.env.SCREENSHOTS&&viewport.width===390;if(screenshots){fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOTS,'lobby.png')})}
@@ -38,21 +39,21 @@ const targets=['constella','lantern','cargo','weave','inn','aqueduct','museum','
     await page.locator('#back').click();await page.locator('#overlayButtons button').last().click();await page.locator('#cards').waitFor({state:'visible'});
    }
    // Open a real campaign, confirm the chapter/goal, start immediately (no free chapter picker).
-   await page.locator('#open-odyssey').click();await page.locator('#map-filter').selectOption('new');assert.equal(await page.locator('[data-world]').count(),12);
-   await page.locator('[data-odyssey-tab="relics"]').click();await page.locator('#relic-filter').selectOption('new');assert.equal(await page.locator('.relic-section').count(),12);assert.equal(await page.locator('.relic-card').count(),36);
+   await page.locator('#open-odyssey').click();await page.locator('#map-filter').selectOption('new');assert.equal(await page.locator('[data-world]').count(),12);assert.ok(await page.locator('[data-world="constella"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage.includes('constella.webp')),'world art not applied');
+   await page.locator('[data-odyssey-tab="relics"]').click();await page.locator('#relic-filter').selectOption('new');assert.equal(await page.locator('.relic-section').count(),12);assert.equal(await page.locator('.relic-card').count(),36);assert.ok(await page.locator('.relic-card .relic-art').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('.webp')),'relic art not applied');
    await page.locator('[data-odyssey-tab="worlds"]').click();await page.locator('[data-world="constella"]').click();assert.equal(await page.locator('[data-scenario]').count(),6);assert.equal(await page.locator('[data-scenario]:disabled').count(),5);
    await page.locator('[data-scenario="1"]').click();assert.ok((await page.locator('#scenario-bar').textContent()).includes('远征 1/6'));await page.locator('#overlayButtons button').first().click();assert.equal(await page.locator('[data-action="begin"]').count(),0);
    // Calculate deterministic campaign coordinates in an independent instance; use only real screen taps to play.
    const route=await page.evaluate(()=>{const g=new ArcadeNew.constella({difficulty:'normal',scenario:ArcadeOdyssey.scenario('constella',1),sfx(){},end(){}});return g.path.map(n=>g.points[n])});
    const bounds=await page.locator('#canvas').boundingBox();const scale=Math.min(bounds.width/480,bounds.height/680);
    for(const p of route){const x=bounds.x+(bounds.width-480*scale)/2+p.x*scale,y=bounds.y+(bounds.height-680*scale)/2+p.y*scale;if(viewport.width<600)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y)}
-   await page.locator('.campaign-result.passed').waitFor();assert.ok((await page.locator('.campaign-result').textContent()).includes('远征通关'));
+   await page.locator('.campaign-result').waitFor({timeout:5000}).catch(async e=>{console.error('Campaign state',await page.locator('#hud').textContent(),await page.locator('#overlayTitle').textContent());throw e});assert.equal(await page.locator('.campaign-result.fail').count(),0);assert.ok((await page.locator('.campaign-result').textContent()).includes('远征通关'));
    await page.locator('#back').click();await page.locator('[data-scenario="2"]:enabled').waitFor();await page.locator('#close-odyssey').click();
    await page.reload();await page.locator('#open-odyssey').click();await page.locator('[data-world="constella"]').click();assert.equal(await page.locator('[data-scenario="2"]:enabled').count(),1);await page.locator('#close-odyssey').click();
    await page.close();console.log('PASS browser source '+viewport.width+'×'+viewport.height+' (22 games, search/filter/favorite, campaign clearance/unlock/save, pause, no overflow)');
   }
   const output=fs.readdirSync('build-output').find(n=>n.includes('8.0')&&n.endsWith('网页版.html'));
-  if(output){let page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>route.request().url().startsWith('file:')||route.request().url().startsWith('data:')?route.continue():route.abort());await page.goto(pathToFileURL(path.resolve('build-output',output)).href);assert.equal(await page.locator('#cards .card').count(),47);await page.locator('[data-game="constella"]').click();await page.locator('#overlayButtons button').first().click();await page.locator('[data-action="begin"]').click();await page.waitForTimeout(250);assert.ok(await page.locator('#hud .stat').count()>=3);await page.close();console.log('PASS offline file:// bundle with network blocked')}
+  if(output){let page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>route.request().url().startsWith('file:')||route.request().url().startsWith('data:')?route.continue():route.abort());await page.goto(pathToFileURL(path.resolve('build-output',output)).href);assert.equal(await page.locator('#cards .card').count(),47);assert.ok(await page.locator('#cards .cover').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('data:image/webp;base64,')),'offline cover not applied');await page.locator('[data-game="constella"]').click();await page.locator('#overlayButtons button').first().click();await page.locator('[data-action="begin"]').click();await page.waitForTimeout(250);assert.ok(await page.locator('#hud .stat').count()>=3);await page.close();console.log('PASS offline file:// bundle with network blocked')}
   assert.deepEqual(errors,[]);assert.deepEqual(badRequests,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

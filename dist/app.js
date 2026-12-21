@@ -6,7 +6,8 @@ const meta=ArcadeCatalog,ids=Object.keys(meta),P=ArcadeProgress,O=ArcadeOdyssey,
 let record=O.init(P.init(C.safeStore('little-worlds-v1'),meta)),sound=C.safeStore('little-worlds-sound')!==false;
 // Keep single-file catalogue light: refer to inline CSS image variables instead of copying base64 into every card.
 const art=k=>window.ARCADE_IMAGES?.[k]||k+'.webp';
-const artCSS=k=>window.ARCADE_IMAGES?.[k]?'var(--arcade-art-'+k+')':'url("'+k+'.webp")';
+// Asset keys are fixed catalogue slugs; unquoted URLs remain safe inside quoted style attributes.
+const artCSS=k=>window.ARCADE_IMAGES?.[k]?'var(--arcade-art-'+k+')':'url('+k+'.webp)';
 const skin=k=>k==='base'?'none':artCSS(P.THEME[k]?.art||'theme-'+k);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function save(){C.safeStore('little-worlds-v1',record)}
