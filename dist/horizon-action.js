@@ -1,0 +1,110 @@
+/* 9.0 · four original real-time action worlds. */
+(function(g){
+'use strict';
+const {Game,clamp,rect,dot,line,poly,txt,wrap,bar,btn,stat,dist,TAU}=g.Frontier;
+const {D,K,A,seq,shuffle,adjacent,pane,label,gridPos,cellAt}=g.Horizon;
+class Lander extends Game{
+ constructor(api){super(api,'lander');this.loadSprites('moon-capsule','landing-pad');this.boot()}
+ setup(i){this.padX=100+Math.floor(this.random()*280);this.padW=[133,115,108,98,88,82][i]+[18,0,-8][this.diff];this.floor=546;this.x=clamp(240+(this.random()-.5)*200,54,426);this.y=155;this.vx=0;this.vy=8;this.gravity=44+i*1.5;this.thrust=108;this.wind=(i>1?5+i*2:1)*(this.random()<.5?-1:1);this.fuel=14+[4,2,0][this.diff];this.startFuel=this.fuel;this.maxVertical=[34,29,24][this.diff];this.maxHorizontal=[28,23,19][this.diff];this.horizontal=0;this.engine=false;this.holdX=0;this.holdEngine=false;this.holdId=null;this.help='水平控制 / 刹车 · 引擎抵抗重力 · 低速落到指定月台';
+ }
+ get firing(){return this.fuel>0&&(this.engine||this.holdEngine||this.keys[' ' ]||this.keys.ArrowUp)}
+ get axis(){return this.keys.ArrowLeft?-1:this.keys.ArrowRight?1:this.holdX||this.horizontal}
+ tick(dt){
+  const fire=this.firing,axis=this.axis,brake=this.keys.ArrowDown||this.horizontal===0&&!axis;
+  if(fire){this.fuel=Math.max(0,this.fuel-dt);if(this.visualR()<.8)this.burst(this.x,this.y+24,'#ffc68d',1)}
+  this.vx+=(axis*78+this.wind-this.vx*(brake?1.75:.38))*dt;this.vy+=(this.gravity-(fire?this.thrust:0))*dt;this.vx=clamp(this.vx,-145,145);this.vy=clamp(this.vy,-95,150);
+  this.x+=this.vx*dt;this.y+=this.vy*dt;if(this.x<30||this.x>450){this.x=clamp(this.x,30,450);this.vx*=.15;this.fuel=Math.max(0,this.fuel-.07)}
+  if(this.y<136){this.y=136;this.vy=Math.max(0,this.vy)}
+  if(this.y>=this.floor-24){this.y=this.floor-24;let inside=Math.abs(this.x-this.padX)<=this.padW/2-14,ok=inside&&Math.abs(this.vx)<=this.maxHorizontal&&this.vy<=this.maxVertical;this.burst(this.x,this.y+24,ok?'#c6eecf':'#ffad9a',24);this.finish(ok,inside?.65:.25,Math.max(0,this.fuel*45+250-this.vy*5),[['降落竖速',Math.round(this.vy)],['横速',Math.round(Math.abs(this.vx))],['剩余燃料',this.fuel.toFixed(1)]],inside?'落地速度过高':'没有停在月台范围内')}
+  else if(this.time>75)this.finish(false,.3,0,[['燃料',this.fuel.toFixed(1)]],'航时耗尽')
+ }
+ controls(){return btn('left','左推',this.horizontal===-1)+btn('brake','刹车',this.horizontal===0)+btn('engine',this.engine?'引擎 开':'引擎 关',this.engine,!this.fuel)+btn('right','右推',this.horizontal===1)}
+ command(a){if(a==='left')this.horizontal=-1;else if(a==='right')this.horizontal=1;else if(a==='brake')this.horizontal=0;else if(a==='engine'&&this.fuel)this.engine=!this.engine}
+ touch(t,x,y,id){if(t==='down'){this.holdId=id;this.holdX=x<this.x-24?-1:x>this.x+24?1:0;this.holdEngine=true}else if(t==='move'&&this.holdId===id){this.holdX=x<this.x-24?-1:x>this.x+24?1:0}else if((t==='up'||t==='cancel')&&id===this.holdId){this.holdX=0;this.holdEngine=false;this.holdId=null}}
+ input(k,d){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))this.keys[k]=d}
+ stats(){return [stat('燃料',this.fuel.toFixed(1),this.fuel/this.startFuel,'#edcd9f'),stat('高度',Math.max(0,Math.round(this.floor-24-this.y))),stat('竖速',Math.round(this.vy)+' / '+this.maxVertical),stat('横速',Math.round(this.vx))]}
+ paint(c){pane(c,this.accent);label(c,'月面停泊','侧风 '+(this.wind>0?'→':'←')+Math.abs(this.wind),this.accent);
+  rect(c,26,148,428,414,13,'#17243f55','#8494c4');let top=148;for(let j=0;j<12;j++){let y=top+j*34;line(c,32,y,45,y,'#98aacf80',1);line(c,435,y,448,y,'#98aacf80',1)}
+  rect(c,26,this.floor,428,20,6,'#726c93','#999abe');this.sprite(c,'landing-pad',this.padX,this.floor-3,this.padW+25,32);rect(c,this.padX-this.padW/2,this.floor-5,this.padW,9,4,'#a390a9','#fff0b3',2);line(c,this.padX,this.floor-76,this.padX,this.floor-12,'#fce9a3',1.5);txt(c,'月台',this.padX,this.floor+11,12,'#fef1ce','center');
+  let ay=this.y+25;if(this.firing){poly(c,[[this.x-12,ay-6],[this.x,ay+28+this.visualR()*16],[this.x+12,ay-6]],'#ffa365');poly(c,[[this.x-5,ay-4],[this.x,ay+18],[this.x+5,ay-4]],'#fff4ae')}
+  if(!this.sprite(c,'moon-capsule',this.x,this.y,66,57)){poly(c,[[this.x,this.y-26],[this.x-25,this.y+22],[this.x+25,this.y+22]],'#ccbce9','#f7e5bc',2)}
+  line(c,this.x,this.y,this.x+this.vx*.32,this.y+this.vy*.32,'#b9f5ff',2);txt(c,'竖速 '+Math.round(this.vy)+'（≤ '+this.maxVertical+'）',30,584,14,this.vy<=this.maxVertical?'#b4ffc7':'#f4c1a8');txt(c,'横速 '+Math.round(Math.abs(this.vx))+'（≤ '+this.maxHorizontal+'）',450,584,14,'#e3eaff','right')
+ }
+}
+class Sling extends Game{
+ constructor(api){super(api,'sling');this.loadSprites('swing-cat','cloud-ring');this.boot()}
+ setup(i){this.need=4+i;this.hit=0;this.misses=0;this.allowed=[5,4,3][this.diff];this.period=3.1-i*.09-this.diff*.13;this.amp=1.09+i*.015;this.phase=-Math.PI/2;this.window=[.23,.17,.135][this.diff]-i*.006;this.flight=0;this.rings=seq(this.need).map(j=>(.38+this.random()*.42)*(j%2?1:-1));this.limit=28+this.need*8;this.help='摆荡经过发光目标环时释放 · 连续成功跃向下一浮岛 · 错过可重试';
+ }
+ get angle(){return this.amp*Math.sin(this.phase)}
+ get target(){return this.rings[Math.min(this.hit,this.need-1)]}
+ get pos(){return {x:240+Math.sin(this.angle)*180,y:210+Math.cos(this.angle)*180}}
+ get targetPos(){return {x:240+Math.sin(this.target)*180,y:210+Math.cos(this.target)*180}}
+ release(){if(this.flight||this.done)return;if(Math.abs(this.angle-this.target)<=this.window){this.from=this.pos;let dst=this.targetPos;this.dest={x:dst.x+(this.target>0?36:-36),y:dst.y-36};this.flight=.46;this.hit++;this.burst(dst.x,dst.y,'#fff2b0',20);this.api.sfx?.('collect')}else{this.misses++;this.feedback('错过目标窗 · '+Math.max(0,this.allowed-this.misses)+' 次容错','hit');if(this.misses>=this.allowed)this.finish(false,this.hit/this.need,0,[['成功飞跃',this.hit]],'容错次数用尽')}}
+ tick(dt){if(this.flight>0){this.flight=Math.max(0,this.flight-dt);if(!this.flight){if(this.hit>=this.need){this.finish(true,1,900-this.misses*120,[['成功飞跃',this.hit],['错过',this.misses]]);return}this.phase=this.target>0?-Math.PI/2:Math.PI/2}}else this.phase+=dt*TAU/this.period;if(this.time>this.limit)this.finish(false,this.hit/this.need,0,[['成功飞跃',this.hit]],'摆荡时间用尽')}
+ controls(){return btn('release','松手飞跃',true,!!this.flight)+btn('ready','观察目标窗',false,true)}
+ command(a){if(a==='release')this.release()}
+ touch(t,x,y){if(t==='down'&&y>=150&&y<595)this.release()}
+ input(k,d){if(d&&(k===' '||k==='Enter'))this.release()}
+ stats(){return [stat('飞跃',this.hit+'/'+this.need,this.hit/this.need,this.accent),stat('容错',this.allowed-this.misses),stat('航时',Math.ceil(Math.max(0,this.limit-this.time))+'s')]}
+ paint(c){pane(c,this.accent);label(c,'云绳飞跃 '+this.hit+'/'+this.need,'目标窗 '+Math.round(this.window*180/Math.PI)+'°',this.accent);bar(c,29,137,422,7,this.hit/this.need,this.accent);
+  const center={x:240,y:210},q=this.targetPos,ready=Math.abs(this.angle-this.target)<=this.window;dot(c,240,210,13,'#f2d69a','#fff2ac',2);
+  c.beginPath();c.arc(center.x,center.y,180,Math.PI/2-this.amp,Math.PI/2+this.amp);c.strokeStyle='#b5d2e370';c.lineWidth=2;c.stroke();
+  c.beginPath();c.arc(center.x,center.y,180,Math.PI/2-this.target-this.window,Math.PI/2-this.target+this.window);c.strokeStyle='#fff0a4';c.lineWidth=14;c.stroke();dot(c,q.x,q.y,30,'#638e8b77','#ffe9a9',2);this.sprite(c,'cloud-ring',q.x,q.y,69,69);
+  let p=this.pos;if(this.flight){let f=1-this.flight/.46;p={x:this.from.x+(this.dest.x-this.from.x)*f,y:this.from.y+(this.dest.y-this.from.y)*f-Math.sin(Math.PI*f)*35}}else line(c,240,210,p.x,p.y,'#e3d4a2',5);this.sprite(c,'swing-cat',p.x,p.y,76,78);
+  rect(c,28,466,424,93,14,ready?'#3d725f':'#293f55',ready?'#fff2a7':'#7594ab',ready?2.5:1);txt(c,this.flight?'正在飞跃…':ready?'现在松手！':'观察金色目标环',240,491,24,ready?'#fff5b3':'#e0f0ff','center',800);txt(c,'按空格或点击摆荡区域释放',240,534,15,'#bdd9e9','center');txt(c,'容错 '+Math.max(0,this.allowed-this.misses)+' 次',240,580,14,'#d8e6ef','center')
+ }
+}
+const COLORS=['#82d9ff','#f5bcf5','#ffcf7f'],NAMES=['蓝露','紫露','金露'];
+class Rain extends Game{
+ constructor(api){super(api,'rain');this.loadSprites('rain-frog','jewel-drop');this.boot()}
+ setup(i){this.need=6+i*2;this.total=this.need+Math.ceil(this.need/4)+4;this.hit=0;this.miss=0;this.allowed=this.total-this.need+1;this.events=seq(this.total).map(j=>({id:j,at:.5+j*(1.14-i*.02-this.diff*.02),x:55+Math.floor(this.random()*370),color:j>1&&j%5===4?-1:Math.floor(this.random()*3),speed:132+i*10+this.diff*7}));this.spawned=0;this.drops=[];this.x=240;this.targetX=240;this.color=0;this.moveId=null;this.limit=80;this.combo=0;this.bestCombo=0;this.help='移动接露篮 · 按颜色切换 · 同色宝石得分 · 雷滴避开';
+ }
+ tick(dt){if(this.keys.ArrowLeft)this.targetX-=480*dt;if(this.keys.ArrowRight)this.targetX+=480*dt;this.targetX=clamp(this.targetX,42,438);this.x+=clamp(this.targetX-this.x,-465*dt,465*dt);
+  while(this.spawned<this.events.length&&this.time>=this.events[this.spawned].at){let e=this.events[this.spawned++];this.drops.push({...e,y:152})}
+  for(let d of this.drops){d.y+=d.speed*dt;if(d.y>=521&&!d.done){d.done=true;let caught=Math.abs(d.x-this.x)<45;
+    if(caught&&d.color===this.color){this.hit++;this.combo++;this.bestCombo=Math.max(this.bestCombo,this.combo);this.burst(d.x,521,COLORS[d.color],12);this.api.sfx?.('collect')}
+    else if(d.color!==-1||caught){this.miss+=d.color===-1?2:1;this.combo=0;if(caught)this.feedback(d.color===-1?'避开雷滴！':'颜色不匹配','hit')}
+  }}
+  this.drops=this.drops.filter(d=>!d.done);
+  if(this.hit>=this.need)this.finish(true,1,Math.max(0,890-this.miss*80+this.bestCombo*10),[['接露',this.hit],['最佳连击',this.bestCombo],['失误',this.miss]]);
+  else if(this.miss>=this.allowed||this.spawned===this.events.length&&!this.drops.length||this.time>this.limit)this.finish(false,this.hit/this.need,0,[['接露',this.hit]],'接露目标未达成');
+ }
+ controls(){return NAMES.map((v,j)=>btn('c'+j,v,this.color===j)).join('')+btn('left','←')+btn('right','→')}
+ command(a){if(/^c[0-2]$/.test(a))this.color=+a[1];else if(a==='left')this.targetX=clamp(this.targetX-70,42,438);else if(a==='right')this.targetX=clamp(this.targetX+70,42,438)}
+ touch(t,x,y,id){if(t==='down'){this.moveId=id;this.targetX=clamp(x,42,438)}else if(t==='move'&&this.moveId===id)this.targetX=clamp(x,42,438);else if((t==='up'||t==='cancel')&&this.moveId===id)this.moveId=null}
+ input(k,d){if(K.includes(k))this.keys[k]=d;else if(d&&/^[1-3]$/.test(k))this.color=+k-1}
+ stats(){return [stat('宝石',this.hit+'/'+this.need,this.hit/this.need,this.accent),stat('容错',Math.max(0,this.allowed-this.miss)),stat('连击',this.combo),stat('接露色',NAMES[this.color])]}
+ paint(c){pane(c,this.accent);label(c,'彩露 '+this.hit+'/'+this.need,'连击 ×'+this.combo,this.accent);bar(c,29,136,422,8,this.hit/this.need,this.accent);rect(c,27,151,426,383,13,'#29344866','#7b8db3');
+  for(let d of this.drops){let col=d.color<0?'#262a41':COLORS[d.color];line(c,d.x,d.y-24,d.x,d.y-8,col+'aa',2);if(d.color<0){poly(c,[[d.x-6,d.y-14],[d.x+10,d.y-14],[d.x+1,d.y-1],[d.x+10,d.y-1],[d.x-8,d.y+16],[d.x-3,d.y+2],[d.x-12,d.y+2]],'#f5e9a2','#7f4c8c',1.5)}else{this.sprite(c,'jewel-drop',d.x,d.y,41,43);dot(c,d.x,d.y,13,col+'83',col,2);poly(c,[[d.x,d.y-9],[d.x+6,d.y],[d.x,d.y+9],[d.x-6,d.y]],col)}}
+  this.sprite(c,'rain-frog',this.x,554,88,87);rect(c,this.x-45,510,90,16,8,COLORS[this.color],'#f9f0f5',2);txt(c,'◀ '+NAMES[this.color]+' ▶',this.x,519,12,'#1a2641','center',800);txt(c,'触碰或拖动移动篮子 · 按颜色按钮切换',240,588,13,'#d9e6f9','center');
+ }
+}
+function waterRoutes(n,walls,start){let q=[start],routes=new Map([[start,[]]]);for(let a of q)for(let d of seq(4)){let b=adjacent(a,d,n);if(b>=0&&!walls.has(b)&&!routes.has(b)){routes.set(b,[...routes.get(a),d]);q.push(b)}}return routes}
+class Beacon extends Game{
+ constructor(api){super(api,'beacon');this.loadSprites('mist-boat','moon-pearl');this.boot()}
+ setup(i){this.w=[5,5,6,6,6,7][i];const n=this.w*this.w;this.posNow=0;this.exit=n-1;let wallCount=[3,4,5,7,8,10][i];this.walls=new Set(shuffle(seq(n).filter(x=>x!==0&&x!==this.exit),this.random).slice(0,wallCount));let paths=waterRoutes(this.w,this.walls,0);
+  if(!paths.has(this.exit)||paths.size<n*.62){this.walls.clear();paths=waterRoutes(this.w,this.walls,0)}
+  this.pearls=new Set(shuffle([...paths.keys()].filter(x=>x!==0&&x!==this.exit),this.random).slice(0,2+Math.floor((i+1)/2)));this.need=this.pearls.size;this.shadow=new Set([0,this.exit,...this.pearls]);for(let j=0;j<n;j++)if(j%4===1&&!this.walls.has(j))this.shadow.add(j);
+  this.hp=[6,5,4][this.diff];this.maxHP=this.hp;this.exposure=0;this.phaseTime=.90-i*.045-this.diff*.045;this.double=i>=3;this.cooldown=0;this.steps=0;this.timeLimit=90+i*9;this.swipe=null;this.help='避开轮转光带 · 暗格降低暴露值 · 集齐月珠后抵达右下雾港';
+ }
+ lit(j,t=this.time){if(this.shadow.has(j))return false;let phase=Math.floor(t/this.phaseTime);return j%this.w===phase%this.w||(this.double&&Math.floor(j/this.w)===(phase+2)%this.w)}
+ move(d){if(this.cooldown>0)return;let b=adjacent(this.posNow,d,this.w);if(b<0||this.walls.has(b))return;this.posNow=b;this.cooldown=.16;this.steps++;if(this.pearls.delete(b)){this.burst(this.pos(b).x,this.pos(b).y,'#fff1bb',16);this.api.sfx?.('collect')}else this.api.sfx?.('move');if(b===this.exit&&!this.pearls.size)this.finish(true,1,Math.max(0,600+this.hp*58-this.steps*3),[['月珠',this.need],['剩余隐蔽',this.hp],['航行步数',this.steps]])}
+ tick(dt){this.cooldown=Math.max(0,this.cooldown-dt);if(this.lit(this.posNow))this.exposure+=dt/[1.25,1.05,.88][this.diff];else this.exposure=Math.max(0,this.exposure-dt*1.35);if(this.exposure>=1){this.exposure=0;this.hp--;this.feedback('被探照灯发现！','hit');if(!this.hp)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'隐蔽值耗尽')}if(this.time>this.timeLimit)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'雾港关闭，航时耗尽');
+  for(let d of seq(4))if(this.keys[K[d]]&&!this.done&&this.cooldown<=0){this.move(d);break}
+ }
+ controls(){return A.map((v,i)=>btn('d'+i,v)).join('')}
+ command(a){if(/^d[0-3]$/.test(a))this.move(+a[1])}
+ get size(){return 400/this.w}
+ pos(n){return gridPos(n,this.w,40,159,this.size)}
+ touch(t,x,y,id){if(t==='down'){this.swipe={x,y,id};let n=cellAt(x,y,this.w,this.w,40,159,this.size),dir=seq(4).find(d=>adjacent(this.posNow,d,this.w)===n);if(n>=0&&dir!==undefined)this.move(dir)}
+ else if(t==='move'&&this.swipe?.id===id){let dx=x-this.swipe.x,dy=y-this.swipe.y;if(Math.hypot(dx,dy)>30&&this.cooldown<=0){this.move(Math.abs(dx)>Math.abs(dy)?dx>0?3:1:dy>0?2:0);this.swipe={x,y,id}}}else if((t==='up'||t==='cancel')&&this.swipe?.id===id)this.swipe=null}
+ input(k,d){if(K.includes(k)){this.keys[k]=d;if(d)this.move(K.indexOf(k))}}
+ stats(){return [stat('月珠',(this.need-this.pearls.size)+'/'+this.need,(this.need-this.pearls.size)/this.need,this.accent),stat('隐蔽',this.hp+'/'+this.maxHP,this.hp/this.maxHP,'#c3f2d2'),stat('暴露',Math.round(this.exposure*100)+'%',this.exposure,'#ffa8a0'),stat('时间',Math.ceil(Math.max(0,this.timeLimit-this.time))+'s')]}
+ paint(c){pane(c,this.accent);label(c,'月珠 '+(this.need-this.pearls.size)+'/'+this.need,'隐蔽 '+this.hp,this.accent);bar(c,29,137,422,7,this.exposure,'#f6a4a1');
+  let s=this.size;for(let j=0;j<this.w*this.w;j++){let p=this.pos(j),wall=this.walls.has(j),lit=this.lit(j),shadow=this.shadow.has(j),e=j===this.exit;rect(c,p.x-s/2+1,p.y-s/2+1,s-2,s-2,6,wall?'#273149':lit?'#d0a76565':shadow?'#24455b':'#1e314d',e?'#a6ffe8':lit?'#f8d791a0':'#7095b263',e?2:1);if(wall){poly(c,[[p.x-s*.3,p.y+s*.21],[p.x-s*.16,p.y-s*.16],[p.x+s*.09,p.y-s*.31],[p.x+s*.29,p.y+s*.21]],'#53617a','#7b91ab')}else if(shadow&&!this.pearls.has(j)&&j!==this.posNow&&!e)dot(c,p.x,p.y,s*.075,'#7db3c6');if(this.pearls.has(j))this.sprite(c,'moon-pearl',p.x,p.y,s*.75,s*.75);if(e)txt(c,'港',p.x,p.y,Math.min(s*.4,24),'#d1fff1','center',800);if(j===this.posNow){this.sprite(c,'mist-boat',p.x,p.y,s*.99,s*.94);dot(c,p.x,p.y,s*.41,null,'#d2f4ff',1.5)}}
+  txt(c,'亮格：暴露     暗格：恢复     水岩：阻挡',240,581,13,'#c6e3f7','center')
+ }
+}
+Object.assign(g.Horizon,{waterRoutes});
+Object.assign(g.ArcadeNew,{lander:Lander,sling:Sling,rain:Rain,beacon:Beacon});
+})(window);

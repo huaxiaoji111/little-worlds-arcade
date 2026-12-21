@@ -21,6 +21,7 @@ def main():
         key=args.keydir/'arcade-signing-key.pem'; cert=args.keydir/'arcade-certificate.der'
         if args.target=='web' or not key.is_file() or not cert.is_file() or sha(cert)!=sha(TOOLS/'release-public-certificate.der'):
             parser.error('--official requires the existing original release signing identity, not a generated key')
+    if NAME not in (ROOT/'build.py').read_text(encoding='utf8'):parser.error('Use package_v9.py for this source revision')
     for f in sorted((ROOT/'dist').rglob('*.js')):run('node','--check',f.relative_to(ROOT))
     run('node','preflight.cjs')
     tests=sorted(ROOT.glob('test-*.cjs'))+[ROOT/'qa/audit-actions.cjs',ROOT/'tests/crystal-balance.js']

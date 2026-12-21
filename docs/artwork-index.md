@@ -1,6 +1,6 @@
 # 美术素材索引
 
-122 张实际运行 WebP 对应 120 张原始 PNG（经典游戏封面共享原图）。原始素材只用于编辑，不进入 APK。
+176 张实际运行 WebP 对应 131 张原始 PNG（经典游戏封面共享原图，9.0 使用原始母图切分）。原始素材只用于编辑，不进入 APK。
 
 | 运行素材（dist/） | 原始素材 | 原图分辨率 |
 |---|---|---|
@@ -136,3 +136,21 @@
 | sprite-traveler.webp | artwork-originals/sprite-traveler.png | 362 × 338 |
 | sprite-water-drop.webp | artwork-originals/sprite-water-drop.png | 222 × 338 |
 | weave.webp | artwork-originals/weave.png | 627 × 627 |
+
+## 9.0 星穹万象图集（54 张运行素材 / 11 张母图）
+
+| 原始 PNG（artwork-originals/v9-atlases/） | 输出（dist/，.webp） |
+|---|---|
+| puzzle-cover.png | bridges, sudoku, slide, maze |
+| strategy-cover.png | balance, gridpower, convoy, observatory |
+| action-cover.png | habitat, lander, sling, rain |
+| puzzle-scenes.png | scene-bridges, scene-sudoku, scene-slide, scene-maze |
+| strategy-scenes.png | scene-balance, scene-gridpower, scene-convoy, scene-observatory |
+| action-scenes.png | scene-habitat, scene-lander, scene-sling, scene-rain |
+| beacon-pair.png | beacon, scene-beacon |
+| horizon-hero.png | horizon-map |
+| sprites-a.png | sprite-island-node, sprite-bridge-fox, sprite-sudoku-owl, sprite-star-glyph, sprite-slide-tile, sprite-artisan-rabbit, sprite-moon-white, sprite-moon-purple, sprite-amber-gem |
+| sprites-b.png | sprite-gold-scale, sprite-grid-crystal, sprite-village-home, sprite-caravan-wagon, sprite-snow-reindeer, sprite-star-telescope, sprite-glowing-comet, sprite-habitat-deer, sprite-habitat-bird |
+| sprites-c.png | sprite-habitat-otter, sprite-moon-capsule, sprite-landing-pad, sprite-swing-cat, sprite-cloud-ring, sprite-rain-frog, sprite-jewel-drop, sprite-mist-boat, sprite-moon-pearl |
+
+四宫格和九宫格均按从左至右、从上至下顺序切分；beacon-pair 上半区封面、下半区场景；horizon-hero 为单张主视觉。可复现裁切见 `qa/build-horizon-art.sh`。

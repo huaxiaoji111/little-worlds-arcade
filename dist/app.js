@@ -27,17 +27,17 @@ function syncHome(){
  let k=dailyId(),task=P.tasks(record,meta,today())[0],done=task.done,daily=$('#daily');daily.style.setProperty('--daily-art',artCSS(k));daily.innerHTML='<span class="eyebrow">'+(done?'今日挑战已完成':'今日挑战 · 40 微光币')+'</span><h2>'+meta[k].title+'</h2><p>'+(done?'已点亮今日记录 · 奖励已到账':task.desc+'，完成后自动领取奖励。')+'</p><button class="action '+(done?'done':'')+'" id="daily-start">'+(done?'再次挑战':'开始今日挑战')+'</button>';$('#daily-start').onclick=()=>select(k);
  updateOdysseyBanner();renderCards();save();
 }
-const releaseRank=k=>meta[k].edition===8?3:meta[k].edition===7?2:meta[k].newRelease?1:0;
+const releaseRank=k=>meta[k].edition===9?4:meta[k].edition===8?3:meta[k].edition===7?2:meta[k].newRelease?1:0;
 function visibleGames(){
  const q=search.trim().toLocaleLowerCase(),recent=[...new Set(record.profile.history.map(h=>h.game))],recentRank=k=>recent.includes(k)?recent.indexOf(k):999;
- let list=ids.filter(k=>(filter==='all'||filter==='new'&&meta[k].edition===8||filter==='nova7'&&meta[k].edition===7||filter==='nova6'&&meta[k].newRelease&&!meta[k].edition||filter==='favorite'&&record.favorites.includes(k)||filter==='unplayed'&&!record.stats[k].played||meta[k].category===filter)&&(!q||[meta[k].title,meta[k].genre,meta[k].sub,meta[k].en,meta[k].desc,meta[k].intro].join(' ').toLocaleLowerCase().includes(q)));
+ let list=ids.filter(k=>(filter==='all'||filter==='new'&&meta[k].edition===9||filter==='nova8'&&meta[k].edition===8||filter==='nova7'&&meta[k].edition===7||filter==='nova6'&&meta[k].newRelease&&!meta[k].edition||filter==='favorite'&&record.favorites.includes(k)||filter==='unplayed'&&!record.stats[k].played||meta[k].category===filter)&&(!q||[meta[k].title,meta[k].genre,meta[k].sub,meta[k].en,meta[k].desc,meta[k].intro].join(' ').toLocaleLowerCase().includes(q)));
  return list.sort((a,b)=>sorting==='new'?releaseRank(b)-releaseRank(a):sorting==='recent'?recentRank(a)-recentRank(b):sorting==='progress'?O.stats(record,b).clear-O.stats(record,a).clear:0)
 }
 function renderCards(){let shown=visibleGames();
  $('#random-game').disabled=!shown.length;$('#clear-search').hidden=!search;
  $('#empty-title').textContent=filter==='favorite'&&!search?'还没有收藏':'没有符合条件的游戏';$('#empty-copy').textContent=filter==='favorite'&&!search?'点击游戏卡片右上角的爱心，建立自己的游戏收藏。':'换个关键词，或浏览全部游戏。';
  $('#count').textContent=shown.length+' 款游戏';$('#empty').hidden=shown.length!==0;
- $('#cards').innerHTML=shown.map(k=>{const m=meta[k],fav=record.favorites.includes(k),rank=P.mastery(record.stats[k].mastery),classic=m.legacy;return '<article class="card" style="--cover:'+artCSS(k)+';--tone:'+m.color+'"><div class="cover"></div><button class="card-hit" data-game="'+k+'" aria-label="开始 '+m.title+'"></button><div class="card-top"><span class="new-label '+(classic?'classic':(m.isNew||m.newRelease)?'new':'')+'">'+(classic?'经典回归':(m.edition===8?'8.0 新作 · ':m.edition===7?'7.0 佳作 · ':m.newRelease?'6.0 佳作 · ':'远征 ')+O.stats(record,k).clear+'/6')+'</span><button class="favorite '+(fav?'on':'')+'" data-fav="'+k+'" aria-pressed="'+fav+'" aria-label="'+(fav?'取消收藏 ':'收藏 ')+m.title+'">'+(fav?'♥':'♡')+'</button></div><div class="card-content"><div class="tag">'+m.genre+'</div><h2>'+m.title+'</h2><p>'+m.desc+'</p><div class="card-foot"><div class="score"><b>'+bestLabel(k)+'</b><small>熟练 Lv.'+rank.lv+' · <span class="mini-medals">'+medalMarkup(k)+'</span></small></div><strong>开始游戏</strong></div></div></article>'}).join('');
+ $('#cards').innerHTML=shown.map(k=>{const m=meta[k],fav=record.favorites.includes(k),rank=P.mastery(record.stats[k].mastery),classic=m.legacy;return '<article class="card" style="--cover:'+artCSS(k)+';--tone:'+m.color+'"><div class="cover"></div><button class="card-hit" data-game="'+k+'" aria-label="开始 '+m.title+'"></button><div class="card-top"><span class="new-label '+(classic?'classic':(m.isNew||m.newRelease)?'new':'')+'">'+(classic?'经典回归':(m.edition===9?'9.0 新作 · ':m.edition===8?'8.0 星河 · ':m.edition===7?'7.0 佳作 · ':m.newRelease?'6.0 佳作 · ':'远征 ')+O.stats(record,k).clear+'/6')+'</span><button class="favorite '+(fav?'on':'')+'" data-fav="'+k+'" aria-pressed="'+fav+'" aria-label="'+(fav?'取消收藏 ':'收藏 ')+m.title+'">'+(fav?'♥':'♡')+'</button></div><div class="card-content"><div class="tag">'+m.genre+'</div><h2>'+m.title+'</h2><p>'+m.desc+'</p><div class="card-foot"><div class="score"><b>'+bestLabel(k)+'</b><small>熟练 Lv.'+rank.lv+' · <span class="mini-medals">'+medalMarkup(k)+'</span></small></div><strong>开始游戏</strong></div></div></article>'}).join('');
  document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>select(b.dataset.game));document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{let k=b.dataset.fav,j=record.favorites.indexOf(k);if(j>=0)record.favorites.splice(j,1);else record.favorites.push(k);save();renderCards();sfx('move')});
  document.querySelectorAll('#filters button').forEach(b=>{b.classList.toggle('active',b.dataset.filter===filter);b.setAttribute('aria-pressed',String(b.dataset.filter===filter))});
 }
@@ -51,23 +51,24 @@ function openDialog(d){if(typeof d.showModal==='function')d.showModal();else d.s
 function closeDialog(d){if(typeof d.close==='function')d.close();else d.removeAttribute('open')}
 const odysseyDlg=$('#odyssey-dialog');
 let odysseyTab='worlds',odysseyWorld=null,mapFilter='all',relicFilter='all';
-const mapChoice=(key,f)=>f==='all'||f==='new'&&meta[key].edition===8||f==='nova7'&&meta[key].edition===7||f==='nova6'&&meta[key].newRelease&&!meta[key].edition||f==='unfinished'&&O.stats(record,key).clear<6;
+const mapChoice=(key,f)=>f==='all'||f==='new'&&meta[key].edition===9||f==='nova8'&&meta[key].edition===8||f==='nova7'&&meta[key].edition===7||f==='nova6'&&meta[key].newRelease&&!meta[key].edition||f==='unfinished'&&O.stats(record,key).clear<6;
 function mapTools(id,value,choices){return '<div class="map-tools"><label for="'+id+'">查看</label><select id="'+id+'">'+choices.map(([k,t])=>'<option value="'+k+'" '+(k===value?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'; }
 function campaignStars(n){return '<span class="campaign-stars">'+'★'.repeat(n)+'☆'.repeat(3-n)+'</span>'}
 function goalText(sc){return sc.game==='garden'?'复苏本关花园':'达到 '+sc.goal.toLocaleString('zh-CN')+' 分'}
 function worldArt(k){return '--world-art:'+artCSS(k)+';--world-tone:'+meta[k].color}
 function updateOdysseyBanner(){
  let s=O.stats(record),relics=O.relicCount(record),b=$('#expedition-banner');
- document.documentElement.style.setProperty('--odyssey-art',artCSS('constellation-map'));
- b.innerHTML='<div><span class="eyebrow">四十七界远征 · '+s.total+' 项独立挑战</span><h2>踏上远征之旅</h2><p>探索不同规则的六幕旅程，逐关解锁新区域。把每个世界的藏品和星章收入你的冒险档案。</p><div class="expedition-actions"><button id="open-odyssey">进入远征地图</button><button id="open-relics" class="expedition-link">收藏图鉴 '+relics+'/'+ids.length*3+'</button></div></div><div class="expedition-progress"><div class="ep-line"><span>已完成远征</span><b>'+s.clear+' / '+s.total+'</b></div><div class="task-progress"><i style="width:'+100*s.clear/s.total+'%"></i></div><div class="ep-tiny"><span>★ '+s.stars+'/'+s.total*3+' 星章</span><span>◇ '+s.gold+' 个三星关卡</span></div><button class="expedition-link" id="open-week">本周委托</button></div>';
+ document.documentElement.style.setProperty('--odyssey-art',artCSS('horizon-map'));
+ b.innerHTML='<div><span class="eyebrow">六十界远征 · '+s.total+' 项独立挑战</span><h2>踏上远征之旅</h2><p>探索不同规则的六幕旅程，逐关解锁新区域。把每个世界的藏品和星章收入你的冒险档案。</p><div class="expedition-actions"><button id="open-odyssey">进入远征地图</button><button id="open-relics" class="expedition-link">收藏图鉴 '+relics+'/'+ids.length*3+'</button><button id="open-trails" class="expedition-link">星路试炼</button></div></div><div class="expedition-progress"><div class="ep-line"><span>已完成远征</span><b>'+s.clear+' / '+s.total+'</b></div><div class="task-progress"><i style="width:'+100*s.clear/s.total+'%"></i></div><div class="ep-tiny"><span>★ '+s.stars+'/'+s.total*3+' 星章</span><span>◇ '+s.gold+' 个三星关卡</span></div><button class="expedition-link" id="open-week">本周委托</button></div>';
  $('#open-odyssey').onclick=()=>showOdyssey('worlds',null);
  $('#open-relics').onclick=()=>showOdyssey('relics',null);
+ $('#open-trails').onclick=()=>showOdyssey('trails',null);
  $('#open-week').onclick=()=>showOdyssey('weekly',null);
 }
 function showOdyssey(tab='worlds',world=null,open=true){
  odysseyTab=tab;odysseyWorld=world;
  let st=O.stats(record),rc=O.relicCount(record),b=$('#odyssey-body');
- let html='<div class="odyssey-tabs">'+[['worlds','世界地图'],['relics','收藏图鉴'],['weekly','每周委托']].map(([k,t])=>'<button data-odyssey-tab="'+k+'" class="'+(tab===k?'active':'')+'">'+t+'</button>').join('')+'</div>';
+ let html='<div class="odyssey-tabs">'+[['worlds','世界地图'],['relics','收藏图鉴'],['weekly','每周委托'],['trails','星路试炼']].map(([k,t])=>'<button data-odyssey-tab="'+k+'" class="'+(tab===k?'active':'')+'">'+t+'</button>').join('')+'</div>';
  if(tab==='worlds'&&world&&O.Worlds[world]){
   let w=O.Worlds[world],ws=O.stats(record,world);
   html+='<div class="world-header" style="'+worldArt(world)+'"><button class="world-return" data-odyssey-back>‹ 全部世界</button><span class="world-name">'+meta[world].title+'</span><h3>'+w.name+'</h3><p>'+w.lore+'</p><div class="metrics"><span>远征 <strong>'+ws.clear+'/6</strong></span><span>星章 <strong>'+ws.stars+'/18</strong></span><span>藏品 <strong>'+O.relics(record,world).filter(x=>x.got).length+'/3</strong></span></div></div><div class="stage-list">';
@@ -77,12 +78,19 @@ function showOdyssey(tab='worlds',world=null,open=true){
   }
   html+='</div><p class="odyssey-hint">完成玩法目标且分数达标才能通过；轻松、标准、专家分别可获得 1、2、3 枚星章。首通和新增星章都会发放额外奖励。专家模式在该游戏熟练度 Lv.2 或获得普通星章后解锁。</p>'
  }else if(tab==='worlds'){
-  html+='<div class="odyssey-hero"><span class="eyebrow">WORLD ODYSSEY</span><h3>四十七界冒险地图</h3><p>每个世界各有六项挑战，通关前一项才会开启下一项。自由游戏不受限制。</p><div class="metrics"><span>通关 <strong>'+st.clear+'/'+st.total+'</strong></span><span>星章 <strong>'+st.stars+'/'+st.total*3+'</strong></span><span>藏品 <strong>'+rc+'/'+ids.length*3+'</strong></span></div></div>'+mapTools('map-filter',mapFilter,[['all','全部世界'],['new','8.0 新作'],['nova7','7.0 佳作'],['nova6','6.0 佳作'],['unfinished','未完成世界']])+'<div class="world-grid">';
+  html+='<div class="odyssey-hero"><span class="eyebrow">WORLD ODYSSEY</span><h3>六十界冒险地图</h3><p>每个世界各有六项挑战，通关前一项才会开启下一项。自由游戏不受限制。</p><div class="metrics"><span>通关 <strong>'+st.clear+'/'+st.total+'</strong></span><span>星章 <strong>'+st.stars+'/'+st.total*3+'</strong></span><span>藏品 <strong>'+rc+'/'+ids.length*3+'</strong></span></div></div>'+mapTools('map-filter',mapFilter,[['all','全部世界'],['new','9.0 新作'],['nova8','8.0 星河'],['nova7','7.0 佳作'],['nova6','6.0 佳作'],['unfinished','未完成世界']])+'<div class="world-grid">';
   html+=[...ids].filter(k=>mapChoice(k,mapFilter)).sort((a,b)=>releaseRank(b)-releaseRank(a)).map(k=>{let w=O.Worlds[k],s=O.stats(record,k);return '<button class="world-card" data-world="'+k+'" style="'+worldArt(k)+'"><span class="world-name">'+w.name+'</span><b>'+meta[k].title+'</b><span class="world-foot"><span>进度 '+s.clear+'/6</span><strong>★ '+s.stars+'/18</strong></span><div class="task-progress"><i style="width:'+100*s.clear/6+'%"></i></div></button>'}).join('')+'</div>';
  }else if(tab==='relics'){
-  html+='<div class="weekly-hero"><h3>四十七界珍藏 · '+rc+'/'+ids.length*3+'</h3><p>每个世界拥有三件独特藏品。首通、完成前三项挑战，以及完成整条远征并达到熟练 Lv.3，即可依次解锁。</p><div class="task-progress" style="margin-top:10px"><i style="width:'+100*rc/(ids.length*3)+'%"></i></div></div>';
-  html+=mapTools('relic-filter',relicFilter,[['all','全部藏品'],['new','8.0 新作藏品'],['missing','尚未集齐']]);
-  for(let k of ids.filter(k=>relicFilter==='all'||relicFilter==='new'&&meta[k].edition===8||relicFilter==='missing'&&O.relics(record,k).some(x=>!x.got))){const rr=O.relics(record,k);html+='<section class="relic-section"><h3>'+meta[k].title+' <span class="odyssey-hint">'+rr.filter(x=>x.got).length+'/3</span></h3><div class="relic-grid">'+rr.map((x,i)=>'<article class="relic-card '+(x.got?'got':'locked')+'" style="'+worldArt(k)+'"><div class="relic-art">'+(x.got?x.icon:'◇')+'</div><div class="relic-text"><b>'+x.name+'</b><small>'+(x.got?'已收入图鉴':x.desc)+'</small></div></article>').join('')+'</div></section>'}
+  html+='<div class="weekly-hero"><h3>六十界珍藏 · '+rc+'/'+ids.length*3+'</h3><p>每个世界拥有三件独特藏品。首通、完成前三项挑战，以及完成整条远征并达到熟练 Lv.3，即可依次解锁。</p><div class="task-progress" style="margin-top:10px"><i style="width:'+100*rc/(ids.length*3)+'%"></i></div></div>';
+  html+=mapTools('relic-filter',relicFilter,[['all','全部藏品'],['new','9.0 新作藏品'],['nova8','8.0 星河藏品'],['missing','尚未集齐']]);
+  for(let k of ids.filter(k=>relicFilter==='all'||relicFilter==='new'&&meta[k].edition===9||relicFilter==='nova8'&&meta[k].edition===8||relicFilter==='missing'&&O.relics(record,k).some(x=>!x.got))){const rr=O.relics(record,k);html+='<section class="relic-section"><h3>'+meta[k].title+' <span class="odyssey-hint">'+rr.filter(x=>x.got).length+'/3</span></h3><div class="relic-grid">'+rr.map((x,i)=>'<article class="relic-card '+(x.got?'got':'locked')+'" style="'+worldArt(k)+'"><div class="relic-art">'+(x.got?x.icon:'◇')+'</div><div class="relic-text"><b>'+x.name+'</b><small>'+(x.got?'已收入图鉴':x.desc)+'</small></div></article>').join('')+'</div></section>'}
+ }else if(tab==='trails'){
+  const trails=O.trails(record),done=trails.filter(t=>t.done).length;
+  html+='<div class="odyssey-hero"><h3>天穹星路 · '+done+'/'+trails.length+'</h3><p>跨越旧界和新界，完成指定远征、达成星章条件，即可一次性领取每条星路的奖励。永久有效，无需联网。</p><div class="task-progress"><i style="width:'+100*done/trails.length+'%"></i></div></div><div class="trail-grid">';
+  for(const t of trails){
+   html+='<section class="trail-card" style="--trail-art:'+artCSS(t.art)+';--trail-color:'+t.color+'"><div class="trail-head"><div><h3>'+t.title+'</h3><p>'+t.desc+'</p></div><strong>'+t.progress+'/'+t.total+'</strong></div><div class="task-progress"><i style="width:'+100*t.progress/t.total+'%"></i></div><ol class="trail-stages">'+t.stages.map(s=>'<li><span class="trail-step-icon">'+(s.complete?'✓':'◇')+'</span><div><strong>'+meta[s.game].title+' · '+O.scenario(s.game,s.stage).name+'</strong><small>第 '+s.stage+' 幕 · '+s.stars+'/'+s.need+' 星</small></div><button '+(s.unlocked?'data-trail-run="'+s.game+':'+s.stage+'"':'data-trail-world="'+s.game+'"')+'>'+(s.complete?'重战':s.unlocked?'挑战':'前往解锁')+'</button></li>').join('')+'</ol><div class="trail-reward"><span>✦ '+t.coins+' · '+t.xp+' XP</span><button data-trail-claim="'+t.id+'" '+(!t.done||t.claimed?'disabled':'')+'>'+(t.claimed?'已领取':t.done?'领取奖励':'未完成')+'</button></div></section>'
+  }
+  html+='</div>';
  }else if(tab==='weekly'){
   html+='<div class="weekly-hero"><span class="eyebrow">本周 · '+O.weekKey(today())+' 起</span><h3>世界巡旅委托</h3><p>各项委托同时累计，每周一刷新，满足条件后自动发放奖励，完全离线。</p></div><div class="odyssey-weekly">'+O.weeklyTasks(record,today()).map(t=>'<article class="task '+(t.done?'done':'')+'"><div class="task-head"><b>'+t.title+'</b><small>✦ '+t.coins+' · '+t.xp+' XP</small></div><p>'+t.desc+'</p><div class="task-bottom"><div class="task-progress"><i style="width:'+100*t.value/t.target+'%"></i></div><span>'+(t.done?'✓ 奖励已领取':t.value+'/'+t.target)+'</span></div></article>').join('')+'</div><button class="odyssey-primary" data-odyssey-tab="worlds">前往世界地图</button>';
  }
@@ -93,6 +101,9 @@ function showOdyssey(tab='worlds',world=null,open=true){
  b.querySelectorAll('[data-odyssey-tab]').forEach(n=>n.onclick=()=>{showOdyssey(n.dataset.odysseyTab,null,false);odysseyDlg.scrollTop=0});
  b.querySelectorAll('[data-world]').forEach(n=>n.onclick=()=>{showOdyssey('worlds',n.dataset.world,false);odysseyDlg.scrollTop=0});
  b.querySelectorAll('[data-odyssey-back]').forEach(n=>n.onclick=()=>{showOdyssey('worlds',null,false);odysseyDlg.scrollTop=0});
+ b.querySelectorAll('[data-trail-world]').forEach(n=>n.onclick=()=>{showOdyssey('worlds',n.dataset.trailWorld,false);odysseyDlg.scrollTop=0});
+ b.querySelectorAll('[data-trail-run]').forEach(n=>n.onclick=()=>{let [k,i]=n.dataset.trailRun.split(':');if(O.unlocked(record,k,+i)){closeDialog(odysseyDlg);select(k,+i)}});
+ b.querySelectorAll('[data-trail-claim]').forEach(n=>n.onclick=()=>{let r=O.claimTrail(record,n.dataset.trailClaim);if(r.ok){save();syncHome();sfx('win');showOdyssey('trails',null,false);toast('星路奖励 ✦ '+r.coins+' / '+r.xp+' XP')}});
  b.querySelectorAll('[data-scenario]').forEach(n=>n.onclick=()=>{if(n.disabled)return;closeDialog(odysseyDlg);select(world,Number(n.dataset.scenario))});
  if(open&&!odysseyDlg.open){openDialog(odysseyDlg);odysseyDlg.scrollTop=0}
 }

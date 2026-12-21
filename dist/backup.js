@@ -4,7 +4,7 @@ const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),own=(o,k)=>Objec
 const allowedKeys=['little-worlds-v1','little-worlds-sound','starcore-record-v1','midnight-elixirs-record-v1','odyssey-crystal-records-v1','odyssey-crystal-balanced-records-v1','odyssey-crystal-balanced-campaign-records-v1','odyssey-rhythm-records-v1'];
 function encode(record,storage){
  let extras={};for(const k of allowedKeys.slice(1)){try{let v=storage.getItem(k);if(v!==null&&v.length<250000)extras[k]=v}catch(_){}}
- return JSON.stringify({format:'LittleWorlds-save',version:1,edition:8,record,extras});
+ return JSON.stringify({format:'LittleWorlds-save',version:1,edition:9,record,extras});
 }
 function decode(text,meta,P,O){
  if(typeof text!=='string'||!text.trim()||text.length>1600000)throw Error('存档为空或长度异常');
@@ -15,7 +15,7 @@ function decode(text,meta,P,O){
  if(!isObj(r.stats)||!isObj(r.profile)||!isObj(r.odyssey)||!isObj(r.odyssey.maps))throw Error('存档数据不完整');
  const keys=Object.keys(meta),validGame=k=>typeof k==='string'&&keys.includes(k),daykey=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d),validStage=x=>typeof x==='string'&&/^\w+:[1-6]$/.test(x)&&validGame(x.split(':')[0]);
  if(r.favorites!==undefined&&!Array.isArray(r.favorites))throw Error('收藏数据损坏');
- const r2={garden:Math.max(1,safeInt(r.garden)),stars:safeInt(r.stars),historicalCrystal:safeInt(r.historicalCrystal),balanceVersion:safeInt(r.balanceVersion)||5,stats:{},favorites:Array.isArray(r.favorites)?[...new Set(r.favorites.filter(validGame))]:[],daily:{},profile:{},odyssey:{maps:{},weeks:{},opened:{},totalAttempts:safeInt(r.odyssey.totalAttempts)}};
+ const r2={garden:Math.max(1,safeInt(r.garden)),stars:safeInt(r.stars),historicalCrystal:safeInt(r.historicalCrystal),balanceVersion:safeInt(r.balanceVersion)||5,stats:{},favorites:Array.isArray(r.favorites)?[...new Set(r.favorites.filter(validGame))]:[],daily:{},profile:{},odyssey:{maps:{},weeks:{},opened:{},totalAttempts:safeInt(r.odyssey.totalAttempts),trailClaims:Object.fromEntries((O.TRAILS||[]).filter(t=>isObj(r.odyssey.trailClaims)&&r.odyssey.trailClaims[t.id]===true).map(t=>[t.id,true]))}};
  for(const k of keys){
   if(k!=='garden')r2[k]=safeInt(r[k]);const s=isObj(r.stats[k])?r.stats[k]:{},b=isObj(s.bestModes)?s.bestModes:{};
   r2.stats[k]={played:safeInt(s.played),completed:safeInt(s.completed),mastery:safeInt(s.mastery),medalFloor:Math.min(3,safeInt(s.medalFloor)),bestModes:{casual:safeInt(b.casual),normal:safeInt(b.normal),expert:safeInt(b.expert)},difficulty:own(P.MODES,s.difficulty)?s.difficulty:'normal',valid:safeInt(s.valid),last:daykey(s.last)?s.last:''};
