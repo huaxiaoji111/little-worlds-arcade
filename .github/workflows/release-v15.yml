@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: littleworlds-v15-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   release:
     if: github.ref == 'refs/heads/codex/v15-moon-grove'
@@ -115,8 +115,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v15.0.0-preview.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v15.0.0-preview.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Preview tag already exists; not replacing previously published binaries.'
             exit 1
           fi
-          gh release create v15.0.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "15.0 · 月庭繁生（测试签名预览）" --notes-file docs/v15/release-notes.md build-output/LittleWorlds-15.0-preview.apk build-output/LittleWorlds-15.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v15.json build-output/LittleWorlds-15.0-preview.jpg
+          gh release create v15.0.0-preview.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "15.0 · 月庭繁生（测试签名预览）" --notes-file docs/v15/release-notes.md build-output/LittleWorlds-15.0-preview.apk build-output/LittleWorlds-15.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v15.json build-output/LittleWorlds-15.0-preview.jpg

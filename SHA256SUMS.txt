@@ -1,11 +1,5 @@
-92ca897c1c9c65d152b142a4d620f3c67d8391a4f9fd4380aa761cc8d14e1134  ./.github/workflows/release-v10.yml
-efa83a93f704c9d05cf81eeee25b63ac9a7d201eef30ead011216f7317fcbb6b  ./.github/workflows/release-v11.yml
-03ee40e3b7f45b940c8d64ff0ef12aee7e19a9fb6560e448c63dbda360473c75  ./.github/workflows/release-v12.yml
-426ca075948e4f793628997cc2adfbd1251ab615d13a52642b8136501dc69744  ./.github/workflows/release-v13.yml
-7ead9d23e1f4e71ceef14df3849bb06eece8591bcdbd071f5a8bf14254ed442d  ./.github/workflows/release-v14.yml
-b28096ef047f17630adebefd0dcd1b73a8b307018b221cbad0abfe9d56fcdc74  ./.github/workflows/release-v15.yml
-2c3aea2cd4bdc84bf5a55d44047642ad568ba579c3330ba50ee87476f7bdf902  ./.github/workflows/release-v8.yml
-620eea63a2433f9c985d4e37e3ebce6bda1be3aa870ef546272dcb955b484b16  ./.github/workflows/release-v9.yml
+d753d306809076580152059622cb50ff4a87c4d214de51ebec01754bbfc79d3d  ./.github/workflows/release-v14.yml
+344a788d7a4029f6e352b5b8467e4499a1955f1fc92a574203a5e64bbfca5933  ./.github/workflows/release-v15.yml
 73c418195176f06f0d09c28487562e4b848a59550455952e7cf764db5ec021d3  ./.gitignore
 54c075a2e9b82a9583436c9d1db9139ce455000538abb6f9634f8cd7cddcdca7  ./README.md
 81c89c58948fb330713d6e8715cebc42ef65d58eb875e91c42b8982984462786  ./android_games_build/apk_sign.py
@@ -236,6 +230,7 @@ f89f5893ce780e576694bd38f56dc5faf07cbc7571c98412523fa8d9685204af  ./dist/cargo.w
 532a901c25d289ce4d16a45a96f824836c135cfdf4fd7547a417533dadaf63f5  ./dist/catalog.js
 40bae40e94f46f8edc468ecc59dea255b00fa896783ca49cd25223e1aeaae839  ./dist/cipher.webp
 60d98e13c843b2a15c2391b1e914cd7560cc9683c4093615e07421f49d375293  ./dist/clockwork.webp
+0112914b675d32cc97333657a71962d8f2919ed48efd9d130358e1d3aeefd3db  ./dist/comet-ranger.svg
 4f537cbf206cf763e5f8ad1bfdcb86f88924186e919ef47f93db82c2baee1b82  ./dist/cometcourier.webp
 ea12b5d4dd59278f66abf13c65a13e5a69fe38bddee09cce9a26af7a4596fc19  ./dist/constella.webp
 a43813be2ea61f0687c9b294b3adee70feac46225abaa90428a3ce3ae513a20a  ./dist/constellation-action.js
@@ -322,6 +317,7 @@ c67642f4817bb28ac478f34189a2fd8673ca27016b598772656e69bd9b064123  ./dist/harbor-
 b0e667a533c98b264a82a7d5ba213a319817e63e706cf1b03b07b7f994c3509a  ./dist/inn.webp
 aa3cb47a0691fd63a96d3ed1d309fabb7ef3da672c40eea7772f580aeab0c629  ./dist/jump.webp
 882b36a02bfe9f824c00a8df5b38ce359a96fbbdc761a4939dbbeaa2b358a2fc  ./dist/lander.webp
+b85011b239d13861df01d583d88be0bb4afaf3fcb7eebe4b234a18c590252213  ./dist/lantern-keeper.svg
 a20f886506eda3f094f7162fc40a95f333d02d2e700806a32e396091ab3e5bf5  ./dist/lantern.webp
 983cb19119f3ef414f3c7ccfacf67cfa55241af42172f997293d87a91dfb7472  ./dist/leafglider.webp
 f779f6fa9149f8a78ed47fd6c5d4f862677e9b9e729a17a6c777beb4fffe765a  ./dist/league.js
@@ -747,7 +743,7 @@ f2e9405d0a3b3b95c377e8de7a326d74d32b17e01ea6fdffacebdeaa93f8af1e  ./dist/sprite-
 36be42a33dd0c2321a75f6a0aa6838bdc6a9552ad9ccb4ac3b523ceada2f6d60  ./dist/sprite-winged-fox.webp
 e1b479a28b99ee3037a861327aa0267638c1a6e25eafd3868b0506da819720d1  ./dist/starcore.webp
 a2db788cffd7e1366cd47d0ede89e3ea5bc3f454b282e95330de7c04be7a4adc  ./dist/strategy-new.js
-2900e01d38c4a7fbb1a015b98f3891f1a5a806993e84bcb096dfd98cfeedd5a5  ./dist/style.css
+d8e86820638030d156933198c434560fa7d960916182599f6a1b67f8841b2065  ./dist/style.css
 a1e8241c2e473440dbbb9e40c57c97833624d257c8b599f9838c48dcd94f8e52  ./dist/sudoku.webp
 5cae87c20418180ea3eaa1dbb8d03dae49aec3a65162b3611ef409cdc68ef926  ./dist/tactics.webp
 f8d808c2342baf7a8a87449cfc85b9281d0e60b4ae0f8d326e1725a8ad6688b3  ./dist/tea.webp
