@@ -49,3 +49,7 @@ console.log('PASS master integration: 20 engines / 80 chapters / 240 star badges
 assert.equal(StarForge.RECIPES.length,24); assert.equal(StarForge.CONTRACTS.length,24); assert.equal(StarForge.STATIONS.length,6); assert.equal(StarForge.PACT_DAYS,12);
 for(let a of ["forge-hero","forge-pact",...StarForge.STATIONS.map(v=>v[3]),...Array.from({length:4},(_,i)=>"forge-district"+i),...StarForge.RECIPES.map(v=>"sprite-forge-"+v.icon),...StarForge.RELICS.map(v=>"sprite-"+v.art)])assert(fs.existsSync(p.join(base,a+".webp")),a);
 console.log("PASS forge atlas, 24 recipes / orders, 6 crafting stations and 12-day original pact");
+
+assert.equal(SkyVoyage.ROUTES.length,6);assert.equal(SkyVoyage.CARDS.length,18);assert.equal(SkyVoyage.CREW.length,6);assert.equal(SkyVoyage.STOPS,8);assert.equal(StarHarbor.SCENARIOS.length,6);assert.equal(StarHarbor.DAYS,8);assert.equal(AtlasLab.GAMES.length,4);assert.equal(AtlasLab.CHAPTERS,6);
+for(let k of ["voyage-hero","voyage-port",...Array.from({length:8},(_,i)=>"voyage-region"+i),...Array.from({length:4},(_,i)=>"voyage-lab"+i),...["crew","foe","supply","relic","tool"].flatMap(t=>Array.from({length:9},(_,i)=>"sprite-voyage-"+t+i))])assert(fs.existsSync(p.join(base,k+".webp")),k);
+console.log("PASS 14.0: deterministic 6-region voyage / 18 cards / 6 crew, 6 harbor scenarios / 4 new lab engines and 59 art assets");
