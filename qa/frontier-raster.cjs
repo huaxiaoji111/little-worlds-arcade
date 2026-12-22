@@ -20,7 +20,7 @@ async function loadArt(game,key){
  game.action('begin');game.messageTime=0;game.draw(canvas.getContext('2d'));fs.writeFileSync(path.join(output,key+'.png'),canvas.toBuffer('image/png'));
  for(let stage=1;stage<=6;stage++){
    game=new ArcadeNew[key]({...api,scenario:ArcadeOdyssey.scenario(key,stage)});
-   await loadArt(game,key);game.update(.05);game.draw(canvas.getContext('2d'));assert.ok(canvas.toBuffer('image/png').length>5000)
+   await loadArt(game,key);game.update(.05);game.draw(canvas.getContext('2d'));assert.ok(canvas.toBuffer('image/png').length>5000);if(stage===6)fs.writeFileSync(path.join(output,key+'-final.png'),canvas.toBuffer('image/png'))
  }
 }
 console.log('PASS real Canvas raster renders of 10 pickers, 10 active games and all 60 stages');})().catch(e=>{console.error(e);process.exitCode=1});

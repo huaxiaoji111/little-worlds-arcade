@@ -56,3 +56,6 @@ console.log("PASS 14.0: deterministic 6-region voyage / 18 cards / 6 crew, 6 har
 assert.equal(MoonGrove.REGIONS.length,6);assert.equal(MoonGrove.PLANTS.length,9);assert.equal(MoonGrove.BUILD.length,4);assert.equal(MoonGrove.TOWERS.length,6);assert.equal(MoonGrove.FOES.length,9);assert.equal(MoonGrove.COMPANIONS.length,9);assert.equal(MoonGrove.CHAPTERS,24);
 for(const k of ['moon-hero','moon-sentinel',...Array.from({length:8},(_,i)=>'moon-zone'+i),...['plant','build','spirit','guide','relic'].flatMap(t=>Array.from({length:9},(_,i)=>'sprite-moon-'+t+i))])assert(fs.existsSync(p.join(base,k+'.webp')),k);
 console.log('PASS 15.0: garden 12 days, defense 8 waves, channel 24 chapters, 55 original runtime assets');
+assert.equal(TideCity.REGIONS.length,6);assert.equal(TideCity.CREW.length,6);assert.equal(TideCity.FOES.length,9);assert.equal(TideCity.CRAFTS.length,6);assert.equal(TideCity.CHAPTERS,30);assert.equal(TideCity.FLOORS,6);
+for(const k of ['tide-hero','tide-race',...Array.from({length:8},(_,i)=>'tide-zone'+i),...['crew','foe','tool','mechanism','glider'].flatMap(t=>Array.from({length:9},(_,i)=>'sprite-tide-'+t+i))])assert(fs.existsSync(p.join(base,k+'.webp')),k);
+console.log('PASS 16.0: six 6-floor dives, 30 programming chapters, six racing tracks, 6 crew and crafts, 55 new original images');

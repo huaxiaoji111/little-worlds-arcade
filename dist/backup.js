@@ -4,7 +4,7 @@ const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),own=(o,k)=>Objec
 const allowedKeys=['little-worlds-v1','little-worlds-sound','starcore-record-v1','midnight-elixirs-record-v1','odyssey-crystal-records-v1','odyssey-crystal-balanced-records-v1','odyssey-crystal-balanced-campaign-records-v1','odyssey-rhythm-records-v1'];
 function encode(record,storage){
  let extras={};for(const k of allowedKeys.slice(1)){try{let v=storage.getItem(k);if(v!==null&&v.length<250000)extras[k]=v}catch(_){}}
- return JSON.stringify({format:'LittleWorlds-save',version:1,edition:15,record,extras});
+ return JSON.stringify({format:'LittleWorlds-save',version:1,edition:16,record,extras});
 }
 function decode(text,meta,P,O){
  if(typeof text!=='string'||!text.trim()||text.length>1600000)throw Error('存档为空或长度异常');
@@ -35,6 +35,7 @@ function decode(text,meta,P,O){
  if(g.StarHarbor)r2.starharbor=g.StarHarbor.normalize(r.starharbor);
  if(g.AtlasLab)r2.atlaslab=g.AtlasLab.normalize(r.atlaslab);
  if(g.MoonGrove)r2.moon=g.MoonGrove.normalize(r.moon);
+ if(g.TideCity)r2.tidecity=g.TideCity.normalize(r.tidecity);
  const extras={};if(isObj(v.extras))for(const k of allowedKeys.slice(1)){let item=v.extras[k];if(typeof item!=='string'||item.length>250000)continue;try{let x=JSON.parse(item,(key,val)=>{if(['__proto__','prototype','constructor'].includes(key))throw Error();return val});if(k==='little-worlds-sound'?typeof x==='boolean':isObj(x))extras[k]=item}catch(_){}}
  return {record:O.init(P.init(r2,meta)),extras};
 }

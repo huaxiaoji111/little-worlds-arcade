@@ -29,9 +29,9 @@ function glyph(c,k,x,y,r,col){
 function hex(c,x,y,r,fill,stroke,lw=1){poly(c,Array.from({length:6},(_,i)=>{let a=(i*60-30)*Math.PI/180;return [x+r*Math.cos(a),y+r*Math.sin(a)]}),fill,stroke,lw)}
 class Game{
  constructor(api,key){
-  this.api=api;this.id=key;this.def=g.FrontierSpec[key]||g.ConstellationSpec?.[key]||g.HorizonSpec?.[key]||g.DreamSpec?.[key]||g.PromenadeSpec?.[key];this.meta=this.def.meta;this.accent=this.meta.color;this.scenario=api.scenario||null;this.league=api.league||null;
-  this.level=this.scenario?clamp(this.scenario.stage-1,0,5):this.league?clamp(this.league.stage-1,0,5):0;this.mode=['casual','normal','expert'].includes(api.difficulty)?api.difficulty:'normal';this.diff=['casual','normal','expert'].indexOf(this.mode);
-  this.selecting=!this.scenario&&!this.league;this.art=image(g,key);this.scene=image(g,'scene-'+key);this.sprites={};this.fx=[];this.visualR=rng(917+key.length*381);this.freeSeed=this.league?this.league.seed>>>0:Math.floor(Math.random()*0xffffffff);
+  this.api=api;this.id=key;this.def=g.FrontierSpec[key]||g.ConstellationSpec?.[key]||g.HorizonSpec?.[key]||g.DreamSpec?.[key]||g.PromenadeSpec?.[key];this.meta=this.def.meta;this.accent=this.meta.color;this.scenario=api.scenario||null;this.league=api.league||null;this.practice=!this.scenario&&!this.league&&api.practice&&Number.isInteger(api.practice.seed)&&api.practice.seed>=0&&api.practice.seed<=0xffffffff?api.practice:null;
+  this.level=this.scenario?clamp(this.scenario.stage-1,0,5):this.league?clamp(this.league.stage-1,0,5):this.practice?clamp(this.practice.stage-1,0,5):0;this.mode=['casual','normal','expert'].includes(api.difficulty)?api.difficulty:'normal';this.diff=['casual','normal','expert'].indexOf(this.mode);
+  this.selecting=!this.scenario&&!this.league&&!this.practice;this.art=image(g,key);this.scene=image(g,'scene-'+key);this.sprites={};this.fx=[];this.visualR=rng(917+key.length*381);this.freeSeed=this.league?this.league.seed>>>0:this.practice?this.practice.seed:Math.floor(Math.random()*0xffffffff);
  }
  loadSprites(...ids){for(const id of ids)this.sprites[id]=image(g,'sprite-'+id)}
  sprite(c,id,x,y,w,h){const im=this.sprites[id];if(!im||!im.complete||!im.naturalWidth||!im.naturalHeight)return false;let r=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x-im.naturalWidth*r/2,y-im.naturalHeight*r/2,im.naturalWidth*r,im.naturalHeight*r);return true}
@@ -44,11 +44,11 @@ class Game{
  finish(ok,progress,bonus,stats,reason='目标尚未完成'){
   if(this.done)return;this.done=true;this.keys={};this.score=Math.round(ok?this.goal+clamp(bonus,0,1000):clamp(progress,0,.99)*Math.max(0,this.goal-1)*.76);
   this.api.sfx?.(ok?'win':'hit');
-  this.api.end(this.score,ok?'远方有光！':'旅程暂歇',ok?'已完成本幕玩法目标。':reason,[['挑战',this.challenge[0]],...stats],{campaignQualified:!!ok,reason:ok?'':reason});
+  this.api.end(this.score,ok?'远方有光！':'旅程暂歇',ok?'已完成本幕玩法目标。':reason,[['挑战',this.challenge[0]],['有效操作时间',this.time.toFixed(1)+' 秒'],...(!this.scenario&&!this.league?[['布局编号',this.freeSeed]]:[]),...stats],{campaignQualified:!!ok,reason:ok?'':reason});
  }
  hud(){return this.selecting?[stat('章节',this.level+1+'/6'),stat('目标',this.goal),stat('难度',['轻松','标准','专家'][this.diff])]:this.stats()}
- control(){return this.selecting?btn('prev','‹ 上一章')+btn('next','下一章 ›')+btn('begin','启程',true):this.controls()}
- action(a){if(this.done)return;if(this.selecting){if(a==='prev')this.prepare((this.level+5)%6);else if(a==='next')this.prepare((this.level+1)%6);else if(a==='begin'){this.selecting=false;this.feedback('启程 · '+this.challenge[0],'start')}return}this.command(a)}
+ control(){return this.selecting?btn('prev','‹ 上一章')+btn('next','下一章 ›')+btn('newseed','换布局')+btn('begin','启程',true):this.controls()}
+ action(a){if(this.done)return;if(this.selecting){if(a==='prev')this.prepare((this.level+5)%6);else if(a==='next')this.prepare((this.level+1)%6);else if(a==='newseed'){this.freeSeed=(this.freeSeed+0x9e3779b9)>>>0;this.prepare(this.level)}else if(a==='begin'){this.selecting=false;this.feedback('启程 · '+this.challenge[0],'start')}return}this.command(a)}
  pointer(type,x,y,id){if(this.done)return;if(this.selecting){if(type==='down'){if(y>=158&&y<508&&x>=18&&x<462){let row=Math.floor((y-158)/117),col=x>=240?1:0;if(row<3)this.prepare(row*2+col)}else if(y>=535&&y<=597)this.action('begin')}return}this.touch(type,x,y,id)}
  key(k,down){if(this.done)return;if(this.selecting){if(!down)return;if(k==='ArrowLeft'||k==='ArrowUp')this.action('prev');if(k==='ArrowRight'||k==='ArrowDown')this.action('next');if(k==='Enter'||k===' ')this.action('begin');return}this.input(k,down)}
  update(dt){if(this.done||this.selecting||!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.1);this.time+=dt;this.messageTime=Math.max(this.messageTime-dt,0);this.tick(dt);this.animate(dt)}
@@ -56,7 +56,7 @@ class Game{
  picker(c){
   cover(c,this.art,.65);rect(c,12,11,456,658,21,'#101d2bd6','#788da47a');txt(c,this.meta.title,28,42,26,this.accent);txt(c,this.meta.en,29,69,12,'#a4b8c9','left',700);wrap(c,this.meta.desc,29,102,422,16,'#d7e9f0',23,2);txt(c,'选择任意一幕自由挑战',28,140,13,'#9fb3c7');
   this.def.world.stages.forEach((s,i)=>{let x=22+(i%2)*220,y=158+Math.floor(i/2)*117,sel=i===this.level;rect(c,x,y,216,108,13,sel?'#344d65':'#19293b',sel?this.accent:'#5a6c8570',sel?2:1);txt(c,String(i+1).padStart(2,'0'),x+12,y+20,12,this.accent);txt(c,s[0],x+43,y+20,17,'#f0f6fc');wrap(c,s[2],x+12,y+47,194,14,'#c7d9e8',19,2);txt(c,'目标 '+s[1]+' 分',x+12,y+91,12,sel?this.accent:'#8fa4b8')});
-  rect(c,24,535,432,60,13,this.accent);txt(c,'开始 · '+this.challenge[0],240,565,20,'#142539','center',800);txt(c,'触摸卡片或方向键选择 · 回车开始',240,627,13,'#c7d8e1','center')
+  rect(c,24,535,432,60,13,this.accent);txt(c,'开始 · '+this.challenge[0],240,565,20,'#142539','center',800);txt(c,'布局 '+this.freeSeed+' · 可点换布局练习',240,627,13,'#c7d8e1','center')
  }
  header(c){rect(c,12,10,456,66,15,'#101c2df2',this.accent+'68');txt(c,this.meta.title,25,30,20,this.accent);txt(c,this.challenge[0],25,56,13,'#b0c5d5');txt(c,'目标 '+this.goal,453,30,15,'#f2f8ff','right');txt(c,['轻松','标准','专家'][this.diff],453,55,12,'#a9bdcf','right')}
  footer(c){rect(c,12,614,456,54,12,'#101e2df2','#6f83984d');wrap(c,this.messageTime>0?this.message:this.help,23,632,434,14,this.messageTime>0?this.accent:'#c7d9e4',19,2)}
