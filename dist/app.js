@@ -3,7 +3,7 @@
 const C=ArcadeCore,$=s=>document.querySelector(s),canvas=$('#canvas'),ctx=canvas.getContext('2d'),puzzle=$('#puzzle'),home=$('#home'),play=$('#play'),hud=$('#hud'),controls=$('#controls'),overlay=$('#overlay');
 let current=null,game=null,phase='home',beforePause='running',last=0,hudTime=0,controlTime=0,toastTimer,controlMarkup='',filter='all',search='',sorting='new',ac=null,chosenDifficulty='normal',legacyRun=false,growthTab='tasks',mission=null,backupPending=null,leagueRun=null,leagueStarted=false,masterRun=null,tourRun=null,specialToken=null;
 const meta=ArcadeCatalog,ids=Object.keys(meta),P=ArcadeProgress,O=ArcadeOdyssey,L=ArcadeLeague,M=ArcadeMaster,legacyFrame=$('#legacyFrame'),pressed=new Set(),pointers=new Map();
-let record=M.init(L.init(O.init(P.init(C.safeStore('little-worlds-v1'),meta)))),sound=C.safeStore('little-worlds-sound')!==false;
+let record=StarForge.init(M.init(L.init(O.init(P.init(StarForge.migrate(C.safeStore('little-worlds-v1')),meta))))),sound=C.safeStore('little-worlds-sound')!==false;
 // Keep single-file catalogue light: refer to inline CSS image variables instead of copying base64 into every card.
 const art=k=>window.ARCADE_IMAGES?.[k]||k+'.webp';
 // Asset keys are fixed catalogue slugs; unquoted URLs remain safe inside quoted style attributes.
@@ -26,7 +26,7 @@ function syncHome(){
  const count=ids.filter(k=>record.stats[k].completed>0).length,stars=ids.reduce((s,k)=>s+medals(k),0),milestones=ArcadeMilestones.filter(a=>a.test(record)).length;
  $('#summary').innerHTML='<span class="summary-pill">已体验 <b>'+count+'/'+ids.length+'</b></span><span class="summary-pill">星章 <b>'+stars+'/'+(ids.length*3)+'</b></span><span class="summary-pill">成就 <b>'+milestones+'/'+ArcadeMilestones.length+'</b></span>';
  let k=dailyId(),task=P.tasks(record,meta,today())[0],done=task.done,daily=$('#daily');daily.style.setProperty('--daily-art',artCSS(k));daily.innerHTML='<span class="eyebrow">'+(done?'今日挑战已完成':'今日挑战 · 40 微光币')+'</span><h2>'+meta[k].title+'</h2><p>'+(done?'已点亮今日记录 · 奖励已到账':task.desc+'，完成后自动领取奖励。')+'</p><button class="action '+(done?'done':'')+'" id="daily-start">'+(done?'再次挑战':'开始今日挑战')+'</button>';$('#daily-start').onclick=()=>select(k);
- updateOdysseyBanner();renderCards();save();
+ updateOdysseyBanner();ForgeUI.banner($('#forge-banner'));renderCards();save();
 }
 const releaseRank=k=>meta[k].edition===11?6:meta[k].edition===10?5:meta[k].edition===9?4:meta[k].edition===8?3:meta[k].edition===7?2:meta[k].newRelease?1:0;
 function visibleGames(){
@@ -150,7 +150,7 @@ function showGrowth(tab='tasks',open=true){growthTab=tab;backupPending=null;
  area.oninput=clear;$('#backup-export').onclick=()=>{clear();try{save();area.value=ArcadeBackup.encode(record,localStorage);status.textContent='备份已生成。点击复制或长按文本手动保存。'}catch(e){status.textContent='当前浏览器无法读取存档。'}};
  $('#backup-copy').onclick=async()=>{if(!area.value){status.textContent='请先生成或粘贴存档';return}area.focus();area.select();try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(area.value);status.textContent='已复制备份文本'}else if(document.execCommand('copy'))status.textContent='已复制备份文本';else status.textContent='文本已选中，请使用系统复制功能'}catch(_){status.textContent='文本已选中，请使用系统复制功能'}};
  $('#backup-check').onclick=()=>{clear();try{backupPending=ArcadeBackup.decode(area.value,meta,P,O);let r=backupPending.record,st=O.stats(r);status.textContent='可恢复：冒险等级 Lv.'+P.level(r.profile.xp).lv+'，远征 '+st.clear+'/'+st.total+'，微光币 '+r.profile.coins+'。确认恢复将覆盖当前进度。';restore.disabled=false}catch(e){status.textContent=e.message}};
- restore.onclick=()=>{if(!backupPending)return;try{ArcadeBackup.apply(backupPending,localStorage);record=M.init(L.init(backupPending.record));save();sound=C.safeStore('little-worlds-sound')!==false;soundUI();syncHome();showGrowth('backup',false);$('#backup-status').textContent='已恢复并保存到本机。';sfx('win')}catch(e){backupPending=null;restore.disabled=true;status.textContent=e.message}}
+ restore.onclick=()=>{if(!backupPending)return;try{ArcadeBackup.apply(backupPending,localStorage);record=StarForge.init(M.init(L.init(backupPending.record)));save();sound=C.safeStore('little-worlds-sound')!==false;soundUI();syncHome();showGrowth('backup',false);$('#backup-status').textContent='已恢复并保存到本机。';sfx('win')}catch(e){backupPending=null;restore.disabled=true;status.textContent=e.message}}
  }
  if(open)openDialog(growth)
 }
@@ -216,5 +216,5 @@ function turnTile(i){if(phase!=='running'||current!=='garden')return;if(i===0||l
 function hint(){if(hints<=0||phase!=='running')return;const wet=C.watered(level);let idx=level.base.findIndex((v,i)=>i!==0&&(!level.locked||!level.locked.includes(i))&&C.correctTurns(level,i)>0&&!wet.has(i));if(idx<0)idx=level.base.findIndex((v,i)=>i!==0&&(!level.locked||!level.locked.includes(i))&&C.correctTurns(level,i)>0);if(idx<0)return;hints--;marked=idx;toast('发光地块需要旋转 '+C.correctTurns(level,idx)+' 次');renderGarden()}
 function renderGarden(){const wet=C.watered(level),f=level.flowers.filter(i=>wet.has(i)).length,leak=C.leaks?C.leaks(level):0;boards.forEach((tile,i)=>{tile.classList.toggle('lit',wet.has(i));tile.classList.toggle('root',i===0);tile.classList.toggle('marked',i===marked);tile.firstChild.style.transform='rotate('+level.rotations[i]*90+'deg)';let fl=tile.querySelector('.flower');if(fl)fl.classList.toggle('awake',wet.has(i));tile.setAttribute('aria-label','地块 '+(i+1)+(level.locked&&level.locked.includes(i)?'，固定':'')+(wet.has(i)?'，已通水':'，未通水'))});setHud([{label:'关卡',value:level.level},{label:'通水地块',value:wet.size+'/'+level.base.length,pct:wet.size/level.base.length},{label:'旋转次数',value:moves},{label:level.sealed?'未接管口':'三星目标',value:level.sealed?leak:level.par+2+'步'}]);$('#islands').innerHTML='<span>✿ 复苏 '+f+'/'+level.flowers.length+'</span><span>连通 '+wet.size+' / '+level.base.length+'</span>'+ (level.sealed?'<span>漏口 '+leak+'</span>':'');$('#hint').disabled=hints<=0;$('#hint').textContent='提示 '+hints;
  if(C.isGardenSolved?C.isGardenSolved(level):wet.size===level.base.length){phase='ended';$('#pause').hidden=true;let stars=C.scoreStars(moves,level.par),lv=level.level;if(!mission&&record.garden<=lv)record.stars=(record.stars||0)+stars;let r=reward('garden',mission?1:lv,{campaignQualified:true});sfx('win');panel({top:'花园复苏',note:rewardNote(r),rewards:r,title:mission?mission.name+' · 完成！':'第 '+lv+' 关完成！',copy:'清泉流过每一座浮岛，花朵盛开了。',stars,stats:[['旋转次数',moves],['本关用时',Math.round((performance.now()-gardenTime)/1000)+'秒']],buttons:mission?resultButtons(r):[['下一关',()=>startGarden(lv+1)],['返回游乐场',goHome]]})}}
-soundUI();save();syncHome();
+soundUI();save();ForgeUI.connect({get:()=>record,save,sfx,art,artCSS,onClose:syncHome});syncHome();
 })();

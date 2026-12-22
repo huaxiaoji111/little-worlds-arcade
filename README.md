@@ -1,12 +1,12 @@
-# 微光游乐场 12.0 · 大师殿堂
+# 微光游乐场 13.0 · 星龙炉契
 
-**84 款原创游戏 · 504 个常规远征 · 48 个大师章节 · 12 条七站巡回**。这一版集中于可玩性深度，而非单纯增加数量；旧游戏、远征、竞技记录和存档全部保留。
+**84 款原有游戏 · 504 个常规远征 · 80 个大师章节 · 12 条七站巡回 + 星落工坊 / 星龙炉契两套新玩法**。新工坊有 24 种图纸、六道独立工序、24 份订单、四大矿区、器物试炼；炉契为原创十二日回合制风险经营，三档难度、环境变化、九件遗物、终局试炼。旧进度完整保留。
 
 - 大师模式：双极灯阵、传送水路、彩墨配额、双面镜阵、双栈吊运、双炉生产、彩果拼篮、双道菜、移动星门、多环弹射、双轴翼面、四色传导。
 - 巡回模式：84 款游戏各有一个接力站；共享 3 次重试、连胜和累计分数，12 条路线及金银铜评级。
 - 144 枚独立大师星徽；35 张新运行时美术，7 张原始生成图保留。
-- 本地构建：`python package_v12.py --target all`。Android 预览证书签名；相同签名可覆盖安装，不同签名请先备份。
-- 玩法与测试详情：[设计与验证](docs/v12/design-and-validation.md) · [发布说明](docs/v12/release-notes.md)。
+- 本地构建：`python package_v13.py --target all`。Android 预览证书签名；相同签名可覆盖安装，不同签名请先备份。
+- 玩法与测试详情：[设计与验证](docs/v13/design-and-validation.md) · [发布说明](docs/v13/release-notes.md)。
 
 ## 11.0 · 万象巡游
 
@@ -105,7 +105,7 @@
 ## 直接运行
 
 - 开发：仓库根目录执行 `python -m http.server 8000 --directory dist`，打开 http://localhost:8000/ 。
-- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场12.0-大师殿堂网页版.html`。
+- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场13.0-星龙炉契网页版.html`。
 - Android：Python 3.12（需 cryptography）和 Linux / WSL：
   ```bash
   python -m pip install -r requirements-build.txt
@@ -113,7 +113,7 @@
   ```
   输出自签名 APK；最低 API 24，目标 API 32，包名不变。需系统 WebView 支持项目使用的现代 JavaScript。
 
-**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v12.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
+**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v13.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
 
 ## 7.0 美术扩建
 
@@ -153,7 +153,7 @@
 推荐 Node.js 18+、Python 3.12。完整验证并本地构建：
 
 ```bash
-python package_v12.py --target all
+python package_v13.py --target all
 ```
 
 仅验证新关卡：

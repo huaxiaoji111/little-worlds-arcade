@@ -40,8 +40,12 @@ assert(fs.existsSync(p.join(base,'dream-map.webp')),'missing 10.0 hero');
 assert(fs.existsSync(p.join(base,'horizon-map.webp')),'missing 9.0 cover');
 assert(fs.existsSync(p.join(base,'frontier-map.webp'))&&fs.existsSync(p.join(base,'constellation-map.webp')),'missing map hero');
 console.log('PASS integration '+expected+' games / '+expected*6+' expedition stages / '+expected*18+' stars / '+expected*3+' relics, constructors, media and catalog');
-assert.equal(Object.keys(ArcadeMasterGames).length,12);
+assert.equal(Object.keys(ArcadeMasterGames).length,20);
 assert.deepEqual(new Set(ArcadeMaster.routes.flatMap(t=>t.legs.map(l=>l.game))),new Set(Object.keys(M)));
 for(let k of ArcadeMaster.KEYS){assert(fs.existsSync(p.join(base,'elite-'+k+'.webp')));assert(fs.existsSync(p.join(base,'sprite-'+MasterSpec[k].icon+'.webp')));assert.equal(MasterSpec[k].stages.length,4)}
 for(let k of ['master-map','route-logic','route-trade','route-sky','route-cosmos','sprite-master-bronze','sprite-master-silver','sprite-master-gold','sprite-master-shield','sprite-master-stamina','sprite-master-compass'])assert(fs.existsSync(p.join(base,k+'.webp')));
-console.log('PASS master integration: 12 engines / 48 chapters / 144 star badges / 12 seven-leg tours / 35 art assets');
+console.log('PASS master integration: 20 engines / 80 chapters / 240 star badges / 12 seven-leg tours');
+
+assert.equal(StarForge.RECIPES.length,24); assert.equal(StarForge.CONTRACTS.length,24); assert.equal(StarForge.STATIONS.length,6); assert.equal(StarForge.PACT_DAYS,12);
+for(let a of ["forge-hero","forge-pact",...StarForge.STATIONS.map(v=>v[3]),...Array.from({length:4},(_,i)=>"forge-district"+i),...StarForge.RECIPES.map(v=>"sprite-forge-"+v.icon),...StarForge.RELICS.map(v=>"sprite-"+v.art)])assert(fs.existsSync(p.join(base,a+".webp")),a);
+console.log("PASS forge atlas, 24 recipes / orders, 6 crafting stations and 12-day original pact");

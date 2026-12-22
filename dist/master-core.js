@@ -29,7 +29,7 @@ function initialRow(){return {attempts:0,best:0,stars:0,clears:0}}
 function normalize(raw){let out={};for(let k of KEYS){out[k]=Array.from({length:4},(_,i)=>{let v=raw?.[k]?.[i]||{},c=challenge(k,i+1),best=int(v.best),stars=Math.min(3,int(v.stars),best>=c.goal?best>=c.goal+800?3:best>=c.goal+450?2:1:0);return {attempts:int(v.attempts),best,stars,clears:stars?Math.max(1,int(v.clears)):0}})}return out}
 function row(r,k,s){return r.master?.[k]?.[s-1]||initialRow()}
 function unlocked(r,k,s){return !!challenge(k,s)&&(s===1||row(r,k,s-1).stars>0)}
-function summary(r,k){let a=k?(r.master?.[k]||[]):KEYS.flatMap(k=>r.master?.[k]||[]);return {clear:a.filter(x=>x.stars>0).length,stars:a.reduce((n,x)=>n+x.stars,0),gold:a.filter(x=>x.stars===3).length,total:k?4:48}}
+function summary(r,k){let a=k?(r.master?.[k]||[]):KEYS.flatMap(k=>r.master?.[k]||[]);return {clear:a.filter(x=>x.stars>0).length,stars:a.reduce((n,x)=>n+x.stars,0),gold:a.filter(x=>x.stars===3).length,total:k?4:KEYS.length*4}}
 function canonical(c){let p=c&&challenge(c.game,c.stage);return p&&p.seed===c.seed&&p.goal===c.goal?p:null}
 function begin(r,c){let p=canonical(c);if(!p||!unlocked(r,p.game,p.stage))return null;r.master[p.game][p.stage-1].attempts++;return {type:'master',game:p.game,stage:p.stage,seed:p.seed,goal:p.goal,used:false}}
 function reward(r,out,xp,coins){let lv=g.ArcadeProgress.level(r.profile.xp).lv;out.xp=xp;out.coins=coins;r.profile.xp+=xp;r.profile.coins+=coins;r.profile.earned+=coins;if(g.ArcadeProgress.level(r.profile.xp).lv>lv)out.level=g.ArcadeProgress.level(r.profile.xp).lv}
