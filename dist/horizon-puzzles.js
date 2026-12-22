@@ -115,28 +115,32 @@ class Maze extends Game{
 }
 class Balance extends Game{
  constructor(api){super(api,'balance');this.loadSprites('amber-gem','gold-scale');this.boot()}
- setup(i){this.d=i<2?2:i<4?3:4;let left=seq(this.d).map(()=>2+Math.floor(this.random()*6)),right=left.slice();
-  // Modify mass at distances 1 and 2 while preserving torque, to produce asymmetric valid solutions.
-  if(this.d>=2&&right[0]<=6&&right[1]>=2){right[0]+=2;right[1]-=1}else if(right[0]>=4&&right[1]<=7){right[0]-=2;right[1]+=1}
-  if(i>=4&&right[0]<=4&&right[2]>=2){right[0]+=3;right[2]-=1}
-  this.target=left.reduce((a,b,j)=>a+b*(j+1),0);let raw=[...left,...right].map((mass,slot)=>({mass,slot}));this.gems=shuffle(raw,this.random);this.solution=seq(this.d*2).map(j=>this.gems.findIndex(x=>x.slot===j));this.slots=Array(this.d*2).fill(-1);this.sel=0;this.slotCursor=0;this.moves=0;this.help='选择宝石 → 点击空槽 · 两侧力矩均等于目标 · 可取回已放宝石';
+ setup(i){this.d=i<2?2:i<4?3:4;this.arms=i>=4?[1,2,4,5]:i>=2?[1,2,4]:[1,2];let left=seq(this.d).map(()=>2+Math.floor(this.random()*6)),right=left.slice();
+  // Change the first two masses while keeping exact torque for both arrays. Later leverage arms are nonuniform.
+  if(right[0]<=6&&right[1]>=2){right[0]+=2;right[1]-=1}else if(right[0]>=4&&right[1]<=7){right[0]-=2;right[1]+=1}
+  if(i>=4&&right[0]<=4&&right[2]>=2){right[0]+=4;right[2]-=1}
+  this.target=left.reduce((a,b,j)=>a+b*this.arms[j],0);this.massGoal=i>=4?[left.reduce((a,b)=>a+b,0),right.reduce((a,b)=>a+b,0)]:null;
+  let raw=[...left,...right].map((mass,slot)=>({mass,slot,seal:i>=3&&slot%3===1?Math.floor(slot/this.d):null,fragile:i>=5&&slot%this.d===0}));this.gems=shuffle(raw,this.random);this.solution=seq(this.d*2).map(j=>this.gems.findIndex(x=>x.slot===j));this.slots=Array(this.d*2).fill(-1);this.sel=0;this.slotCursor=0;this.moves=0;this.budget=this.d*2+[30,16,8][this.diff]+(i<2?4:0);this.help=i>=4?'左右质量和力矩都要匹配 · 金银封印仅能放指定侧 · 易碎近轴 · 留意操作预算':i>=3?'不等力臂 · 封印宝石只能放指定侧 · 操作次数有限':i>=2?'距轴数字是实际力臂 · 观察力矩与操作预算':'选择宝石 → 点击空槽 · 两侧力矩等于目标 · 可取回';
  }
- get torque(){let t=[0,0];for(let j=0;j<this.slots.length;j++)if(this.slots[j]>=0)t[Math.floor(j/this.d)]+=this.gems[this.slots[j]].mass*(j%this.d+1);return t}
+ allowed(gem,j){return (gem.seal===null||gem.seal===Math.floor(j/this.d))&&(!gem.fragile||j%this.d===0)}
+ get mass(){let t=[0,0];for(let j=0;j<this.slots.length;j++)if(this.slots[j]>=0)t[Math.floor(j/this.d)]+=this.gems[this.slots[j]].mass;return t}
+ check(){let t=this.torque,m=this.mass;if(this.used.size===this.slots.length&&t.every(x=>x===this.target)&&(!this.massGoal||m.every((v,i)=>v===this.massGoal[i]))){validFinish(this,true,1,Math.max(0,950-this.moves*22),[['左力矩',t[0]],['右力矩',t[1]],['操作',this.moves]]);return}if(this.moves>=this.budget)validFinish(this,false,this.used.size/this.slots.length,0,[['操作',this.moves]],'操作预算用完，天平尚未满足全部目标')}
+ get torque(){let t=[0,0];for(let j=0;j<this.slots.length;j++)if(this.slots[j]>=0)t[Math.floor(j/this.d)]+=this.gems[this.slots[j]].mass*this.arms[j%this.d];return t}
  get used(){return new Set(this.slots.filter(x=>x>=0))}
  gemPos(j){return {x:58+(j%4)*121,y:477+Math.floor(j/4)*73}}
  slotPos(j){let side=Math.floor(j/this.d),i=j%this.d;return {x:240+(side?1:-1)*(47+i*48),y:273}}
  choose(j){if(j>=0&&j<this.gems.length&&!this.used.has(j))this.sel=j}
- place(j){if(j<0||j>=this.slots.length)return;this.slotCursor=j;if(this.slots[j]>=0){this.sel=this.slots[j];this.slots[j]=-1;this.moves++;return}if(this.used.has(this.sel))return;this.slots[j]=this.sel;this.moves++;this.api.sfx?.('move');let next=seq(this.gems.length).find(x=>!this.used.has(x));if(next!==undefined)this.sel=next;let t=this.torque;if(this.used.size===this.slots.length&&t.every(x=>x===this.target))validFinish(this,true,1,Math.max(0,950-this.moves*22),[['左力矩',t[0]],['右力矩',t[1]],['操作',this.moves]])}
+ place(j){if(j<0||j>=this.slots.length)return;this.slotCursor=j;if(this.slots[j]>=0){this.sel=this.slots[j];this.slots[j]=-1;this.moves++;this.check();return}if(this.used.has(this.sel))return;if(!this.allowed(this.gems[this.sel],j)){this.feedback('封印或易碎限制 · 请选择其他槽位');return}this.slots[j]=this.sel;this.moves++;this.api.sfx?.('move');let next=seq(this.gems.length).find(x=>!this.used.has(x));if(next!==undefined)this.sel=next;this.check()}
  controls(){return btn('gem','切换宝石')+btn('slot','切换槽位')+btn('place','放入 / 取回',true)+btn('reset','清空')}
- command(a){if(a==='gem'){for(let i=1;i<=this.gems.length;i++){let n=(this.sel+i)%this.gems.length;if(!this.used.has(n)){this.sel=n;break}}}else if(a==='slot')this.slotCursor=(this.slotCursor+1)%this.slots.length;else if(a==='place')this.place(this.slotCursor);else if(a==='reset'){this.slots.fill(-1);this.moves++}}
+ command(a){if(a==='gem'){for(let i=1;i<=this.gems.length;i++){let n=(this.sel+i)%this.gems.length;if(!this.used.has(n)){this.sel=n;break}}}else if(a==='slot')this.slotCursor=(this.slotCursor+1)%this.slots.length;else if(a==='place')this.place(this.slotCursor);else if(a==='reset'){this.slots.fill(-1);this.moves++;this.check()}}
  touch(t,x,y){if(t!=='down')return;for(let j=0;j<this.slots.length;j++)if(dist(this.slotPos(j),{x,y})<29){this.place(j);return}for(let j=0;j<this.gems.length;j++)if(dist(this.gemPos(j),{x,y})<34){this.choose(j);return}}
  input(k,d){if(!d)return;if(k==='ArrowLeft'||k==='ArrowRight')this.command('slot');else if(k==='ArrowUp'||k==='ArrowDown')this.command('gem');else if(k==='Enter'||k===' ')this.command('place')}
- stats(){let t=this.torque;return [stat('左力矩',t[0]+'/'+this.target,t[0]/this.target,this.accent),stat('右力矩',t[1]+'/'+this.target,t[1]/this.target,this.accent),stat('宝石',this.used.size+'/'+this.gems.length)]}
+ stats(){let t=this.torque;return [stat('左力矩',t[0]+'/'+this.target,t[0]/this.target,this.accent),stat('右力矩',t[1]+'/'+this.target,t[1]/this.target,this.accent),stat('宝石',this.used.size+'/'+this.gems.length),stat('操作',this.moves+'/'+this.budget,this.moves/this.budget)]}
  paint(c){pane(c,this.accent);let t=this.torque;label(c,'平衡目标 '+this.target,t[0]+' ∶ '+t[1],this.accent);this.sprite(c,'gold-scale',240,209,110,111);
   line(c,35,310,445,310,'#e8bd80',5);poly(c,[[240,306],[210,369],[270,369]],'#976e4b','#f5ce8b');line(c,35,311,445,311,'#fff0bc',1);
-  for(let j=0;j<this.slots.length;j++){let p=this.slotPos(j),v=this.slots[j];rect(c,p.x-22,p.y-24,44,48,9,v>=0?'#725539':'#25364c',j===this.slotCursor?'#fff4be':'#b99268');if(v>=0){this.sprite(c,'amber-gem',p.x,p.y,36,36);txt(c,this.gems[v].mass,p.x,p.y,17,'#fff8e4','center',800)}txt(c,j%this.d+1,p.x,p.y+36,13,'#f4deae','center')}
-  rect(c,28,375,424,46,10,'#273b4a');txt(c,'左 '+t[0]+' / '+this.target,120,398,17,t[0]===this.target?'#acf4c0':'#f9e1aa','center');txt(c,'右 '+t[1]+' / '+this.target,360,398,17,t[1]===this.target?'#acf4c0':'#f9e1aa','center');
-  for(let j=0;j<this.gems.length;j++){let p=this.gemPos(j),used=this.used.has(j);rect(c,p.x-38,p.y-31,76,62,10,used?'#26313c':'#593d47',this.sel===j&&!used?'#ffedb3':'#846b7b',this.sel===j&&!used?2.5:1);if(!used){this.sprite(c,'amber-gem',p.x-12,p.y,41,41);txt(c,this.gems[j].mass,p.x+15,p.y,20,'#ffe8cd','center',800)}else txt(c,'已用',p.x,p.y,13,'#88969b','center')}
+  for(let j=0;j<this.slots.length;j++){let p=this.slotPos(j),v=this.slots[j];rect(c,p.x-22,p.y-24,44,48,9,v>=0?'#725539':'#25364c',j===this.slotCursor?'#fff4be':'#b99268');if(v>=0){this.sprite(c,'amber-gem',p.x,p.y,36,36);txt(c,this.gems[v].mass,p.x,p.y,17,'#fff8e4','center',800)}txt(c,this.arms[j%this.d],p.x,p.y+36,13,'#f4deae','center')}
+  rect(c,28,375,424,46,10,'#273b4a');txt(c,'左 '+t[0]+' / '+this.target+(this.massGoal?' · 质量 '+this.mass[0]+'/'+this.massGoal[0]:''),120,398,this.massGoal?13:17,t[0]===this.target?'#acf4c0':'#f9e1aa','center');txt(c,'右 '+t[1]+' / '+this.target+(this.massGoal?' · 质量 '+this.mass[1]+'/'+this.massGoal[1]:''),360,398,this.massGoal?13:17,t[1]===this.target?'#acf4c0':'#f9e1aa','center');
+  for(let j=0;j<this.gems.length;j++){let p=this.gemPos(j),used=this.used.has(j);rect(c,p.x-38,p.y-31,76,62,10,used?'#26313c':'#593d47',this.sel===j&&!used?'#ffedb3':'#846b7b',this.sel===j&&!used?2.5:1);if(!used){this.sprite(c,'amber-gem',p.x-12,p.y,41,41);txt(c,this.gems[j].mass,p.x+15,p.y-6,20,'#ffe8cd','center',800);let gem=this.gems[j];if(gem.seal!==null||gem.fragile)txt(c,(gem.seal===null?'':gem.seal?'右':'左')+(gem.fragile?'近轴':''),p.x,p.y+20,10,'#fce5b0','center')}else txt(c,'已用',p.x,p.y,13,'#88969b','center')}
  }
 }
 g.Horizon={D,K,A,seq,shuffle,adjacent,graph,tree,pane,label,gridPos,cellAt,keyMove,sudokuAllowed,sudokuCount,dualRoutes};

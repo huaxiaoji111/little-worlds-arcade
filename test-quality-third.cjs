@@ -1,0 +1,9 @@
+'use strict';const A=require('node:assert/strict'),C=require('./test-constellation.cjs'),H=require('./test-horizon.cjs'),n=Number(process.argv[2]||20),out={};
+// Independent seed test on the five modified games, separate from legacy campaign witnesses.
+for(let k of ['inn','museum','market','echo','balance']){let lib=k==='balance'?H:C,w=0,total=0;for(let i=0;i<6;i++)for(let mode of ['casual','normal','expert'])for(let seed=0;seed<n;seed++){let x=lib.run(k,i,mode,Math.imul(seed+772,2654435761)>>>0);lib.solve[k](x.g);A.ok(x.result?.ok,k+' stage '+(i+1)+' '+mode+' seed '+seed+' '+JSON.stringify(x.result));total++;w++}out[k]={w,total};console.log(k,out[k])}
+let x=C.run('inn',5,'expert'),g=x.g;let n1=g.guestPlan[g.turn];g.settle(n1);let r=g.rooms[n1];g.turn=r.until;A.equal(g.open(r),false);A.ok(g.clean(n1));A.equal(g.open(r),true);
+x=C.run('museum',5,'expert');g=x.g;while(!g.done){let j=g.choices.findIndex(a=>a.era===0);g.sel=j;let h=g.halls.findIndex(h=>h.type===g.choices[j].type&&h.items.length<h.slots);if(h>=0)g.place(h);else g.skip()}A.equal(x.result.ok,false);
+x=C.run('market',5,'expert');g=x.g;let c=g.contract;while(g.day<c.day&&!g.done)g.action('advance');for(let k=0;k<c.qty;k++)g.trade(c.k,1);g.action('contract');A.equal(g.contractDone.size,0,'same-day stock cannot meet contract');g.action('advance');A.equal(x.result.ok,false);
+x=C.run('echo',5,'expert');g=x.g;g.notes=[0,1,2,3];g.transform='both';g.shift=1;A.deepEqual(g.notes.map((_,j)=>g.expected(j)),[0,3,2,1]);g.phase='respond';g.respondLeft=.01;g.update(.05);A.equal(g.errors,1);
+x=H.run('balance',5,'expert');g=x.g;A.ok(g.massGoal&&new Set(g.arms).size===4);let locked=g.gems.findIndex(v=>v.seal===1);g.choose(locked);let before=g.slots.slice();g.place(0);A.deepEqual(g.slots,before);let easy=H.run('balance',5,'casual').g;A.ok(easy.budget>g.budget);while(!g.done)g.action('reset');A.equal(x.result.ok,false);
+console.log('PASS five rule-specific negative tests',JSON.stringify(out));

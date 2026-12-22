@@ -31,11 +31,12 @@ function beacon(g){let queue=[],target=null;
  },12000,.025)}
 const solve={bridges,sudoku,slide,maze,balance,gridpower,convoy,observatory,habitat,lander,sling,rain,beacon};
 function check(x,k){A.ok(x.result,k+' no settlement '+JSON.stringify(x.g.hud()));A.ok(x.result.ok,k+': '+JSON.stringify(x.result));A.ok(x.result.score>=x.sc.goal);x.g.action('begin');x.g.update(.1);x.g.key('Enter',true)}
+if(require.main!==module){module.exports={run,solve};}else{
 let total=0;for(let k of keys){let wins=0;for(let i=0;i<6;i++)for(let m of modes){let x=run(k,i,m);solve[k](x.g);check(x,k+' '+m+' '+i);wins++;total++}console.log(k,wins+'/18')}A.equal(total,234);
 const SEEDS=process.argv.includes("--stress")?60:6;let free=0;for(let k of keys){for(let i=0;i<6;i++)for(let s=0;s<SEEDS;s++){let x=run(k,i,modes[s%3],41721+s*8929+i*113);solve[k](x.g);check(x,k+' free '+i+' '+s);free++}console.log(k,SEEDS*6+' seeded modes')}A.equal(free,13*6*SEEDS);
 let x=run('slide',5,'expert');let old=x.g.board.slice();x.g.move(-1);A.deepEqual(x.g.board,old);
 x=run('sudoku',5,'expert');let fixed=x.g.given.findIndex(Boolean);x.g.set(fixed,x.g.given[fixed]===1?2:1);A.equal(x.g.board[fixed],x.g.given[fixed]);
-x=run('balance',5,'expert');let n=x.g.sel;x.g.place(0);x.g.place(1);A.notEqual(x.g.slots[0],x.g.slots[1]);A.equal(x.g.slots[0],n);
+x=run('balance',5,'expert');let n=x.g.solution[0];x.g.choose(n);x.g.place(0);x.g.place(1);A.notEqual(x.g.slots[0],x.g.slots[1]);A.equal(x.g.slots[0],n);let bad=x.g.gems.findIndex(q=>q.seal===1);if(bad>=0&&!x.g.used.has(bad)){x.g.choose(bad);let j=x.g.slots.findIndex((v,k)=>v===-1&&k<x.g.d);if(j>=0){let before=x.g.slots.slice();x.g.place(j);A.deepEqual(x.g.slots,before)}}
 x=run('gridpower',5,'expert');x.g.action('submit');A.ok(!x.result.ok);
 x=run('habitat',5,'expert');x.g.action('submit');A.ok(!x.result.ok);
 x=run('convoy',5,'expert');while(!x.g.done)x.g.action('p2');A.ok(!x.result.ok);
@@ -45,3 +46,5 @@ x=run('sling',5,'expert');for(let i=0;i<9&&!x.g.done;i++){if(Math.abs(x.g.angle-
 x=run('rain',5,'expert');x.g.pointer('down',123,300,8);x.g.pointer('cancel',123,300,8);A.equal(x.g.moveId,null);
 x=run('beacon',5,'expert');x.g.pointer('down',30,300,6);x.g.pointer('cancel',30,300,6);A.equal(x.g.swipe,null);tick(x.g,()=>{});A.ok(!x.result.ok);
 console.log('PASS '+total+' 9.0 campaign and '+free+' seeded free modes; errors and input cancellation');
+
+}
