@@ -1,0 +1,92 @@
+name: Build and publish 9.0 Android preview
+on:
+  push:
+    branches: ['codex/v9-horizon-expansion']
+    paths: ['dist/**', 'android_games_build/**', 'package_v9.py', 'build.py', 'bundle.py', 'preflight.cjs', 'test-*.cjs', 'qa/**', 'tests/**', 'requirements-build.txt', '.github/workflows/release-v9.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: littleworlds-v9-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/codex/v9-horizon-expansion'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # The repository can use either SHA-1 or SHA-256 Git object format.
+      # Initialize the correct format before fetching; never persist the job token.
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test and build dependencies
+        run: |
+          python -m pip install -r requirements-build.txt
+          npm install --no-save playwright @napi-rs/canvas
+          npx playwright install --with-deps chromium
+      - name: Build and verify preview APK and offline HTML
+        run: python package_v9.py --target all --keydir "$RUNNER_TEMP/littleworlds-preview-signing"
+      - name: Real canvas render and Chromium interaction checks
+        run: |
+          node qa/horizon-raster.cjs
+          python -m http.server 8765 --directory dist &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          node qa/browser-v9.cjs
+      - name: Prepare downloadable release assets
+        run: |
+          cp 'build-output/微光游乐场9.0-星穹万象-自签名.apk' build-output/LittleWorlds-9.0-preview.apk
+          cp 'build-output/微光游乐场9.0-星穹万象网页版.html' build-output/LittleWorlds-9.0-offline.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('build-output/validation-v9.json')
+          obj=json.loads(p.read_text())
+          for asset in obj['artifacts']:
+              asset['file']='LittleWorlds-9.0-preview.apk' if asset['file'].endswith('.apk') else 'LittleWorlds-9.0-offline.html'
+          obj['chromium_interaction_checks']='passed'
+          obj['canvas_render_checks']=260
+          p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
+          PY
+          (cd build-output && sha256sum LittleWorlds-9.0-preview.apk LittleWorlds-9.0-offline.html validation-v9.json > SHA256SUMS-release.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: littleworlds-9.0-preview
+          path: |
+            build-output/LittleWorlds-9.0-preview.apk
+            build-output/LittleWorlds-9.0-offline.html
+            build-output/SHA256SUMS-release.txt
+            build-output/validation-v9.json
+          retention-days: 30
+      - name: Publish immutable preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v9.0.0-preview.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Preview tag already exists; not replacing previously published binaries.'
+            exit 1
+          fi
+          gh release create v9.0.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "9.0 · 星穹万象（测试签名预览）" --notes-file docs/v9/release-notes.md build-output/LittleWorlds-9.0-preview.apk build-output/LittleWorlds-9.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v9.json

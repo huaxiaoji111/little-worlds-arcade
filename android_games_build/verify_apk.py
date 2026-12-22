@@ -148,7 +148,7 @@ def validate_manifest(d):
     ck(root.name=="manifest","Root element is not <manifest>")
     package=root.a("package",None)
     ck(package in EXPECTED,f"Unexpected app package: {package}")
-    ck(root.a("versionCode")==6 and root.a("versionName")=="6.0","Manifest version information is not 6 / 6.0")
+    ck(root.a("versionCode")==14 and root.a("versionName")=="14.0","Manifest version information is not 14 / 14.0")
     sdk=root.one("uses-sdk")
     ck(sdk.a("minSdkVersion")==24,"Minimum SDK is not Android API 24")
     ck(sdk.a("targetSdkVersion")==32,"Target SDK is not Android API 32")
@@ -421,7 +421,7 @@ def verify(path):
         ck(z.testzip() is None,"ZIP content CRC mismatch")
         ck("AndroidManifest.xml" in names and "classes.dex" in names,"Missing installable APK metadata or compiled code")
         package=validate_manifest(z.read("AndroidManifest.xml"))
-        data={"file":str(path),"package":package,"label":EXPECTED[package][0],"version_code":6,"version_name":"6.0","bytes":len(raw),"min_sdk":24,"target_sdk":32,"permission_count":0,
+        data={"file":str(path),"package":package,"label":EXPECTED[package][0],"version_code":14,"version_name":"14.0","bytes":len(raw),"min_sdk":24,"target_sdk":32,"permission_count":0,
               "sha256":hashlib.sha256(raw).hexdigest()}
         data.update(validate_dex(z.read("classes.dex")))
         data.update(check_assets(z,package))

@@ -1,0 +1,17 @@
+.master-cta{background:linear-gradient(130deg,#ffdca0,#eeb68d)!important;color:#262c3a!important;font-weight:800!important}
+.master-hero,.master-card{background-image:linear-gradient(110deg,#142035f5,#16283ab7 65%,#18263290),var(--master-art);background-size:cover;background-position:center;border:1px solid #7796b354;border-radius:19px;padding:18px;overflow:hidden}
+.master-hero{min-height:160px;margin-bottom:14px;background-image:linear-gradient(90deg,#152238f2,#192c427c),var(--master-art)}
+.master-hero h3,.master-head h3{margin:0;color:#f7e1b8}.master-hero p,.master-head p{font-size:13px;line-height:1.55;margin:6px 0;color:#e7edf7}
+.master-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:13px}
+.master-card{padding:12px}.master-head{display:flex;align-items:center;gap:9px;margin-bottom:12px;min-height:88px}.master-head>div{flex:1;min-width:0}.master-head small{font-size:12px;color:#c5d5e6}.master-head h3{font-size:19px}.master-head p{font-size:12px}.master-badge{width:57px;height:57px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 7px #0006)}
+.master-grade{font-size:14px;font-weight:800;color:#ffdfab;align-self:start}
+.master-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.master-stages button{min-width:0;text-align:left;border-radius:10px;border:1px solid #91adbc68;background:#142639e8;color:#f5f4ea;padding:9px;display:flex;flex-direction:column;gap:4px;min-height:84px;justify-content:center;cursor:pointer}
+.master-stages button:disabled{opacity:.58;cursor:default}.master-stages button:not(:disabled){border-color:var(--master-color)}
+.master-stages b{font-size:14px}.master-stages small{font-size:11px;line-height:1.4;color:#ccdae8}.master-stages span{font-size:12px;color:#f4d7a1}
+.master-trophies,.route-state{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:#f6dfba;margin-top:8px}.master-trophies img,.route-state img{width:30px;height:30px}
+.master-legs{list-style:none;margin:0;padding:0;display:grid;gap:4px}.master-legs li{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;background:#14263bdc;color:#e4edf8;font-size:13px}.master-legs li span{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#40536d;color:#d5e4f5;flex:none}.master-legs li b{flex:1}.master-legs li small{color:#c0cfdb}.master-legs li.current{outline:1px solid #ffdead;background:#34495d}.master-legs li.done span{background:#326952;color:#d6ffe4}
+.route-actions{display:flex;gap:8px;margin-top:10px}.route-actions button{flex:1;padding:10px;border:0;border-radius:9px;background:#e9c898;color:#233043;font-weight:800;cursor:pointer}.route-actions .route-reset{flex:0 0 auto;background:#283d52;color:#e6edf8;border:1px solid #8da8bd}
+@media(max-width:430px){.master-card{padding:10px}.master-head{gap:6px}.master-badge{width:47px;height:47px}.master-grade{font-size:12px}.master-hero{padding:13px}.master-stages button{padding:8px}.master-trophies img{width:25px;height:25px}}
+:root[data-contrast="true"] .master-card,:root[data-contrast="true"] .master-hero{background-image:linear-gradient(110deg,#101b2cf7,#17283bea),var(--master-art);border-color:#d6e4f1a0}
+:root[data-contrast="true"] .master-stages button:not(:disabled),:root[data-contrast="true"] .route-actions button{border:2px solid #dcebf6}

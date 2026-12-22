@@ -1,4 +1,4 @@
-/* 6.0: accessible catalogue tools, optimized for twenty-five worlds. */
+/* Catalogue search, filtering, and touch-sized interaction. */
 .nova-tools{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
 .nova-search{display:flex;align-items:center;gap:11px;flex:1;min-width:130px;min-height:46px;padding:0 14px;border:1px solid #ffffff24;border-radius:14px;background:#101f2e;color:#9db6c6}
 .nova-search span{font-size:25px;line-height:1}.nova-search input{min-width:0;flex:1;padding:11px 0;border:0;background:transparent;color:#edf5ff;font:500 14px system-ui,sans-serif;outline:none}.nova-search:focus-within{border-color:var(--theme-accent);box-shadow:0 0 0 2px #e6c28c18}.nova-search input::placeholder{color:#8296a8}.nova-search input::-webkit-search-cancel-button{display:none}.nova-search button{background:transparent;color:#b7cbd6;font-size:24px;line-height:1;padding:4px}
@@ -8,3 +8,47 @@
 
 #backup-text{width:100%;min-height:150px;box-sizing:border-box;padding:11px;border:1px solid #ffffff2a;border-radius:12px;background:#0c1a27;color:#e1e7ed;resize:vertical;font:12px ui-monospace,monospace;line-height:1.5}
 .backup-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.backup-actions button{flex:1 1 43%;min-width:0}#backup-status{white-space:normal;overflow-wrap:anywhere;min-height:2.6em}
+
+/* 7.0 · readable, touch-sized controls for the ten new worlds. */
+.frontier-ctrl{flex:1 1 0;min-height:44px;min-width:0;padding:8px 4px;font-size:13px;line-height:1.2;white-space:normal}
+.frontier-ctrl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#filters button[data-filter="new"].active{background:var(--theme-accent);color:#142032}
+
+/* Original fantasy crest; text fallback remains in the DOM. */
+.mark .logo{background-image:var(--frontier-crest);background-size:contain;background-position:center;background-repeat:no-repeat;color:transparent;background-color:transparent;box-shadow:none}
+
+/* 8.0 · map collection filters and compact mobile controls. */
+.map-tools{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:14px 0 9px;padding:9px 12px;background:#142436;border:1px solid #ffffff22;border-radius:12px}
+.map-tools label{color:#b8cfe1;font-size:13px}
+.map-tools select{border:1px solid #c8def42b;background:#25374c;color:#edf4ff;border-radius:8px;padding:9px 12px;font:600 14px system-ui;max-width:73%;min-height:40px}
+.map-tools select:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+#filters button:focus-visible,.favorite:focus-visible,.card-hit:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px}
+@media(max-width:420px){#controls .frontier-ctrl[data-action]{font-size:12px;min-height:44px;padding:6px 3px}}
+@media(prefers-reduced-motion:reduce){.card,.card .cover,.world-card,.ctrl,.favorite{transition:none!important}}
+
+/* 9.0 permanent themed trails; real artwork remains behind readable content. */
+.trail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.trail-card{min-width:0;padding:14px;border-radius:18px;border:1px solid #a7c5e03b;background:linear-gradient(165deg,#152537ef,#142030fa),var(--trail-art) center/cover;box-shadow:0 10px 20px #08101e36}
+.trail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.trail-head h3{font-size:19px;color:var(--trail-color);margin:0 0 4px}.trail-head p{font-size:13px;line-height:1.5;margin:0;color:#c0d1e1}.trail-head>strong{white-space:nowrap;color:var(--trail-color);font-size:20px}
+.trail-stages{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}.trail-stages li{display:flex;align-items:center;gap:9px;background:#101e2de0;border:1px solid #b7d1e225;border-radius:11px;padding:9px;min-width:0}
+.trail-step-icon{color:var(--trail-color);font-size:18px;flex:none}.trail-stages li>div{flex:1;min-width:0}.trail-stages strong,.trail-stages small{display:block;overflow-wrap:anywhere}.trail-stages strong{font-size:13px;color:#f2f5fc}.trail-stages small{font-size:12px;color:#a8c7de;margin-top:4px}
+.trail-stages button,.trail-reward button{min-height:42px;padding:8px 10px;font-size:12px;white-space:nowrap;border-radius:9px;color:#f2e5c4;background:#31475d;border:1px solid #a7c7d744;font-weight:700}.trail-reward{display:flex;align-items:center;justify-content:space-between;gap:9px;color:var(--trail-color);font-weight:700;font-size:13px}.trail-reward button:not(:disabled){background:var(--trail-color);color:#142a3f}.trail-reward button:disabled{opacity:.5}
+@media(max-width:720px){.trail-grid{grid-template-columns:minmax(0,1fr)}.odyssey-tabs{flex-wrap:wrap}.odyssey-tabs button{flex:1 1 42%}.trail-card{padding:11px}.trail-head h3{font-size:18px}.trail-stages button{padding:7px 8px}.expedition-actions{flex-wrap:wrap}}
+
+/* 10.0 · the daily seeded league. */
+.league-hero{position:relative;isolation:isolate;background:#26334e;border-radius:20px;border:1px solid #e5c99c45;padding:22px;overflow:hidden;margin-bottom:14px}
+.league-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#152338ef,#263653b5 55%,#29385348),var(--league-art) center/cover}
+.league-hero h3{font-size:29px;margin:0 0 8px;color:#f6d6a5}.league-hero p{max-width:530px;color:#d7e2ee;font-size:14px;line-height:1.55}
+.league-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.league-card{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid color-mix(in srgb,var(--league-color) 40%,transparent);border-radius:14px;background:#17263be5;min-width:0}
+.league-art{height:82px;width:59px;flex:none;border-radius:9px;background:var(--league-cover) center/cover;border:1px solid #b5c3d444}
+.league-info{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.league-info small{color:var(--league-color);font-size:11px}.league-info strong{color:#f3f5fa;font-size:14px;line-height:1.35}.league-info span{color:#adc4d5;font-size:11px;line-height:1.42}.league-card button{border:none;border-radius:9px;background:var(--league-color);color:#172339;font-size:13px;font-weight:800;padding:10px 11px;cursor:pointer;flex:none;min-height:40px}
+@media(max-width:700px){.league-list{grid-template-columns:minmax(0,1fr)}.league-hero{padding:16px}.league-info strong{font-size:14px}.league-card{gap:9px;padding:9px}.league-art{width:48px;height:73px}.league-card button{padding:8px 9px}.odyssey-tabs button{min-width:0;flex:1 1 29%}}
+
+.settings-list{display:grid;gap:9px}.settings-list label{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px;border:1px solid #7d99b745;background:#14263a;border-radius:12px;cursor:pointer}.settings-list label div{min-width:0;display:flex;flex-direction:column;gap:5px}.settings-list label b{font-size:15px;color:#eaeefa}.settings-list label small{font-size:12px;line-height:1.5;color:#b2c9de}.settings-list input{width:22px;height:22px;accent-color:#f9d59a;flex:none;cursor:pointer}
+:root[data-reduced-motion="true"] *, :root[data-reduced-motion="true"] *::before,:root[data-reduced-motion="true"] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+:root[data-contrast="true"] .card-content{background:#0b1521e8}:root[data-contrast="true"] .card-content p,:root[data-contrast="true"] .card-foot small,:root[data-contrast="true"] .hinttext,:root[data-contrast="true"] .world-foot,:root[data-contrast="true"] .league-info span{color:#eef5ff!important}
+:root[data-contrast="true"] .ctrl,:root[data-contrast="true"] .circle,:root[data-contrast="true"] .filters button,:root[data-contrast="true"] .odyssey-tabs button{border:2px solid #e2effd99}:root[data-contrast="true"] #hud .stat{border:1px solid #e2effd88}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffe2ad;outline-offset:3px}
+@media(max-width:650px){.growth-tabs{flex-wrap:wrap}.growth-tabs button{flex:1 1 29%}}

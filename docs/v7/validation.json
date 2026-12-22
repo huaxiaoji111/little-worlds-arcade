@@ -1,0 +1,20 @@
+{
+  "version": "7.0",
+  "tests_passed": 17,
+  "artifacts": [
+    {
+      "file": "微光游乐场7.0-万象之旅网页版.html",
+      "bytes": 16241575,
+      "sha256": "bd19b5d346c2d608a540c15a3f856b68634ef98c5534c45777d2c111ed6fcca3"
+    },
+    {
+      "file": "微光游乐场7.0-万象之旅-自签名.apk",
+      "bytes": 11835533,
+      "sha256": "ef5423ecdf904fb63c61c256c3e3a28db20e553917fbf12ec49539ca6e16ea20",
+      "certificate_sha256": [
+        "70880e03ffa1b72b4a2a99dc1afa07283c2f89d38a913bd0e67e98e1b75f7b21"
+      ]
+    }
+  ],
+  "official": false
+}

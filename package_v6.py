@@ -221,4 +221,7 @@ def main():
             new=dst.with_suffix(dst.suffix+".new")
             shutil.copyfile(p,new);os.replace(new,dst)
         print("RELEASE PASS: 3 verified artifacts published.",flush=True)
-if __name__=="__main__":main()
+if __name__=="__main__":
+    if "LITTLE WORLDS · 6.0" not in (ROOT/"dist/index.html").read_text(encoding="utf8"):
+        raise SystemExit("This is the historical 6.0 release tool. Use the current versioned packaging script.")
+    main()

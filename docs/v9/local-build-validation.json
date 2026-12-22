@@ -1,0 +1,20 @@
+{
+  "version": "9.0",
+  "tests_passed": 20,
+  "artifacts": [
+    {
+      "file": "微光游乐场9.0-星穹万象网页版.html",
+      "bytes": 28351447,
+      "sha256": "57af0a54b1c2fa65757f74abf08be8ea991add318d8057e872055491deebd645"
+    },
+    {
+      "file": "微光游乐场9.0-星穹万象-自签名.apk",
+      "bytes": 20870974,
+      "sha256": "2f392dd61fadd3dcd1a394831f1e71c3cb046c6dd69861d51832f21efaeb649c",
+      "certificate_sha256": [
+        "567acc66bfe199a71822e61b9ad401cf8a74300bf15d03b1a75d93166e5d33dd"
+      ]
+    }
+  ],
+  "official": false
+}

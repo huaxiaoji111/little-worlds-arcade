@@ -1,0 +1,20 @@
+{
+  "version": "10.0",
+  "tests_passed": 22,
+  "artifacts": [
+    {
+      "file": "微光游乐场10.0-万界织梦网页版.html",
+      "bytes": 33793144,
+      "sha256": "e34fd98e23521723907fb2c5a53d9af91a5c95bf9b371ea4c142ccf4aba87182"
+    },
+    {
+      "file": "微光游乐场10.0-万界织梦-自签名.apk",
+      "bytes": 24928038,
+      "sha256": "19422f3170791f139e54eca02d7c44a7ae15736b60350295f012d780bbfc1db5",
+      "certificate_sha256": [
+        "567acc66bfe199a71822e61b9ad401cf8a74300bf15d03b1a75d93166e5d33dd"
+      ]
+    }
+  ],
+  "official": false
+}

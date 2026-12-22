@@ -44,10 +44,36 @@ ruins:{"name":"古森迷城","lore":"古代遗迹在萤火间苏醒，等待新�
 gardenlife:{"name":"木叶田园","lore":"种一颗种子，让整个山谷四季丰收。","relics":["春芽种袋","露水风车","森林丰收冠"],"stages":[["春芽起垄",500,"季末前交付萝卜6、浆果6"],["雨季订单",700,"季末前交付萝卜8、茶叶8"],["炽阳山田",1050,"季末前交付浆果9、蘑菇8、萝卜6"],["霜露收成",1150,"季末前交付茶叶8、甜瓜9、浆果6"],["丰年集市",1500,"季末前交付甜瓜12、蘑菇10、茶叶8"],["林间盛宴",1950,"季末前交付萝卜8、浆果9、茶叶10、甜瓜15"]]}
 };
 const num=(v,d=0)=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):d;
+for(const [key,def] of Object.entries(g.FrontierSpec||{}))Worlds[key]=def.world;
+for(const [key,def] of Object.entries(g.ConstellationSpec||{}))Worlds[key]=def.world;
+for(const [key,def] of Object.entries(g.HorizonSpec||{}))Worlds[key]=def.world;
+for(const [key,def] of Object.entries(g.DreamSpec||{}))Worlds[key]=def.world;
+for(const [key,def] of Object.entries(g.PromenadeSpec||{}))Worlds[key]=def.world;
 const KEYS=Object.keys(Worlds);
+// Permanent cross-world expeditions. Stage stars are the source of truth; claims are idempotent.
+const TRAILS=[
+ {id:'logic',title:'星纹解谜路',desc:'由光路与星弦走向桥群、数独和双月庭园。',color:'#b5dcf8',art:'sudoku',stages:[['prism',1,1],['constella',2,1],['bridges',1,2],['sudoku',3,2],['maze',3,2]],xp:250,coins:180},
+ {id:'build',title:'万象筑造路',desc:'从工厂、推箱到电网与栖息地，用规划点亮世界。',color:'#b8ecd1',art:'gridpower',stages:[['factory',2,1],['cargo',2,1],['gridpower',2,2],['habitat',3,2],['balance',4,2]],xp:300,coins:220},
+ {id:'journey',title:'雾雪巡旅路',desc:'走过岛链、矿层和霜原，最终穿越雾港。',color:'#bde5ff',art:'convoy',stages:[['post',2,1],['mine',2,1],['convoy',1,2],['beacon',2,2],['sail',3,2]],xp:280,coins:200},
+ {id:'cosmos',title:'银月观星路',desc:'在长夜中探索引力、摄影、星庭与月舟。',color:'#d5caff',art:'lander',stages:[['orbit',2,1],['photo',2,1],['observatory',2,2],['lander',1,2],['shield',3,2]],xp:310,coins:235},
+ {id:'wind',title:'风雨跃动路',desc:'用节奏与操作穿越冰湖、云廊和魔法雨幕。',color:'#ffdfa0',art:'sling',stages:[['glide',2,1],['curl',2,1],['sling',2,2],['rain',2,2],['archery',3,2]],xp:300,coins:220},
+ {id:'horizon',title:'天穹终章',desc:'五座新世界的深幕试炼，要求专家三星。',color:'#ffd3ad',art:'horizon-map',stages:[['slide',6,3],['balance',6,3],['gridpower',6,3],['observatory',6,3],['beacon',6,3]],xp:750,coins:520},
+ {id:'dreamlogic',title:'机巧织纹路',desc:'从光影拼合进入数织、双格染色和王冠排阵。',color:'#f7d0a1',art:'nonogram',stages:[['mosaic',2,1],['nonogram',1,2],['domino',2,2],['flood',3,2],['crown',4,2]],xp:310,coins:220},
+ {id:'dreamcraft',title:'丰收钟港路',desc:'让世界的田地、工坊与海港运转起来。',color:'#aee4cf',art:'rotation',stages:[['gardenlife',1,1],['rotation',2,2],['auction',1,2],['clockwork',3,2],['dockyard',3,2]],xp:330,coins:240},
+ {id:'dreamflight',title:'流光飞渡路',desc:'穿过星环，驶过风海，带伙伴回归。',color:'#c7caff',art:'orbitfall',stages:[['sling',1,1],['thread',1,2],['orbitfall',2,2],['windrace',3,2],['rescue',3,2]],xp:330,coins:240},
+ {id:'dreammaster',title:'万界织梦终章',desc:'献给熟练冒险者的远征组合。',color:'#f4cae8',art:'dream-map',stages:[['sudoku',6,2],['crown',6,3],['clockwork',6,3],['orbitfall',6,3],['rescue',6,3]],xp:520,coins:400},
+{id:'luminous-labyrinth',title:'灯纹回响',desc:'翻灯、巡渠、寻和、转纹与纸灯数织。',art:'luminaries',color:'#f5ce93',stages:[['luminaries',1,1],['crystalpath',2,1],['inksum',3,2],['mirrorloom',4,2],['nonogram',5,2]],xp:310,coins:260},
+{id:'winter-provisions',title:'万象丰年',desc:'在邮栈、炉心、果园和宴厅之间建立繁荣。',art:'orchard',color:'#c9e998',stages:[['parcels',1,1],['tideforge',2,1],['orchard',3,2],['banquet',4,2],['rotation',5,2]],xp:310,coins:260},
+{id:'celestial-festival',title:'天际礼花',desc:'穿门、跳石、随风、连锁星火，飞越遥远天幕。',art:'sparkfest',color:'#f2aafa',stages:[['cometcourier',1,1],['moonstone',2,1],['leafglider',3,2],['sparkfest',4,2],['thread',5,2]],xp:330,coins:290},
+{id:'promenade-masters',title:'万象巡游大师',desc:'深入四座新世界与旧日星港的专家终章。',art:'promenade-map',color:'#c6b5ff',stages:[['mirrorloom',6,3],['tideforge',6,3],['orchard',6,3],['sparkfest',6,3],['rescue',6,3]],xp:560,coins:440}
+];
+function trails(r){return TRAILS.map(t=>{let stages=t.stages.map(([game,stage,need])=>{const stars=r.odyssey.maps[game]?.[stage-1]?.stars||0;return {game,stage,need,stars,complete:stars>=need,unlocked:unlocked(r,game,stage)}});let progress=stages.filter(s=>s.complete).length;return {...t,stages,progress,total:stages.length,done:progress===stages.length,claimed:r.odyssey.trailClaims?.[t.id]===true}})}
+// Resume the most recent unfinished campaign, otherwise start an unvisited world.
+function nextExpedition(r){const recent=(r.profile.history||[]).filter(h=>h.scenario&&KEYS.includes(h.game)).map(h=>h.game);const ordered=[...new Set([...recent,...Object.keys(g.PromenadeSpec||{}),...KEYS])];for(const game of ordered){let i=r.odyssey.maps[game]?.findIndex(s=>!s.stars);if(i>=0&&unlocked(r,game,i+1))return {game,stage:i+1}}return null}
+function claimTrail(r,id){let t=trails(r).find(t=>t.id===id);if(!t||!t.done||t.claimed)return {ok:false,reason:t?.claimed?'星路奖励已经领取':'星路目标尚未全部完成'};let prev=g.ArcadeProgress.level(r.profile.xp).lv;r.odyssey.trailClaims[id]=true;r.profile.xp+=t.xp;r.profile.coins+=t.coins;r.profile.earned+=t.coins;return {ok:true,xp:t.xp,coins:t.coins,level:g.ArcadeProgress.level(r.profile.xp).lv>prev};}
 function init(r){
  const old=r.odyssey&&typeof r.odyssey==='object'?r.odyssey:{};
- let o={maps:{},weeks:old.weeks&&typeof old.weeks==='object'?old.weeks:{},opened:old.opened&&typeof old.opened==='object'?old.opened:{},totalAttempts:num(old.totalAttempts)};
+ let o={maps:{},weeks:old.weeks&&typeof old.weeks==='object'?old.weeks:{},opened:old.opened&&typeof old.opened==='object'?old.opened:{},totalAttempts:num(old.totalAttempts),trailClaims:Object.fromEntries(TRAILS.filter(t=>old.trailClaims?.[t.id]===true).map(t=>[t.id,true]))};
  for(const k of KEYS){let src=old.maps&&old.maps[k];o.maps[k]=Array.from({length:6},(_,i)=>{let s=src&&src[i]||{};return {stars:Math.min(3,num(s.stars)),best:num(s.best),tries:num(s.tries),clears:num(s.clears)}})}
  r.odyssey=o;return r
 }
@@ -61,9 +87,9 @@ function stats(r,k){
 function weekKey(date){let d=new Date(date+'T12:00:00Z'),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.toISOString().slice(0,10)}
 function week(r,date){let key=weekKey(date),w=r.odyssey.weeks[key];if(!w||typeof w!=='object')w=r.odyssey.weeks[key]={valid:0,games:[],clears:[],gold:[],claimed:{}};for(let k of ['games','clears','gold'])if(!Array.isArray(w[k]))w[k]=[];if(!w.claimed||typeof w.claimed!=='object')w.claimed={};return w}
 function weeklyTasks(r,date){let w=week(r,date);return [
-{id:'tour',title:'二十五界巡旅',desc:'本周在 5 款不同游戏中取得有效成绩',value:w.games.length,target:5,xp:90,coins:75},
+{id:'tour',title:'万象巡旅',desc:'本周在 5 款不同游戏中取得有效成绩',value:w.games.length,target:5,xp:90,coins:75},
 {id:'explore',title:'远征先驱',desc:'本周通关 6 个不同的远征关卡（复刷也计入一次）',value:w.clears.length,target:6,xp:120,coins:110},
-{id:'newfrontier',title:'新界先行者',desc:'本周在 6.0 的十款新作中完成 4 个不同远征关卡',value:w.clears.filter(id=>KEYS.slice(15).includes(id.split(':')[0])).length,target:4,xp:110,coins:90},
+{id:'newfrontier',title:'新界先行者',desc:'本周在 6.0–11.0 扩展游戏中完成 4 个不同远征关卡',value:w.clears.filter(id=>KEYS.slice(15).includes(id.split(':')[0])).length,target:4,xp:110,coins:90},
 {id:'gold',title:'极限收藏者',desc:'本周在 3 个不同远征关卡取得专家三星',value:w.gold.length,target:3,xp:170,coins:150}
 ].map(t=>({...t,value:Math.min(t.target,t.value),done:!!w.claimed[t.id]}))}
 function relics(r,k){
@@ -93,5 +119,5 @@ function complete(r,k,sc,score,mode,date,base,qualification={}){
  let keys=Object.keys(r.odyssey.weeks).sort();for(let i=0;i<keys.length-16;i++)delete r.odyssey.weeks[keys[i]];
  return out
 }
-g.ArcadeOdyssey={Worlds,KEYS,init,scenario,unlocked,stats,weekKey,weeklyTasks,relics,relicCount,start,complete};
+g.ArcadeOdyssey={Worlds,KEYS,init,scenario,unlocked,stats,weekKey,weeklyTasks,relics,relicCount,start,complete,TRAILS,trails,claimTrail,nextExpedition};
 })(typeof window==='undefined'?globalThis:window);
