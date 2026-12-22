@@ -8,7 +8,7 @@ fs.mkdirSync(shotDir,{recursive:true});
 async function run(page,url,viewport,offline=false,full=false){
  let errors=[],bad=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
  if(offline)await page.route('**/*',r=>{let u=r.request().url();if(u.startsWith('file:')||u.startsWith('data:'))return r.continue();external.push(u);return r.abort()});
- await page.goto(url);await page.locator('#cards .card').first().waitFor();A.equal(await page.title(),'微光游乐场 14.0');A.equal(await page.locator('#cards .card').count(),84);
+ await page.goto(url);await page.locator('#cards .card').first().waitFor();A.equal(await page.title(),'微光游乐场 '+(process.env.ARCADE_VERSION||'15.0'));A.equal(await page.locator('#cards .card').count(),84);
  const loc=s=>page.locator(s),b=(op,val)=>loc('#voyage-body [data-vq="'+op+'"]'+(val===undefined?'':'[data-val="'+String(val)+'"]')+(op==='lset'?':enabled':'')).first(),open=async t=>{await loc('#voyage-banner [data-vq="open"][data-val="'+t+'"]').click();await loc('#voyage-dialog').waitFor()},saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('little-worlds-v1'))),tap=async(op,val)=>{let q=b(op,val);A.ok(await q.isEnabled(),op+' '+val+' unavailable');await q.click()},shot=async name=>{if(full)await page.screenshot({path:path.join(shotDir,name+'.png'),animations:'disabled'})};
  const overflow=async()=>{let d=await loc('#voyage-body').evaluate(e=>({w:e.clientWidth,sw:e.scrollWidth}));A.ok(d.sw<=d.w+2,'dialog overflow '+JSON.stringify(d))};
  await open('voyage');A.equal(await loc('.vq-region').count(),6);A.equal(await loc('.vq-region:disabled').count(),5);A.equal(await loc('.vq-crew .vq-pick').count(),6);await overflow();await shot('01-atlas');
@@ -47,5 +47,5 @@ async function run(page,url,viewport,offline=false,full=false){
  let url=process.env.ARCADE_URL||'http://127.0.0.1:8765/';for(let [i,viewport] of [{width:390,height:844},{width:360,height:640},{width:1280,height:900}].entries()){
   let page=await browser.newPage({viewport,hasTouch:viewport.width<600,isMobile:viewport.width<600});await run(page,url,viewport,false,i===0);await page.close()
  }
- let file=fs.readdirSync('build-output').find(x=>x.includes('14.0')&&x.endsWith('网页版.html'));A.ok(file,'missing offline file');let viewport={width:390,height:844},page=await browser.newPage({viewport});await run(page,pathToFileURL(path.resolve('build-output',file)).href,viewport,true,false);await page.close()
+ let file=fs.readdirSync('build-output').find(x=>x.includes(process.env.ARCADE_VERSION||'15.0')&&x.endsWith('网页版.html'));A.ok(file,'missing offline file');let viewport={width:390,height:844},page=await browser.newPage({viewport});await run(page,pathToFileURL(path.resolve('build-output',file)).href,viewport,true,false);await page.close()
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
