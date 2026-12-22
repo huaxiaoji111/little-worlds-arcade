@@ -12,6 +12,8 @@ def run(*args,capture=False):
                           capture_output=capture,timeout=360).stdout
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
+    if '12.0-大师殿堂' in (ROOT/'build.py').read_text(encoding='utf8'):
+        raise SystemExit('Use package_v12.py on 12.0; use the v11 release checkout to build 11.0.')
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target',choices=['web','apk','all'],default='all')
     parser.add_argument('--keydir',type=Path,default=ROOT/'.local-signing')

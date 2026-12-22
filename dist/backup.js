@@ -4,7 +4,7 @@ const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),own=(o,k)=>Objec
 const allowedKeys=['little-worlds-v1','little-worlds-sound','starcore-record-v1','midnight-elixirs-record-v1','odyssey-crystal-records-v1','odyssey-crystal-balanced-records-v1','odyssey-crystal-balanced-campaign-records-v1','odyssey-rhythm-records-v1'];
 function encode(record,storage){
  let extras={};for(const k of allowedKeys.slice(1)){try{let v=storage.getItem(k);if(v!==null&&v.length<250000)extras[k]=v}catch(_){}}
- return JSON.stringify({format:'LittleWorlds-save',version:1,edition:11,record,extras});
+ return JSON.stringify({format:'LittleWorlds-save',version:1,edition:12,record,extras});
 }
 function decode(text,meta,P,O){
  if(typeof text!=='string'||!text.trim()||text.length>1600000)throw Error('存档为空或长度异常');
@@ -29,6 +29,7 @@ function decode(text,meta,P,O){
  const weeks=isObj(r.odyssey.weeks)?r.odyssey.weeks:{};
  for(const k of Object.keys(weeks).filter(daykey).sort().slice(-16)){let w=isObj(weeks[k])?weeks[k]:{},c=isObj(w.claimed)?w.claimed:{};r2.odyssey.weeks[k]={valid:safeInt(w.valid),games:Array.isArray(w.games)?[...new Set(w.games.filter(validGame))]:[],clears:Array.isArray(w.clears)?[...new Set(w.clears.filter(validStage))]:[],gold:Array.isArray(w.gold)?[...new Set(w.gold.filter(validStage))]:[],claimed:{tour:c.tour===true,explore:c.explore===true,newfrontier:c.newfrontier===true,gold:c.gold===true}}}
  if(g.ArcadeLeague)r2.league=g.ArcadeLeague.normalize(r.league);
+ if(g.ArcadeMaster){r2.master=g.ArcadeMaster.normalize(r.master);r2.tours=g.ArcadeMaster.normalizeTours(r.tours)}
  const extras={};if(isObj(v.extras))for(const k of allowedKeys.slice(1)){let item=v.extras[k];if(typeof item!=='string'||item.length>250000)continue;try{let x=JSON.parse(item,(key,val)=>{if(['__proto__','prototype','constructor'].includes(key))throw Error();return val});if(k==='little-worlds-sound'?typeof x==='boolean':isObj(x))extras[k]=item}catch(_){}}
  return {record:O.init(P.init(r2,meta)),extras};
 }

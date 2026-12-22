@@ -1,6 +1,12 @@
-# 微光游乐场 11.0 · 万象巡游
+# 微光游乐场 12.0 · 大师殿堂
 
-一个完整可维护的离线游戏工程。**84 款独立游戏、504 个远征关卡、1512 枚远征星章、252 件藏品**，保留 10.0 全部 72 款游戏和旧存档，新增十二个原创世界。原生 HTML / CSS / JavaScript / Canvas + Web Audio，无需游戏框架或网络。
+**84 款原创游戏 · 504 个常规远征 · 48 个大师章节 · 12 条七站巡回**。这一版集中于可玩性深度，而非单纯增加数量；旧游戏、远征、竞技记录和存档全部保留。
+
+- 大师模式：双极灯阵、传送水路、彩墨配额、双面镜阵、双栈吊运、双炉生产、彩果拼篮、双道菜、移动星门、多环弹射、双轴翼面、四色传导。
+- 巡回模式：84 款游戏各有一个接力站；共享 3 次重试、连胜和累计分数，12 条路线及金银铜评级。
+- 144 枚独立大师星徽；35 张新运行时美术，7 张原始生成图保留。
+- 本地构建：`python package_v12.py --target all`。Android 预览证书签名；相同签名可覆盖安装，不同签名请先备份。
+- 玩法与测试详情：[设计与验证](docs/v12/design-and-validation.md) · [发布说明](docs/v12/release-notes.md)。
 
 ## 11.0 · 万象巡游
 
@@ -99,7 +105,7 @@
 ## 直接运行
 
 - 开发：仓库根目录执行 `python -m http.server 8000 --directory dist`，打开 http://localhost:8000/ 。
-- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场11.0-万象巡游网页版.html`。
+- 离线网页：`python build.py web`，在浏览器打开 `build-output/微光游乐场12.0-大师殿堂网页版.html`。
 - Android：Python 3.12（需 cryptography）和 Linux / WSL：
   ```bash
   python -m pip install -r requirements-build.txt
@@ -107,7 +113,7 @@
   ```
   输出自签名 APK；最低 API 24，目标 API 32，包名不变。需系统 WebView 支持项目使用的现代 JavaScript。
 
-**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v11.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
+**注意签名与进度：**原发行私钥不在 Git。本地新签名 APK 不能覆盖原签名安装，若先卸载原版可能丢失进度；请先在成长中心导出备份。若拥有原发行签名密钥且证书匹配，可使用 `python package_v12.py --target all --official --keydir <授权密钥目录>` 校验后构建。勿上传密钥。本分支仅验证自签名包结构与签名，没有宣称原签名发行或真机安装通过。
 
 ## 7.0 美术扩建
 
@@ -119,6 +125,7 @@
 |---|---|
 | dist/index.html、style.css、deluxe.css、ultimate.css、odyssey.css、nova.css | 大厅、响应式触控布局、成长和远征 |
 | dist/catalog.js | 84 款游戏元数据、FrontierSpec、ConstellationSpec、HorizonSpec、DreamSpec、PromenadeSpec、成就 |
+| dist/master-core.js、master-puzzles.js、master-strategy.js、master-action.js、master-ui.js、master.css | 12.0 大师与七站巡回 |
 | dist/promenade-puzzles.js、promenade-strategy.js、promenade-action.js | 11.0 十二个新玩法 |
 | dist/dream-core.js、dream-puzzles.js、dream-strategy.js、dream-action.js、league.js | 10.0 十二世界、确定随机种子竞技 |
 | dist/horizon-puzzles.js、horizon-strategy.js、horizon-action.js | 9.0 十三个新世界 |
@@ -134,6 +141,7 @@
 | dist/*.webp、artwork-originals/ | 优化运行素材与原始编辑美术 |
 | android_games_build/ | 原生轻量 WebView、DEX / 二进制 Manifest 生成和 APK 签名 |
 | test-*.cjs、qa/、tests/ | 回归和可通关性模拟 |
+| docs/v12/ | 12.0 设计、验证与发布说明 |
 | docs/v11/ | 11.0 策划、美术、验证与发布说明 |
 | docs/v10/ | 10.0 策划、验证与发布说明 |
 | docs/v9/ | 9.0 策划、验证与发布说明 |
@@ -145,7 +153,7 @@
 推荐 Node.js 18+、Python 3.12。完整验证并本地构建：
 
 ```bash
-python package_v11.py --target all
+python package_v12.py --target all
 ```
 
 仅验证新关卡：

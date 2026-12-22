@@ -40,3 +40,8 @@ assert(fs.existsSync(p.join(base,'dream-map.webp')),'missing 10.0 hero');
 assert(fs.existsSync(p.join(base,'horizon-map.webp')),'missing 9.0 cover');
 assert(fs.existsSync(p.join(base,'frontier-map.webp'))&&fs.existsSync(p.join(base,'constellation-map.webp')),'missing map hero');
 console.log('PASS integration '+expected+' games / '+expected*6+' expedition stages / '+expected*18+' stars / '+expected*3+' relics, constructors, media and catalog');
+assert.equal(Object.keys(ArcadeMasterGames).length,12);
+assert.deepEqual(new Set(ArcadeMaster.routes.flatMap(t=>t.legs.map(l=>l.game))),new Set(Object.keys(M)));
+for(let k of ArcadeMaster.KEYS){assert(fs.existsSync(p.join(base,'elite-'+k+'.webp')));assert(fs.existsSync(p.join(base,'sprite-'+MasterSpec[k].icon+'.webp')));assert.equal(MasterSpec[k].stages.length,4)}
+for(let k of ['master-map','route-logic','route-trade','route-sky','route-cosmos','sprite-master-bronze','sprite-master-silver','sprite-master-gold','sprite-master-shield','sprite-master-stamina','sprite-master-compass'])assert(fs.existsSync(p.join(base,k+'.webp')));
+console.log('PASS master integration: 12 engines / 48 chapters / 144 star badges / 12 seven-leg tours / 35 art assets');

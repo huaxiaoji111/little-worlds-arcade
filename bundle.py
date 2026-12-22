@@ -32,7 +32,7 @@ def render(path,legacy=False):
     assert not re.search(r'<script\s+src=|<link\s+rel="stylesheet"',html)
     return html
 parser=argparse.ArgumentParser(description='Build standalone offline HTML')
-parser.add_argument('--output',type=Path,default=Path(__file__).parent/'build-output'/'微光游乐场11.0-万象巡游网页版.html')
+parser.add_argument('--output',type=Path,default=Path(__file__).parent/'build-output'/'微光游乐场12.0-大师殿堂网页版.html')
 p=parser.parse_args().output
 p.parent.mkdir(parents=True,exist_ok=True)
 p.write_text(render(root),encoding='utf-8')
