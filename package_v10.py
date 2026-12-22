@@ -2,6 +2,8 @@
 """Run the complete 10.0 regression suite and build verified local release artifacts."""
 from pathlib import Path
 import argparse, hashlib, json, re, subprocess, sys, tempfile, base64
+if __name__=='__main__':
+    raise SystemExit('10.0 has been superseded: use package_v11.py or check out the 10.0 release tag.')
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'build-output'
 NAME='微光游乐场10.0-万界织梦'
