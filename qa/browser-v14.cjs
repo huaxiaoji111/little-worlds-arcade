@@ -36,7 +36,12 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
     await page.locator('#filters [data-filter="'+(promenade.includes(id)?'new':targets.includes(id)?'nova10':horizon.includes(id)?'nova9':constellation.includes(id)?'nova8':'nova7')+'"]').click();
     await page.locator('[data-game="'+id+'"]').click();await page.locator('#overlayButtons button').first().click();await page.locator('[data-action="begin"]').waitFor();
     await page.locator('[data-action="next"]').click();await page.locator('[data-action="prev"]').click();
+    // Late 7.0 chapters expose many more controls; check that they fit on small screens.
+    if(frontier.includes(id))await page.locator('[data-action="prev"]').click();
     await page.locator('[data-action="begin"]').click();await page.waitForTimeout(190);
+    if(id==='fish'){assert.equal(await page.locator('[data-action^="bait"]').count(),3);await page.locator('[data-action="bait2"]').click()}
+    if(id==='photo'){await page.locator('[data-action="lens"]').click();assert.match(await page.locator('[data-action="lens"]').textContent(),/微距/)}
+    if(id==='coral'){await page.locator('[data-action="shield"]').click();assert.match(await page.locator('[data-action="shield"]').textContent(),/已布/)}
     assert.ok((await page.locator('#hud .stat').count())>=3);await checkFit();
     if(screenshots)await page.screenshot({path:path.join(process.env.SCREENSHOTS,id+'.png')});
     // Real pointer/touch/cancel and pause/resume wiring, not direct instance calls.
@@ -55,7 +60,7 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
    assert.ok((await page.locator('#continue-odyssey').textContent()).includes('2/6'));
    // Open a real campaign, confirm the chapter/goal, start immediately (no free chapter picker).
    await page.locator('#open-trails').click();assert.equal(await page.locator('.trail-card').count(),14);assert.equal(await page.locator('.trail-stages li').count(),70);assert.equal(await page.locator('[data-trail-claim]:disabled').count(),14);
-   await page.locator('[data-odyssey-tab="worlds"]').click();await page.locator('#map-filter').selectOption('new');assert.equal(await page.locator('[data-world]').count(),12);await page.locator('#map-filter').selectOption('nova9');assert.equal(await page.locator('[data-world]').count(),13);await page.locator('#map-filter').selectOption('nova8');assert.equal(await page.locator('[data-world]').count(),12);await page.locator('#map-filter').selectOption('nova10');assert.ok(await page.locator('[data-world="nonogram"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage.includes('nonogram.webp')),'world art not applied');
+   await page.locator('[data-odyssey-tab="worlds"]').click();await page.locator('#map-filter').selectOption('new');assert.equal(await page.locator('.world-card[data-world]').count(),12);await page.locator('#map-filter').selectOption('nova9');assert.equal(await page.locator('.world-card[data-world]').count(),13);await page.locator('#map-filter').selectOption('nova8');assert.equal(await page.locator('.world-card[data-world]').count(),12);await page.locator('#map-filter').selectOption('nova10');assert.ok(await page.locator('[data-world="nonogram"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage.includes('nonogram.webp')),'world art not applied');
    await page.locator('[data-odyssey-tab="relics"]').click();await page.locator('#relic-filter').selectOption('new');assert.equal(await page.locator('.relic-section').count(),12);assert.equal(await page.locator('.relic-card').count(),36);assert.ok(await page.locator('.relic-card .relic-art').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('.webp')),'relic art not applied');
    await page.locator('[data-odyssey-tab="worlds"]').click();await page.locator('[data-world="nonogram"]').click();assert.equal(await page.locator('[data-scenario]').count(),6);assert.equal(await page.locator('[data-scenario]:disabled').count(),5);
    await page.locator('[data-odyssey-tab="trails"]').click();await page.locator('[data-trail-run="nonogram:1"]').click();assert.ok((await page.locator('#scenario-bar').textContent()).includes('远征 1/6'));await page.locator('#overlayButtons button').first().click();assert.equal(await page.locator('[data-action="begin"]').count(),0);

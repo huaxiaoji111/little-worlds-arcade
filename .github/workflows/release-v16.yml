@@ -52,6 +52,7 @@ jobs:
         run: python package_v16.py --target all --keydir "$RUNNER_TEMP/littleworlds-preview-signing"
       - name: Real canvas render and Chromium interaction checks
         run: |
+          node qa/frontier-raster.cjs
           node qa/dream-soak.cjs
           node qa/dream-raster.cjs
           node qa/promenade-soak.cjs
@@ -86,6 +87,7 @@ jobs:
           obj['voyage_browser_checks']='passed: 3 source viewports and offline; full 8-stop voyage, 8-day harbor, four lab controls'
           obj['real_preview_screenshots']=True
           obj['canvas_render_checks']=336
+          obj['frontier_canvas_render_checks']=80
           obj['master_chapters_verified']=80
           obj['master_seed_witnesses']=8000
           obj['master_canvas_render_checks']=160
@@ -102,7 +104,7 @@ jobs:
           obj['browser_expansion_game_count']=59
           p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
           PY
-          (cd build-output && sha256sum LittleWorlds-16.0-preview.apk LittleWorlds-16.0-offline.html LittleWorlds-16.0-preview.jpg validation-v16.json quality-audit-v16.json quality-skill-v16.json > SHA256SUMS-release.txt)
+          (cd build-output && sha256sum LittleWorlds-16.0-preview.apk LittleWorlds-16.0-offline.html LittleWorlds-16.0-preview.jpg validation-v16.json quality-audit-v16.json quality-skill-v16.json quality-frontier-v16.json quality-frontier-skill-v16.json > SHA256SUMS-release.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: littleworlds-16.0-preview
@@ -113,6 +115,8 @@ jobs:
             build-output/validation-v16.json
             build-output/quality-audit-v16.json
             build-output/quality-skill-v16.json
+            build-output/quality-frontier-v16.json
+            build-output/quality-frontier-skill-v16.json
             build-output/LittleWorlds-16.0-preview.jpg
           retention-days: 30
       - name: Publish immutable preview release
@@ -123,4 +127,4 @@ jobs:
             echo 'Preview tag already exists; not replacing previously published binaries.'
             exit 1
           fi
-          gh release create v16.0.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮遗城（测试签名预览）" --notes-file docs/v16/release-notes.md build-output/LittleWorlds-16.0-preview.apk build-output/LittleWorlds-16.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v16.json build-output/quality-audit-v16.json build-output/quality-skill-v16.json build-output/LittleWorlds-16.0-preview.jpg
+          gh release create v16.0.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮遗城（测试签名预览）" --notes-file docs/v16/release-notes.md build-output/LittleWorlds-16.0-preview.apk build-output/LittleWorlds-16.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v16.json build-output/quality-audit-v16.json build-output/quality-skill-v16.json build-output/quality-frontier-v16.json build-output/quality-frontier-skill-v16.json build-output/LittleWorlds-16.0-preview.jpg
