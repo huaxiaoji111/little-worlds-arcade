@@ -64,14 +64,16 @@ class Shield extends Game{
 const PADS=['#d5a8f2','#f3c689','#a8e7db','#9ecafe'],TONES=[261.626,329.628,392,523.251];
 class Echo extends Game {
  constructor(api){super(api,'echo');this.loadSprites('moonharp','moon-fairy','star-node');this.boot()}
- setup(i){this.need=[4,5,5,6,6,7][i];this.round=0;this.notes=[];this.index=0;this.errors=0;this.maxErrors=[5,4,3][this.diff];this.flash=-1;this.flashTime=0;this.seqClock=0;this.previewIndex=0;this.phase='preview';this.interval=[.75,.61,.48][this.diff];this.replay=[4,2,1][this.diff];this.resonance=0;this.help='先听/看月琴演奏，再按顺序复奏 · 每个琴键颜色与编号均可辨认';this.beginRound()}
- beginRound(){let n=Math.min(9,2+Math.floor(this.level/2)+this.round);this.notes=Array.from({length:n},()=>Math.floor(this.random()*4));this.resetPreview()}
+ setup(i){this.need=[4,5,5,6,6,7][i];this.round=0;this.notes=[];this.index=0;this.errors=0;this.maxErrors=[5,4,3][this.diff];this.flash=-1;this.flashTime=0;this.seqClock=0;this.previewIndex=0;this.phase='preview';this.interval=[.75,.61,.48][this.diff];this.replay=[4,2,1][this.diff];this.resonance=0;this.transform='forward';this.shift=0;this.respondLeft=0;this.help=i>=5?'看本轮变奏：逆奏、循环移位或两者组合 · 在节拍限时内复奏':i>=2?'听完旋律后按本轮变奏规则演奏 · 逆奏需倒序，循环移位向上循环':'先听/看月琴演奏，再按顺序复奏 · 琴键颜色与编号均可辨认';this.beginRound()}
+ beginRound(){let n=Math.min(9,2+Math.floor(this.level/2)+this.round);this.notes=Array.from({length:n},()=>Math.floor(this.random()*4));this.transform=this.level<2?'forward':this.level===2?'reverse':this.level===3?'shift':this.level===4?(this.round%2?'shift':'reverse'):['reverse','shift','both'][this.round%3];this.shift=this.transform==='shift'||this.transform==='both'?(this.level===5&&this.round%2?2:1):0;this.resetPreview()}
+ expected(j){let k=this.transform==='reverse'||this.transform==='both'?this.notes.length-1-j:j;return (this.notes[k]+this.shift)%4}
+ transformLabel(){return this.transform==='forward'?'原序':this.transform==='reverse'?'倒序':this.transform==='shift'?'循环移位 +'+this.shift:'倒序并循环移位 +'+this.shift}
  resetPreview(){this.phase='preview';this.previewIndex=0;this.seqClock=.65;this.flash=-1;this.flashTime=0;this.index=0}
  playNote(n){this.flash=n;this.flashTime=.32;this.api.tone?.(TONES[n],.29,.055,'sine')}
- tick(dt){this.flashTime=Math.max(0,this.flashTime-dt);if(this.phase!=='preview')return;this.seqClock-=dt;if(this.seqClock<=0){if(this.previewIndex<this.notes.length){this.playNote(this.notes[this.previewIndex++]);this.seqClock=this.interval}
-  else{this.phase='respond';this.flashTime=0;this.index=0;this.feedback('轮到你 · 复奏 '+this.notes.length+' 音','move')}}
+ tick(dt){this.flashTime=Math.max(0,this.flashTime-dt);if(this.phase==='respond'&&this.level>=5){this.respondLeft-=dt;if(this.respondLeft<=0){this.errors++;if(this.errors>=this.maxErrors){this.finish(false,this.round/this.need,0,[['乐章',this.round],['错误',this.errors]],'变奏限时结束');return}this.feedback('超时 · 重新聆听','hit');this.resetPreview();return}}if(this.phase!=='preview')return;this.seqClock-=dt;if(this.seqClock<=0){if(this.previewIndex<this.notes.length){this.playNote(this.notes[this.previewIndex++]);this.seqClock=this.interval}
+  else{this.phase='respond';this.flashTime=0;this.index=0;this.respondLeft=this.notes.length*[3.2,2.4,1.6][this.diff]+2;this.feedback('轮到你 · '+this.transformLabel()+' · '+this.notes.length+' 音','move')}}
  }
- tap(n){if(this.phase!=='respond'||n<0||n>3)return;this.playNote(n);if(n!==this.notes[this.index]){this.errors++;this.feedback('回声不同 · 剩余容错 '+(this.maxErrors-this.errors),'hit');if(this.errors>=this.maxErrors){this.finish(false,this.round/this.need,0,[['乐章',this.round],['错误',this.errors]],'容错用尽，回声尚未完成');return}this.resetPreview();return}
+ tap(n){if(this.phase!=='respond'||n<0||n>3)return;this.playNote(n);if(n!==this.expected(this.index)){this.errors++;this.feedback('回声不同 · 剩余容错 '+(this.maxErrors-this.errors),'hit');if(this.errors>=this.maxErrors){this.finish(false,this.round/this.need,0,[['乐章',this.round],['错误',this.errors]],'容错用尽，回声尚未完成');return}this.resetPreview();return}
   this.index++;this.resonance++;this.burst(74+n*111,437,PADS[n],8);if(this.index===this.notes.length){this.round++;if(this.round>=this.need){this.finish(true,1,this.resonance*17+(this.maxErrors-this.errors)*75,[['乐章',this.round],['正确音符',this.resonance],['失误',this.errors]]);return}this.feedback('乐章 '+this.round+' 完成 · 听新旋律','collect');this.beginRound()}
  }
  replayNotes(){if(this.replay>0&&this.phase==='respond'){this.replay--;this.resetPreview();this.feedback('重新聆听 · 剩余 '+this.replay)}}
@@ -82,10 +84,10 @@ class Echo extends Game {
  stats(){return [stat('乐章',this.round+'/'+this.need,this.round/this.need,this.accent),stat('回声',this.phase==='preview'?'聆听':this.index+'/'+this.notes.length),stat('容错',this.maxErrors-this.errors),stat('重听',this.replay)]}
  paint(c){innerScene(c,this,.74);rect(c,24,101,432,45,11,'#211f3bdc');txt(c,'乐章 '+Math.min(this.round+1,this.need)+' / '+this.need,34,123,17,this.accent);txt(c,'容错 '+(this.maxErrors-this.errors),445,123,15,'#eadcfb','right');
   this.sprite(c,'moonharp',173,244,180,181);this.sprite(c,'moon-fairy',326,240,139,158);
-  rect(c,26,322,428,42,10,'#24213ee6');txt(c,this.phase==='preview'?'聆听月琴 · '+this.previewIndex+'/'+this.notes.length:'轮到你 · '+this.index+'/'+this.notes.length,240,343,18,this.phase==='preview'?'#e5d3ff':'#ffe5ac','center');
+  rect(c,26,322,428,42,10,'#24213ee6');txt(c,this.transformLabel()+' · '+(this.phase==='preview'?'聆听 '+this.previewIndex+'/'+this.notes.length:'复奏 '+this.index+'/'+this.notes.length+(this.level>=5?' · '+Math.ceil(this.respondLeft)+'s':'')),240,343,16,this.phase==='preview'?'#e5d3ff':'#ffe5ac','center');
   for(let i=0;i<4;i++){let x=20+i*110,bright=this.flashTime>0&&this.flash===i;rect(c,x+4,374,102,130,15,bright?PADS[i]:'#24304ce8',PADS[i],bright?4:1.5);dot(c,x+55,416,19,bright?'#fff1d2':PADS[i]+'aa');glyph(c,i,x+55,416,11,bright?'#684f81':'#e9f1fb');txt(c,String(i+1),x+55,458,27,bright?'#293044':'#ffffff','center',800);txt(c,['Do','Mi','Sol','Do↑'][i],x+55,487,13,bright?'#293044':PADS[i],'center')}
   for(let n=0;n<this.notes.length;n++){let x=240-this.notes.length*13+n*26+13;dot(c,x,530,7,n<this.index||this.phase==='preview'&&n<this.previewIndex?'#edd7fa':'#364564','#d9c0f4',1)}
-  rect(c,25,549,430,46,11,'#282a46e2','#c0a6e2');txt(c,'重新聆听 '+this.replay+' 次',240,572,15,'#e7dbfb','center');
+  rect(c,25,549,430,46,11,'#282a46e2','#c0a6e2');txt(c,'重新聆听 '+this.replay+' 次'+(this.shift?' · 4 后循环到 1':''),240,572,15,'#e7dbfb','center');
  }
 }
 const CSTART={x:240,y:533};
