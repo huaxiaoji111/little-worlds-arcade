@@ -84,8 +84,8 @@ def build_manifest(package, label, icon=None):
     # Node tuples with child tuples.
     root=('manifest',[
         plain('package', package),
-        a('versionCode',TYPE_INT_DEC,14),
-        a('versionName',TYPE_STRING,'14.0'),
+        a('versionCode',TYPE_INT_DEC,15),
+        a('versionName',TYPE_STRING,'15.0'),
     ],[
         ('uses-sdk',[a('minSdkVersion',TYPE_INT_DEC,24),a('targetSdkVersion',TYPE_INT_DEC,32)],[]),
         ('application',app_attrs,[
@@ -219,7 +219,7 @@ def parse_manifest(data):
 def validate(data, package, label):
     root=parse_manifest(data); a=lambda k:f'{{{ANDROID_NS}}}{k}'
     assert root.tag=='manifest' and root.attrib['package']==package
-    assert root.get(a('versionCode'))=='14' and root.get(a('versionName'))=='14.0'
+    assert root.get(a('versionCode'))=='15' and root.get(a('versionName'))=='15.0'
     sdk=root.find('uses-sdk')
     assert sdk.get(a('minSdkVersion'))=='24' and sdk.get(a('targetSdkVersion'))=='32'
     app=root.find('application')

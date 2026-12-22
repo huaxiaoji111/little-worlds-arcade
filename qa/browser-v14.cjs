@@ -19,7 +19,7 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
    page.on('pageerror',e=>errors.push(e.message));page.on('response',res=>{if(res.status()>=400)badRequests.push(res.status()+' '+res.url())});
    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));await page.goto(url);await page.locator('#cards .card').first().waitFor();
    assert.ok(await page.locator('#cards .cover').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('luminaries.webp')),'new game cover not applied');
-   assert.equal(await page.locator('#cards .card').count(),84);assert.equal(await page.title(),'微光游乐场 14.0');
+   assert.equal(await page.locator('#cards .card').count(),84);assert.equal(await page.title(),'微光游乐场 '+(process.env.ARCADE_VERSION||'15.0'));
    await page.locator('#filters [data-filter="new"]').click();assert.equal(await page.locator('#cards .card').count(),12);
    const screenshots=process.env.SCREENSHOTS&&viewport.width===390;if(screenshots){fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOTS,'lobby.png')})}
    // Search, favorite, old-release filter, and zero matches.
@@ -109,7 +109,7 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
    await page.locator('[data-odyssey-tab="master"]').click();assert.ok(await page.locator('[data-master-run="luminaries:2"]').isEnabled());await page.locator('#close-odyssey').click();
    await page.close();console.log('PASS browser source '+viewport.width+'×'+viewport.height+' (59 original engines, 20 master engines, real campaign/master/tour clearance, unlock/save/reload, no overflow)');
   }
-  const output=fs.readdirSync('build-output').find(n=>n.includes('14.0')&&n.endsWith('网页版.html'));
+  const output=fs.readdirSync('build-output').find(n=>n.includes(process.env.ARCADE_VERSION||'15.0')&&n.endsWith('网页版.html'));
   if(output){let page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>route.request().url().startsWith('file:')||route.request().url().startsWith('data:')?route.continue():route.abort());await page.goto(pathToFileURL(path.resolve('build-output',output)).href);assert.equal(await page.locator('#cards .card').count(),84);assert.ok(await page.locator('#cards .cover').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('data:image/webp;base64,')),'offline cover not applied');await page.locator('[data-game="nonogram"]').click();await page.locator('#overlayButtons button').first().click();await page.locator('[data-action="begin"]').click();await page.waitForTimeout(250);assert.ok(await page.locator('#hud .stat').count()>=3);await page.close();console.log('PASS offline file:// bundle with network blocked')}
   assert.deepEqual(errors,[]);assert.deepEqual(badRequests,[]);
  }finally{await browser.close()}
