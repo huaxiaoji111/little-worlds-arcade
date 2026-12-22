@@ -1,7 +1,7 @@
 name: Build and publish 14.0 Android preview
 on:
   push:
-    branches: ['codex/v14-skywhale-atlas']
+    branches: ['main']
     paths: ['dist/**', 'android_games_build/**', 'package_v14.py', 'build.py', 'bundle.py', 'preflight.cjs', 'test-*.cjs', 'qa/**', 'tests/**', 'requirements-build.txt', '.github/workflows/release-v14.yml']
   workflow_dispatch:
 permissions:
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.ref == 'refs/heads/codex/v14-skywhale-atlas'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

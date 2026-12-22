@@ -1,10 +1,4 @@
-92ca897c1c9c65d152b142a4d620f3c67d8391a4f9fd4380aa761cc8d14e1134  ./.github/workflows/release-v10.yml
-efa83a93f704c9d05cf81eeee25b63ac9a7d201eef30ead011216f7317fcbb6b  ./.github/workflows/release-v11.yml
-03ee40e3b7f45b940c8d64ff0ef12aee7e19a9fb6560e448c63dbda360473c75  ./.github/workflows/release-v12.yml
-426ca075948e4f793628997cc2adfbd1251ab615d13a52642b8136501dc69744  ./.github/workflows/release-v13.yml
-7ead9d23e1f4e71ceef14df3849bb06eece8591bcdbd071f5a8bf14254ed442d  ./.github/workflows/release-v14.yml
-2c3aea2cd4bdc84bf5a55d44047642ad568ba579c3330ba50ee87476f7bdf902  ./.github/workflows/release-v8.yml
-620eea63a2433f9c985d4e37e3ebce6bda1be3aa870ef546272dcb955b484b16  ./.github/workflows/release-v9.yml
+d753d306809076580152059622cb50ff4a87c4d214de51ebec01754bbfc79d3d  ./.github/workflows/release-v14.yml
 73c418195176f06f0d09c28487562e4b848a59550455952e7cf764db5ec021d3  ./.gitignore
 430a09ac418e01bd180b72990daacb316c1fffbe5ffb3702f80cea6ab7658258  ./README.md
 81c89c58948fb330713d6e8715cebc42ef65d58eb875e91c42b8982984462786  ./android_games_build/apk_sign.py
@@ -679,7 +673,7 @@ f2e9405d0a3b3b95c377e8de7a326d74d32b17e01ea6fdffacebdeaa93f8af1e  ./dist/sprite-
 36be42a33dd0c2321a75f6a0aa6838bdc6a9552ad9ccb4ac3b523ceada2f6d60  ./dist/sprite-winged-fox.webp
 e1b479a28b99ee3037a861327aa0267638c1a6e25eafd3868b0506da819720d1  ./dist/starcore.webp
 a2db788cffd7e1366cd47d0ede89e3ea5bc3f454b282e95330de7c04be7a4adc  ./dist/strategy-new.js
-2900e01d38c4a7fbb1a015b98f3891f1a5a806993e84bcb096dfd98cfeedd5a5  ./dist/style.css
+d8e86820638030d156933198c434560fa7d960916182599f6a1b67f8841b2065  ./dist/style.css
 a1e8241c2e473440dbbb9e40c57c97833624d257c8b599f9838c48dcd94f8e52  ./dist/sudoku.webp
 5cae87c20418180ea3eaa1dbb8d03dae49aec3a65162b3611ef409cdc68ef926  ./dist/tactics.webp
 f8d808c2342baf7a8a87449cfc85b9281d0e60b4ae0f8d326e1725a8ad6688b3  ./dist/tea.webp
