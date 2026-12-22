@@ -108,8 +108,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v13.0.0-preview.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v13.0.0-preview.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Preview tag already exists; not replacing previously published binaries.'
             exit 1
           fi
-          gh release create v13.0.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "13.0 · 星龙炉契（测试签名预览）" --notes-file docs/v13/release-notes.md build-output/LittleWorlds-13.0-preview.apk build-output/LittleWorlds-13.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v13.json
+          gh release create v13.0.0-preview.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "13.0 · 星龙炉契（测试签名预览）" --notes-file docs/v13/release-notes.md build-output/LittleWorlds-13.0-preview.apk build-output/LittleWorlds-13.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v13.json

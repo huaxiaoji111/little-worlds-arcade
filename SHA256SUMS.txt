@@ -1,7 +1,7 @@
 92ca897c1c9c65d152b142a4d620f3c67d8391a4f9fd4380aa761cc8d14e1134  ./.github/workflows/release-v10.yml
 efa83a93f704c9d05cf81eeee25b63ac9a7d201eef30ead011216f7317fcbb6b  ./.github/workflows/release-v11.yml
 03ee40e3b7f45b940c8d64ff0ef12aee7e19a9fb6560e448c63dbda360473c75  ./.github/workflows/release-v12.yml
-ade4ead6691bb5958d09431a9b91c93137d6c3752da15f51cabbfc2e7fcc8614  ./.github/workflows/release-v13.yml
+426ca075948e4f793628997cc2adfbd1251ab615d13a52642b8136501dc69744  ./.github/workflows/release-v13.yml
 2c3aea2cd4bdc84bf5a55d44047642ad568ba579c3330ba50ee87476f7bdf902  ./.github/workflows/release-v8.yml
 620eea63a2433f9c985d4e37e3ebce6bda1be3aa870ef546272dcb955b484b16  ./.github/workflows/release-v9.yml
 73c418195176f06f0d09c28487562e4b848a59550455952e7cf764db5ec021d3  ./.gitignore
@@ -263,7 +263,7 @@ f912938f1f0ede69039910ff04b262e9c7d04b57df05189ebbb338902b268cba  ./dist/elite-s
 ec324bbc026285bb80225ed44db1cc393ecea8c4571f8a4f593a1fb14d37ab0a  ./dist/fish.webp
 c4172c8078c1dfd3e312e0057fa0a68dac9c4224d377cb9d3fc3dc0f3293f679  ./dist/flood.webp
 3d4b251bda585594f0ffffe1ac4955c8eb5a6102a4d39e93ed0464b0fb0d5764  ./dist/forge-anvil.webp
-6f604ddcee975d98e454cfbd16f2f24ede9cb47130ae76a148d0d4c92870a402  ./dist/forge-core.js
+1640e65440c5e53cead64ea3574df19035ecd3770a521156d0616cd764f37090  ./dist/forge-core.js
 5ba2d9b791d935db1137c6d18a2669e9a837545a7f95f6a196b6fe538416bac0  ./dist/forge-district0.webp
 54e90bce938ab9c370b40ebd3c028da3d6079d57c75b08d162626dc99aa5132c  ./dist/forge-district1.webp
 911e800242db51e37c97925e15ffe6deab64e9af7782f57dd9bced87f84bba75  ./dist/forge-district2.webp
@@ -275,8 +275,8 @@ ebf3069cecb1604b94e7159c4d68d6cd1ae9e19eb779948a8f7d6625ce7ccfbe  ./dist/forge-p
 c9fe605874684236b8f47b1f8e63ee5e03577499559bd7273cdda0b524815f82  ./dist/forge-quench.webp
 0a211b9951b40f44fb6a9245dac91f0181028622ee02c12d9d94b40fcc697e18  ./dist/forge-render.js
 71852821bc0f0d201a33e3227dd804ab0028f3fc4aacb8749753779a3ad86964  ./dist/forge-stations.js
-1381998ad33de4e120fede96f20273a2952a421df899d7330e8c248a22ecbcf4  ./dist/forge-ui.js
-9d5c426a934a58e0e235e93713b345b5bffbf7c521f057b9184819c965b33c8b  ./dist/forge.css
+b50546db783f8bb84ff5da75d659e94ef8a2aadf88913f052d7a74632df53f4e  ./dist/forge-ui.js
+4aef92b3cdddd444e975d861c480366387ce65564ee926d5c6890820bdba2f3b  ./dist/forge.css
 427b73021616562b4816e4f8ca47c5b5c298b36a68c7a8b4deae4d20eabb4fdd  ./dist/forge.webp
 fa603259626988a6130a35826022cdbe6971a330993080023c7b09fbe11d08ae  ./dist/frontier-action.js
 a9f25548444efeaed94e23dfde386e744e50a5b59b3e18ed692a67f7827a6220  ./dist/frontier-core.js
@@ -668,7 +668,7 @@ e7b1bcda3c897bb08a86f732b5f3793f620ffa0effcdd22fde46ee5c6d8702ce  ./docs/v11/loc
 3d35475b7127cdf32a4bae482af7d6baf3c1f64b9252d36c14316df8a4a9006c  ./docs/v11/validation.md
 c7cd5e33323da65f8e8ed91a6b510d086569965eb9dfe07904b570b8a7c04328  ./docs/v12/design-and-validation.md
 02e1d00ada8b9b7ce2f6eccfb0f77233b3e5ff859c36f8ae5d57d424a9b70b19  ./docs/v12/release-notes.md
-3c3c4af026b3a9465645e0a3717efeac063cc79370fe2e92cb7109b0c754a5b0  ./docs/v13/design-and-validation.md
+02f7f5f4568aa76bb0216ddb5402a8190541f361b341fe215aa469bd65bedcae  ./docs/v13/design-and-validation.md
 3b498e8789629eacbff1afee3015aa0419e352bce0984d1f82de3dd30a7c3b1f  ./docs/v13/release-notes.md
 eb2e2c86219bf5f0f7d7dd8a0da25d6e5489fcef1c4fd0393205d66c688b0664  ./docs/v7/design.md
 296e49308c803138f3d314f419683c5c17b518af9cdd375a36a9d76a57924446  ./docs/v7/validation.json
@@ -695,7 +695,7 @@ af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.p
 c811b833475bb88157c94ec6382e4321b8197eb5ccd23b7f4a78c45d0114e89d  ./preflight.cjs
 c9d7797e5096ddb949ac4205e4d3b75b1af321dace811fa270e83102bcfe7a6f  ./qa/advanced-raster.cjs
 3635170365a2a5589910d9d434ae82ae005995cc63140c6bcb0bbad17bcd8765  ./qa/audit-actions.cjs
-37fda4e2435049fd619b0712270be558b31fbb8d9fffe947f2e8a2de5cfd9ba6  ./qa/browser-forge.cjs
+44cf8f02d598124c7e5724e3c2c99a1ff8aa9a4b0dbacb32de8acccac27e588a  ./qa/browser-forge.cjs
 cb0bac478febbc13495ec52168ff623d5faa40af0a7066e3ffa1111a1d2e1d0e  ./qa/browser-frontier.cjs
 2788f1faee048c017cdbea1698e3ea213d5b90d20a9364abc1753ae3a9f7da41  ./qa/browser-v10.cjs
 455ee3fc669d4bdd8fb1b606b6c25c75ad3764230646a0e7981bbc5d8d102d4a  ./qa/browser-v11.cjs
@@ -726,7 +726,7 @@ a1a6c59af52b033263f4574c31163ecd5f735122cc28f8fb5d6f47b6cddb88be  ./test-backup.
 f1ec086d6e5317bda9e3f61996df310a6cbd47b6b2079c80d767cfa12c4af07f  ./test-cards-shop.cjs
 f9d0115f0f7ba074c0d32ba8a9d39d48e5f99665f32ba666bad820224c49187d  ./test-constellation.cjs
 cfbb5694e0b912e217b5e2f458074030dc74b61258efeb3aa83bfafc08890196  ./test-dream.cjs
-d7de22422e54a77e5e5bb2370189a19c2481cfa7b47fdfa87cca347bbcad2bca  ./test-forge.cjs
+5720feefa4b6a20dd643231b58c605fbfbdcdeff1131b918fd783e468c9c6cce  ./test-forge.cjs
 904cb1643f626fe1abc4e4e01803191b11160159aaeb8e4b95bae546a451bbd9  ./test-frontier.cjs
 e1c7ca16610fe74ae8c74d025c55ebcf61847641a6ca57db0234b34b2faa2c07  ./test-horizon.cjs
 eb64c40285018012d047d34d8a9ca3da9d8429a9002c121c9a4ae671fc02cd6f  ./test-league.cjs
