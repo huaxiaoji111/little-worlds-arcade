@@ -34,3 +34,6 @@
 @media(max-width:540px){.recipe-book{grid-template-columns:1fr;max-height:52vh}.night-event{font-size:10px;padding:5px 7px}.shop-card{padding:5px;gap:4px}.shop-card>span{font-size:15px}.shop-card strong{font-size:10px}.shop-card small{font-size:9px}.modal.wide{padding:15px}.shop-header{margin-top:8px}.perk-cards{gap:5px!important}.perk-card{padding:7px!important}.perk-card span:last-child{font-size:10px}.special-face.portrait{font-size:22px}}
 
 .goal-orders{color:#eed9a8;text-align:center;font-size:.77rem;line-height:1.1;margin:0 0 4px}.goal-orders:empty{display:none}.ingredient.selected-ingredient{outline:2px solid #e6dda3;outline-offset:-2px;background:rgba(236,206,156,.14)}
+
+.play.late-night{background:linear-gradient(180deg,#1a102290,#120d1bce 59%,#180c20c4),url('./scene-alchemy-moon.webp') center/cover fixed no-repeat}
+#stabilize[hidden]{display:none!important}#stabilize{margin-top:8px;border-color:#9ce8cf;color:#c9ffeb}.order-card.stabilized{box-shadow:inset 0 0 0 1px #90ebd0}.order-card.stabilized .patience-label span:first-child::after{content:" · 已安抚";color:#9ce8cf}

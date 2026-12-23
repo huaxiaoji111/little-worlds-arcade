@@ -47,7 +47,7 @@ function title(){pausedByArcade=false;pausedByVisibility=false;paused=false;focu
 function pause(origin){if(game.state.phase!=='playing'||paused)return;paused=true;pausedByVisibility=origin==='visibility';show('pauseOverlay',true);}
 function resume(){if(!paused)return;pausedByArcade=false;pausedByVisibility=false;paused=false;show('pauseOverlay',false);last=performance.now();}
 $('start').onclick=start;$('again').onclick=start;$('restart').onclick=start;$('quit').onclick=title;$('back').onclick=title;$('pause').onclick=pause;$('resume').onclick=resume;
-$('settle').onclick=()=>{if(paused){paused=false;game.settle();handleEvent();render(true)}};$('finishNight').onclick=()=>{if(game.state.phase==='intermission'){game.settle();handleEvent();render(true)}};$('undo').onclick=()=>act('undo');$('clear').onclick=()=>act('clear');$('brew').onclick=()=>act('brew');$('freeze').onclick=()=>act('cast');
+$('settle').onclick=()=>{if(paused){paused=false;game.settle();handleEvent();render(true)}};$('finishNight').onclick=()=>{if(game.state.phase==='intermission'){game.settle();handleEvent();render(true)}};$('undo').onclick=()=>act('undo');$('clear').onclick=()=>act('clear');$('brew').onclick=()=>act('brew');$('freeze').onclick=()=>act('cast');$('stabilize').onclick=()=>act('stabilize');
 function act(action,arg){
  if(paused||game.state.phase!=='playing')return;
  if(action==='add')game.add(arg);
@@ -55,7 +55,7 @@ function act(action,arg){
  else if(action==='remove')game.removeAt(arg);
  else if(action==='clear')game.clear();
  else if(action==='brew'){if(game.state.selected.length>=2)sfx('brew');game.brew();}
- else if(action==='cast')game.cast();
+ else if(action==='cast')game.cast();else if(action==='stabilize')game.stabilize(focused);
  handleEvent();
  render();
 }
@@ -70,6 +70,7 @@ function handleEvent(){
    animateBrew('success',e.commissionBonus?'✦ 委托完成！':'✦ 完美调配！');tell(e.message,'success');if(e.commissionBonus)sfx('upgrade');if(focused===e.orderId)focused=null;break;
  }
  case 'wrong':sfx('error');animateBrew('error','💨 调配失败！');floating('配方错误','error',$('brew'));tell(e.message,'error');break;
+ case 'stabilize':tell(e.message,'success');sfx('select');break;
  case 'expired':sfx('error');tell(e.message,'error');floating('信誉 −'+e.count,'error',$('hearts'));if(e.orderIds?.includes(focused))focused=null;break;
  case 'freeze':sfx('freeze');tell(e.message,'success');break;
  case 'full':case 'need':case 'wait':sfx('error');tell(e.message,'error');break;
@@ -102,7 +103,7 @@ function renderOrders(s,force){
  for(const order of s.orders){
    const card=$('card-'+order.id);if(!card)continue;
    const rec=recipes[order.recipeId],ratio=Math.max(0,order.remaining/order.maxPatience),exact=sig(selected)===sig(rec.ingredients);
-   card.classList.toggle('commission-order',!s.commission.done&&rec.ingredients.includes(s.commission.ingredient));card.classList.toggle('ready',exact);card.classList.toggle('urgent',ratio<.25&&s.frozen<=0);card.classList.toggle('selected',order.id===focused);
+   card.classList.toggle('commission-order',!s.commission.done&&rec.ingredients.includes(s.commission.ingredient));card.classList.toggle('ready',exact);card.classList.toggle('urgent',ratio<.25&&s.frozen<=0);card.classList.toggle('selected',order.id===focused);card.classList.toggle('stabilized',!!order.stabilized);
    $('time-'+order.id).textContent=s.frozen>0?'❄ '+Math.ceil(order.remaining)+'s':Math.ceil(order.remaining)+'s';$('bar-'+order.id).style.width=100*ratio+'%';
    const counts={...selectedCounts};rec.ingredients.forEach((id,i)=>{const used=(counts[id]||0)>0;$('recipe-'+order.id+'-'+i).classList.toggle('picked',used);if(used)counts[id]--;});
  }
@@ -141,7 +142,7 @@ function phaseChange(s){
  previousPhase=phase;
 }
 function render(force=false){
- const s=game.state;if(s.foundRecipes.some(id=>!record.found.includes(id))){record.found=[...new Set([...record.found,...s.foundRecipes])];saveRecord();}
+ const s=game.state;$('play').classList.toggle('late-night',s.night>=3);$('stabilize').hidden=s.night<3;$('stabilize').disabled=!game.canStabilize(focused);if(s.foundRecipes.some(id=>!record.found.includes(id))){record.found=[...new Set([...record.found,...s.foundRecipes])];saveRecord();}
  if(previousPhase!==s.phase||force)phaseChange(s);
  if(s.phase==='menu')return;
  $('night').textContent=s.night;$('nightTotal').textContent=s.totalNights===1?'远征夜':'共 '+s.totalNights+' 夜';$('nightEvent').textContent=s.event.name+' · '+s.event.desc;$('clock').textContent=fmt(s.time);$('timeBar').style.width=100*s.time/s.duration+'%';$('clock').style.color=s.time<12?'#ffa5b3':'';
@@ -168,7 +169,7 @@ window.addEventListener('keydown',e=>{
  if((game.state.phase==='won'||game.state.phase==='lost')&&key==='enter'){start();return;}
  if(paused||game.state.phase!=='playing')return;
  if(/^[1-8]$/.test(key))act('add',DATA.ingredients[+key-1].id);
- else if(key===' ')act('brew');else if(key==='backspace')act('undo');else if(key==='c')act('clear');else if(key==='f')act('cast');
+ else if(key===' ')act('brew');else if(key==='backspace')act('undo');else if(key==='c')act('clear');else if(key==='f')act('cast');else if(key==='q')act('stabilize');
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('visibility');});
 function frame(now){let dt=Math.max(0,Math.min(.25,(now-last)/1000));last=now;

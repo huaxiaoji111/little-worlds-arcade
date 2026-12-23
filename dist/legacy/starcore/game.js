@@ -48,7 +48,7 @@ window.addEventListener('message',e=>{
 });
 const safeCount=v=>Number.isFinite(Number(v))?clamp(Number(v),0,Number.MAX_SAFE_INTEGER):0;
 try{const loaded=JSON.parse(localStorage.getItem('starcore-record-v1')||'{}');record={score:safeCount(loaded.score),time:safeCount(loaded.time),boss:safeCount(loaded.boss),run:safeCount(loaded.run),modLog:loaded.modLog&&typeof loaded.modLog==='object'&&!Array.isArray(loaded.modLog)?loaded.modLog:{},hull:loaded.hull||'vanguard'};if(HULLS.some(h=>h.id===record.hull))nextHull=record.hull}catch{}
-const arenaImage=new Image();arenaImage.src='./arena.webp';
+const arenaImage=new Image();arenaImage.src='./arena.webp';const stormImage=new Image();stormImage.src='./scene-starcore-storm.webp';
 function resize(){
  W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
  canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -71,7 +71,7 @@ $('menuSound').addEventListener('click',soundToggle);$('sound').addEventListener
 function createGame(){
  const cfg=DIFF[nextDifficulty];
  const scenario=nextScenario;const g={difficulty:nextDifficulty,cfg,scenario,hull:nextHull,p:{x:W/2,y:Math.max(playTop()+35,H/2),r:14,hp:cfg.hp,maxHp:cfg.hp,speed:245,angle:-Math.PI/2,dx:0,dy:-1,damage:cfg.damage,rate:.32,shot:0,shots:1,pierce:0,magnet:92,crit:.08,orbit:0,orbitDamage:18,regen:0,dashCd:3.3,dashPower:75,nextDash:0,dashing:0,inv:0,dashHits:new Set(),blast:0,frost:0,shield:0,arc:0,missile:0,repair:0,nova:0,harvest:0,critHeal:0,missileCd:1,novaCd:8},
- enemies:[],bullets:[],hostile:[],gems:[],particles:[],texts:[],rings:[],time:0,score:0,kills:0,level:1,xp:0,need:5,combo:0,comboTimeout:0,bossKills:0,bossNext:scenario?.boss||45,wave:1,spawn:.25,overdrive:0,overdriveTime:0,overdriveUses:0,contracts:0,contract:null,dashCount:0,energyCollected:0,upgradePending:false,mods:{},hudT:0,boss:null,elapsed:0,bossIndex:0,pickups:0,elites:0,moveDistance:0,combatCleared:false}; 
+ enemies:[],bullets:[],hostile:[],gems:[],particles:[],texts:[],rings:[],time:0,score:0,kills:0,level:1,xp:0,need:5,combo:0,comboTimeout:0,bossKills:0,bossNext:scenario?.boss||45,wave:1,spawn:.25,overdrive:0,overdriveTime:0,overdriveUses:0,contracts:0,contract:null,dashCount:0,energyCollected:0,upgradePending:false,mods:{},hudT:0,boss:null,elapsed:0,bossIndex:0,pickups:0,elites:0,moveDistance:0,combatCleared:false,disruptCD:0,disruptUses:0,disrupted:0}; 
  HULLS.find(h=>h.id===nextHull).apply(g.p);
  if(scenario){g.p.magnet+=scenario.magnet||0;g.p.arc+=scenario.arc||0;}
  return g;
@@ -88,14 +88,14 @@ function title(){pausedByArcade=false;mode='menu';game=null;keys.clear();clearPo
 function pause(){if(mode!=='playing')return;mode='paused';clearPointer();keys.clear();show('paused',true);}
 function resume(){if(mode!=='paused')return;pausedByArcade=false;mode='playing';show('paused',false);keys.clear();clearPointer();last=performance.now();}
 $('start').onclick=start;$('again').onclick=start;$('restart').onclick=start;$('back').onclick=title;$('quit').onclick=title;$('resume').onclick=resume;$('pause').onclick=pause;
-$('settle').onclick=()=>{if(mode==='paused')endGame(false,true)};$('dash').onclick=()=>tryDash();$('overdrive').onclick=()=>tryOverdrive();
+$('settle').onclick=()=>{if(mode==='paused')endGame(false,true)};$('dash').onclick=()=>tryDash();$('overdrive').onclick=()=>tryOverdrive();$('disrupt').onclick=()=>tryDisrupt();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 window.addEventListener('blur',()=>{keys.clear();clearPointer();});
 window.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(k==='escape'){if(e.repeat)return;if(mode==='playing')pause();else if(mode==='paused')resume();return;}
  if(mode==='upgrade'&&['1','2','3'].includes(k)&&!e.repeat){chooseUpgrade(+k-1);return;}
- if(mode==='playing'){keys.add(k);if((k===' '||k==='shift')&&!e.repeat)tryDash();if(k==='e'&&!e.repeat)tryOverdrive();}
+ if(mode==='playing'){keys.add(k);if((k===' '||k==='shift')&&!e.repeat)tryDash();if(k==='e'&&!e.repeat)tryOverdrive();if(k==='q'&&!e.repeat)tryDisrupt();}
  if(mode==='menu'&&k==='enter'&&!e.repeat)start();
  if(mode==='gameover'&&k==='enter'&&!e.repeat)start();
 });
@@ -122,6 +122,10 @@ function tryDash(){
  for(const e of game.enemies){if(e.hp>0&&dist(p,e)<100+e.r){hurtEnemy(e,p.dashPower);p.dashHits.add(e);}}
 }
 function charge(amount){if(game.overdriveTime<=0)game.overdrive=Math.min(100,game.overdrive+amount);}
+function disruptEnabled(g){return !!g&&(g.scenario?g.scenario.stage>=3:g.time>=30)}
+function tryDisrupt(){const g=game;if(mode!=='playing'||!disruptEnabled(g)||g.overdrive<55||g.overdriveTime>0||g.disruptCD>0)return false;
+ const p=g.p,near=g.hostile.filter(b=>b.ttl>0&&dist(p,b)<=148).sort((a,b)=>dist(p,a)-dist(p,b)).slice(0,8);if(!near.length)return false;
+ const erased=new Set(near);g.hostile=g.hostile.filter(b=>!erased.has(b));g.overdrive-=55;g.disruptCD=5;g.disruptUses++;g.disrupted+=near.length;ring(p.x,p.y,15,148,.5,'#d4b3ff',4);burst(p.x,p.y,'#c79dff',18,155);toast('脉冲偏转 · 消除 '+near.length+' 发近距弹幕');sfx('dash');updateHUD();return true}
 function tryOverdrive(){
  if(mode!=='playing'||game.overdrive<100||game.overdriveTime>0)return;
  const g=game,p=g.p;
@@ -334,6 +338,7 @@ function updateHUD(){
  $('missionText').textContent=c.label+' '+progress+'/'+c.target+(c.key==='time'?'s':'');
  $('missionFill').style.width=(progress/c.target*100)+'%';
  const odReady=g.overdrive>=100&&g.overdriveTime<=0;
+ const counter=$('disrupt');show('disrupt',disruptEnabled(g));counter.disabled=!(g.overdrive>=55&&g.overdriveTime<=0&&g.disruptCD<=0&&g.hostile.some(b=>b.ttl>0&&dist(p,b)<=148));$('disruptText').textContent=g.disruptCD>0?g.disruptCD.toFixed(1)+'s':'55 能量';
  $('overdriveText').textContent=g.overdriveTime>0?'爆发 '+Math.ceil(g.overdriveTime)+'s':odReady?(W>540?'E · 就绪':'点击 · 就绪'):Math.floor(g.overdrive)+'% 充能';
  $('overdriveFill').style.width=(g.overdriveTime>0?g.overdriveTime/6*100:g.overdrive)+'%';
  $('overdrive').classList.toggle('cooldown',!odReady&&g.overdriveTime<=0);$('overdrive').classList.toggle('charged',odReady||g.overdriveTime>0);
@@ -341,7 +346,7 @@ function updateHUD(){
 }
 function step(dt){
  const g=game,p=g.p;
- g.time+=dt;g.elapsed+=dt;g.overdriveTime=Math.max(0,g.overdriveTime-dt);
+ g.time+=dt;g.elapsed+=dt;g.overdriveTime=Math.max(0,g.overdriveTime-dt);g.disruptCD=Math.max(0,g.disruptCD-dt);
  if(g.comboTimeout>0){g.comboTimeout-=dt;if(g.comboTimeout<=0)g.combo=0;}
  if(announceTime>0){announceTime-=dt;if(announceTime<=0)$('announcement').classList.remove('show');}
  p.inv=Math.max(0,p.inv-dt);p.nextDash=Math.max(0,p.nextDash-dt);p.dashing=Math.max(0,p.dashing-dt);
@@ -439,10 +444,10 @@ function step(dt){
 }
 function backdrop(){
  ctx.fillStyle='#050a17';ctx.fillRect(0,0,W,H);
- if(arenaImage.complete&&arenaImage.naturalWidth){
-   const scale=Math.max(W/arenaImage.naturalWidth,H/arenaImage.naturalHeight);
-   const w=arenaImage.naturalWidth*scale,h=arenaImage.naturalHeight*scale;
-   ctx.globalAlpha=1;ctx.drawImage(arenaImage,(W-w)/2,(H-h)/2,w,h);ctx.globalAlpha=1;
+ const im=disruptEnabled(game)&&stormImage.complete?stormImage:arenaImage;if(im.complete&&im.naturalWidth){
+   const scale=Math.max(W/im.naturalWidth,H/im.naturalHeight);
+   const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+   ctx.globalAlpha=.82;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h);ctx.globalAlpha=1;
  }
  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.65);g.addColorStop(0,'#101b3810');g.addColorStop(1,'#02061078');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='#71c4ff0a';ctx.lineWidth=1;ctx.beginPath();

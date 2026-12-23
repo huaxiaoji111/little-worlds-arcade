@@ -3,7 +3,7 @@ const {rng,gardenLevel,correctTurns,watered,leaks,isGardenSolved}=ArcadeCore;
 const goals={reef:[300,450,600,750,900,1100],train:[350,650,900,1300,1700,2300],defense:[3800,5000,6000,7500,9000,12000],pinball:[2800,5000,7500,12000,15000,19500]};
 const difficulties=['casual','normal','expert'];
 function mk(K,d,stage,seed){Math.random=rng(seed);let res=null;const api={difficulty:d,scenario:stage?{stage,goal:goals[K][stage-1]}:null,sfx(){},toast(){},end(score,title,copy,stats,qual){assert(!res,'duplicate finish');res={score,title,stats,qual}}};return {g:K==='reef'?new ArcadeGames.Reef(api):K==='train'?new ArcadeGames.Train(api):new ArcadeNew[K](api),res:()=>res}}
-for(let d of difficulties)for(let stage=1;stage<=6;stage++)for(let seed=1;seed<=300;seed++){let l=gardenLevel(stage,seed,d,{stage});assert(!isGardenSolved(l));assert(l.par>0);let turns=0;for(let i=0;i<l.n*l.n;i++){let x=correctTurns(l,i);assert(x>=0&&x<4);assert(!l.locked.includes(i)||x===0);l.rotations[i]+=x;turns+=x}assert.equal(turns,l.par);assert.equal(watered(l).size,l.n*l.n);assert.equal(leaks(l),0);assert(isGardenSolved(l))}
+for(let d of difficulties)for(let stage=1;stage<=6;stage++)for(let seed=1;seed<=300;seed++){let l=gardenLevel(stage,seed,d,{stage});assert(!isGardenSolved(l));assert(l.par>0);let plan=ArcadeCore.gardenPlan(l);for(let i of plan)assert(ArcadeCore.gardenTurn(l,i));assert.equal(plan.length,l.par);assert.equal(watered(l).size,l.n*l.n);assert.equal(leaks(l),0);assert(isGardenSolved(l))}
 console.log('Garden: 5400 legal generated puzzles, all unsolved initially and solved by legal rotations');
 {
  const a=mk('reef','normal',1,12),g=a.g;g.player.y=111;g.player.ty=65;g.bag=500;g.time=.01;g.update(.02);assert.equal(g.bank,0);assert.equal(a.res().qual.campaignQualified,false);

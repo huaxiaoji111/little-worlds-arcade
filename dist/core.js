@@ -51,20 +51,27 @@ function gardenLevel(lv,seed=lv*9157+31337,difficulty='normal',scenario=null){
  let lockCount=style.locks+(diff==='casual'?3:diff==='expert'?-1:0);if(themeId===3)lockCount+=Math.floor(n/2);lockCount=Math.max(0,Math.min(lockCandidates.length,lockCount));
  for(let j=0;j<lockCount&&lockCandidates.length;j++)locked.push(lockCandidates.splice(Math.floor(random()*lockCandidates.length),1)[0]);
  let rotations=base.map((v,i)=>locked.includes(i)?0:Math.floor(random()*4));
- const level={n,base,rotations,flowers,flowerTypes,locked,par:0,level:lv,seed,theme:style.theme,themeId,sealed,loops,description:style.desc,difficulty:diff,hints:diff==='casual'?5:diff==='expert'?1:3};
+ // Counter-rotating paired valves are introduced in the third chapter. Both directions
+ // have unique orientation; the solved pair is reachable from every generated offset.
+ const pairs=[],candidates=Array.from({length:m-1},(_,i)=>i+1).filter(i=>!locked.includes(i)&&![5,10,15].includes(base[i]));
+ const pairCount=themeId>=2?Math.min(Math.floor(candidates.length/2),diff==='casual'?1:diff==='expert'?3:2):0;
+ for(let j=0;j<pairCount;j++){let a=candidates.splice(Math.floor(random()*candidates.length),1)[0],b=candidates.splice(Math.floor(random()*candidates.length),1)[0],r=1+Math.floor(random()*3);rotations[a]=r;rotations[b]=(4-r)%4;pairs.push([a,b]);}
+ const level={n,base,rotations,flowers,flowerTypes,locked,pairs,par:0,level:lv,seed,theme:style.theme,themeId,sealed,loops,description:style.desc,difficulty:diff,hints:diff==='casual'?5:diff==='expert'?1:3};
  // A connected solved board exists by construction. Prevent trivial random shuffles, even if the first pipe is a cross.
  if(isGardenSolved(level)){let i=base.findIndex((v,i)=>!locked.includes(i)&&v!==15&&rotate(v,1)!==v);
-  if(i>=0){rotations[i]=(rotations[i]+1)%4}
+  if(i>=0){gardenTurn(level,i)}
   else {let j=base.findIndex((v,i)=>i>0&&v!==15&&rotate(v,1)!==v);if(j>=0){locked.splice(locked.indexOf(j),1);rotations[j]=1}}
  }
- level.par=rotations.reduce((sum,r,i)=>sum+correctTurns(level,i),0);
+ level.par=gardenPlan(level).length;
  return level;
 }
 function watered(level){const {n,base,rotations}=level,m=n*n,masks=base.map((v,i)=>rotate(v,rotations[i])),seen=new Set([0]),q=[0];for(let k=0;k<q.length;k++){const i=q[k],x=i%n,y=Math.floor(i/n);DIR.forEach(([dx,dy],d)=>{if(!(masks[i]&(1<<d)))return;let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=n||ny>=n)return;let j=ny*n+nx;if((masks[j]&(1<<((d+2)%4)))&&!seen.has(j)){seen.add(j);q.push(j)}})}return seen}
 function leaks(level){const {n,base,rotations}=level,masks=base.map((v,i)=>rotate(v,rotations[i]));let count=0;for(let i=0;i<masks.length;i++)for(let d=0;d<4;d++){if(!(masks[i]&(1<<d)))continue;const nx=i%n+DIR[d][0],ny=Math.floor(i/n)+DIR[d][1];if(nx<0||ny<0||nx>=n||ny>=n||!(masks[ny*n+nx]&(1<<((d+2)%4))))count++}return count}
 function isGardenSolved(level){return watered(level).size===level.n*level.n&&(!level.sealed||leaks(level)===0)}
 function correctTurns(l,i){return [0,1,2,3].find(j=>rotate(l.base[i],l.rotations[i]+j)===l.base[i])}
+function gardenTurn(l,i){if(!Number.isInteger(i)||i<=0||i>=l.base.length||l.locked.includes(i))return false;l.rotations[i]++;let p=(l.pairs||[]).find(q=>q.includes(i));if(p)l.rotations[p[0]===i?p[1]:p[0]]--;return true}
+function gardenPlan(l){let steps=[],paired=new Set();for(let [a,b] of l.pairs||[]){paired.add(a);paired.add(b);let x=correctTurns(l,a),y=correctTurns(l,b),i=x<=y?a:b;for(let k=0;k<Math.min(x,y);k++)steps.push(i)}for(let i=1;i<l.base.length;i++)if(!paired.has(i)&&!l.locked.includes(i))for(let k=0;k<correctTurns(l,i);k++)steps.push(i);return steps}
 function scoreStars(moves,par){return moves<=par+2?3:moves<=par+Math.ceil(par*.5)+4?2:1}
 function safeStore(key,val){try{if(arguments.length===2)localStorage.setItem(key,JSON.stringify(val));else return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
-g.ArcadeCore={clamp,rand,rng,rotate,gardenLevel,watered,leaks,isGardenSolved,correctTurns,scoreStars,safeStore};
+g.ArcadeCore={clamp,rand,rng,rotate,gardenLevel,watered,leaks,isGardenSolved,correctTurns,gardenTurn,gardenPlan,scoreStars,safeStore};
 })(typeof window==='undefined'?globalThis:window);
