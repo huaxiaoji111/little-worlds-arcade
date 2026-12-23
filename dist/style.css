@@ -10,3 +10,7 @@ body:before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;
 @keyframes auroraDrift{from{transform:translate3d(-2%,1%,0) rotate(-2deg) scale(1)}to{transform:translate3d(2%,-2%,0) rotate(3deg) scale(1.08)}}
 .card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#fff0 35%,#fff2 49%,#fff0 62%);transform:translateX(-120%);transition:transform .7s ease;z-index:0}.card:hover:after{transform:translateX(120%)}
 .card-content{position:relative;z-index:1}.logo{box-shadow:0 0 0 1px #fbcf8622,0 0 22px #fbcf8620}
+
+/* Linked valves: letter badges remain distinguishable without relying on color. */
+.tile .valve-link{position:absolute;left:3px;top:3px;z-index:3;font-size:clamp(9px,2.5vw,14px);font-weight:800;border-radius:5px;padding:1px 4px;line-height:1.25;background:#123349;color:#a6e7ff;border:1px solid #7dd3fc;pointer-events:none}
+.tile .valve-1{color:#ffe1a2;background:#42311f;border-color:#fbbf24}.tile .valve-2{color:#f8cafa;background:#432750;border-color:#e9a8fa}

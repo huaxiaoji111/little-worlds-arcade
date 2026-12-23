@@ -11,7 +11,7 @@ require(root+'/dist/core.js');
 const C=ArcadeCore;
 for(let s=1;s<=6;s++)for(let m of ['normal','expert']){
  // Deterministic legal witness: apply actual clockwise controls to the generated chapter state.
- let l=C.gardenLevel(s,undefined,m,{stage:s}),moves=0;for(let j=0;j<l.n*l.n;j++){let turns=C.correctTurns(l,j);for(let i=0;i<turns;i++){if(l.locked.includes(j))throw Error('locked tile rotated');l.rotations[j]++;moves++}}
+ let l=C.gardenLevel(s,undefined,m,{stage:s}),moves=0;for(let j of C.gardenPlan(l)){if(!C.gardenTurn(l,j))throw Error('illegal valve rotation');moves++}
  note('garden',s,m,{hintsUsed:0,overPar:moves-l.par},C.isGardenSolved(l),{moves,par:l.par,score:1})
 }
 fs.writeFileSync(process.env.MASTERY_WITNESS_OUTPUT,JSON.stringify(rows));console.log('actual telemetry rows',rows.length)

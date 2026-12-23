@@ -159,7 +159,7 @@
         orders: [], selected: [], perks: [], choices: [],
         lastEvent: null, nightResult: null, nightHistory: [],
         missed: 0, wrong: 0, missedTonight: 0, maxOrders: NIGHTS[0].cap,
-        nightComplete: 0, totalNights:this._scenario?1:6, startNight:this._scenario?.stage||1, maxSlots:3, moonstones:0, shop:{}, foundRecipes:[], event:EVENTS[0], commission: {...COMMISSIONS[0],progress:0,done:false}, commissions:0, rushed:0, campaignQualified:false, settled:false
+        nightComplete: 0, totalNights:this._scenario?1:6, startNight:this._scenario?.stage||1, maxSlots:3, moonstones:0, shop:{}, foundRecipes:[], event:EVENTS[0], commission: {...COMMISSIONS[0],progress:0,done:false}, commissions:0, rushed:0, campaignQualified:false, settled:false,stabilized:0
       };
       this._event("reset", "欢迎来到喵术炼金铺！");
       return this.state;
@@ -206,7 +206,7 @@
       const bonus = (rush ? 15+s.night*3 : this._rng() < (s.night >= 3 ? 0.28 : 0.18) ? 8 + s.night * 2 : 0)+(patron.bonus||0);
       const order = {
         id: "order-" + (++this._orderSeq), recipeId: recipe.id, patronId: patron.id,
-        remaining: maxPatience, maxPatience, bonus, rush
+        remaining: maxPatience, maxPatience, bonus, rush,stabilized:false
       };
       s.orders.push(order);
       return order;
@@ -360,6 +360,8 @@
       // A campaign shift must reach its natural closing time; score alone is not a clearance.
       return true;
     }
+    canStabilize(id){let s=this.state,o=s.orders.find(v=>v.id===id);return s.phase==='playing'&&s.night>=3&&s.power>=40&&s.frozen<=0&&!!o&&!o.stabilized&&o.remaining<=o.maxPatience*.6;}
+    stabilize(id){let s=this.state;if(!this.canStabilize(id))return false;let o=s.orders.find(v=>v.id===id);s.power-=40;const gain=Math.min(o.maxPatience-o.remaining,s.difficulty==='casual'?9:s.difficulty==='expert'?6:7.5);o.remaining+=gain;o.stabilized=true;s.stabilized++;this._event('stabilize','安抚魔法 · 此客人耐心 +'+gain.toFixed(1)+' 秒',{orderId:id,duration:gain});return true}
     cast() {
       const s = this.state;
       if (s.phase !== "playing") return false;
