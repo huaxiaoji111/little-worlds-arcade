@@ -36,8 +36,13 @@ class Game{
  loadSprites(...ids){for(const id of ids)this.sprites[id]=image(g,'sprite-'+id)}
  sprite(c,id,x,y,w,h){const im=this.sprites[id];if(!im||!im.complete||!im.naturalWidth||!im.naturalHeight)return false;let r=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x-im.naturalWidth*r/2,y-im.naturalHeight*r/2,im.naturalWidth*r,im.naturalHeight*r);return true}
  boot(){this.prepare(this.level)}
- prepare(i){this.level=i;this.challenge=this.def.world.stages[i];this.goal=this.scenario?.goal||this.challenge[1];this.random=rng((this.scenario?17237+this.id.length*127:this.freeSeed)+i*10309);this.done=false;this.time=0;this.score=0;this.fx=[];this.keys={};this.message='';this.messageTime=0;this.setup(i)}
- feedback(s,type='move'){this.message=s;this.messageTime=2.7;this.api.sfx?.(type)}
+ prepare(i){this.level=i;this.challenge=this.def.world.stages[i];this.goal=this.scenario?.goal||this.challenge[1];this.random=rng((this.scenario?17237+this.id.length*127:this.freeSeed)+i*10309);this.done=false;this.time=0;this.score=0;this.fx=[];this.keys={};this.message='';this.messageTime=0;this.masteryAudit={rejected:0,revisions:0};this.focus=0;this.focusUses=0;this.focusProgress=0;this.precisionHits=0;this.scene=image(g,'scene-'+this.id+(i>=2&&['thread','moonstone','leafglider','sparkfest'].includes(this.id)?'-mastery':''));this.setup(i)}
+ feedback(s,type='move'){if(type==='hit'&&this.masteryAudit)this.masteryAudit.rejected++;this.message=s;this.messageTime=2.7;this.api.sfx?.(type)}
+ revise(){this.masteryAudit.revisions++}
+ // Precision is a real, independent run counter. Two precise events fund one
+ // optional assist; neither score nor the normal win condition is changed.
+ precision(){this.precisionHits++;if(this.level<2)return false;this.focusProgress++;if(this.focusProgress>=2){this.focusProgress=0;const before=this.focus;this.focus=Math.min(2,this.focus+1);return this.focus>before}return false}
+ spendFocus(){if(this.level<2||this.done||this.focus<=0)return false;this.focus--;this.focusUses++;return true}
  burst(x,y,color=this.accent,n=14){if(this.api.reducedMotion)return;for(let i=0;i<n;i++){let a=this.visualR()*TAU,v=25+this.visualR()*118,t=.35+this.visualR()*.5;this.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t,max:t,color,r:1+this.visualR()*3})}if(this.fx.length>140)this.fx.splice(0,this.fx.length-140)}
  animate(dt){for(const p of this.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=48*dt;p.t-=dt}this.fx=this.fx.filter(p=>p.t>0)}
  fxDraw(c){for(const p of this.fx){c.globalAlpha=clamp(p.t/p.max,0,1);dot(c,p.x,p.y,p.r,p.color)}c.globalAlpha=1}

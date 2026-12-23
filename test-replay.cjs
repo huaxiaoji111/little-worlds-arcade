@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs');
 global.window=global;
-for(const k of ['catalog','progress','odyssey','backup','forge-core','forge-stations'])require('./dist/'+k);
+for(const k of ['catalog','progress','odyssey','quality-contracts','backup','forge-core','forge-stations'])require('./dist/'+k);
 const O=ArcadeOdyssey,P=ArcadeProgress,M=ArcadeCatalog,F=StarForge;
 const date='2026-12-23',modes=Object.keys(P.MODES);A.deepEqual(modes,['casual','normal','expert']);
 function fresh(){return O.init(P.init({},M))}
@@ -18,7 +18,7 @@ for(let k of O.KEYS)for(let stage=1;stage<=6;stage++){
  }
  let score=s.best,stars=s.stars,legacy=s.modes.expert.bestClear;let replay=settle(r,k,stage,'normal',goal+100,true);A.equal(s.best,score);A.equal(s.stars,stars);A.equal(s.modes.expert.bestClear,legacy);A.equal(replay.campaign.modeNew,false);A.ok(!replay.finished.some(x=>x.includes('远征新星章')||x.includes('远征首通')));attempts++;stages++;
 }
-A.equal(stages,504);A.equal(records,1512);A.equal(r.odyssey.totalAttempts,attempts);A.deepEqual(O.modeSummary(r),{casual:504,normal:504,expert:504});A.equal(O.nextExpedition(r),null);
+A.equal(stages,504);A.equal(records,1512);A.equal(r.odyssey.totalAttempts,attempts);A.deepEqual(O.modeSummary(r),{casual:504,normal:504,expert:504});A.equal(O.nextExpedition(r).mastery,true);for(let k of QualityContracts.keys)for(let s of r.odyssey.maps[k])s.contracts=3;A.equal(O.nextExpedition(r),null);
 let s=r.odyssey.maps.luminaries[0],original=JSON.parse(JSON.stringify(s));s.stars=1;s.modes={casual:s.modes.casual};let next=O.nextExpedition(r);A.deepEqual(next,{game:'luminaries',stage:1,review:true,mode:'normal'});s.stars=2;A.equal(O.nextExpedition(r).mode,'expert');Object.assign(s,original);
 let raw=fresh();raw.odyssey.maps.reef[0]={stars:3,best:9900,tries:99,clears:12};let old=O.init(P.init(JSON.parse(JSON.stringify(raw)),M)),row=old.odyssey.maps.reef[0];A.ok(O.stageMode(row,'expert').legacy);A.equal(O.stageMode(row,'expert').bestClear,0);A.equal(O.stageMode(row,'normal').legacy,false);A.equal(O.stageMode(row,'casual').clears,0);let first=settle(old,'reef',1,'expert',300,true);A.equal(first.campaign.modeNew,false);A.ok(first.campaign.modeFirstRecorded);A.equal(O.stageMode(row,'expert').bestClear,300);A.equal(row.best,9900);
 let restored=ArcadeBackup.decode(ArcadeBackup.encode(r,{getItem(){return null}}),M,P,O).record;A.deepEqual(restored.odyssey.maps,r.odyssey.maps);A.equal(restored.odyssey.totalAttempts,attempts);let poison=O.stageHistory({stars:0,modes:{normal:{tries:2,finishes:99,clears:99,best:-1,bestClear:100},extreme:{tries:88,clears:88}}});A.deepEqual(Object.keys(poison),['normal']);A.equal(poison.normal.clears,2);A.equal(poison.normal.finishes,2);A.equal(poison.normal.bestClear,0);
