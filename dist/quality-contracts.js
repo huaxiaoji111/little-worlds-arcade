@@ -84,7 +84,7 @@ const configs={
  museum:[min('收藏资金','币',[8,9,10,11,12,14],v('cash')),min('展品超额评价','点',[10,15,20,25,30,40],x=>x.rating-x.goalRating)],
  market:[min('额外贸易利润','币',[50,55,60,64,70,80],x=>x.wealth-x.startCash-x.goalProfit),max('腐损克制','件',[2,2,2,2,3,1],v('spoiled'))],
  archery:[min('箭入靶心','次',[2,3,4,5,6,7],v('bull')),same('无损箭矢',[1,1,1,1,0,0],v('missed'))],
- shield:[min('中央精准反弹','次',[6,8,10,12,15,18],precision),min('星核保全','%',[75,75,80,85,90,100],x=>ratio(x.hp,x.maxHP))],
+ shield:[min('中央精准反弹','次',[6,8,10,12,14,17],precision),min('星核保全','%',[60,65,65,70,70,75],x=>ratio(x.hp,x.maxHP))],
  echo:[same('无误复奏',zero,v('errors')),same('独立聆听',zero,x=>[4,2,1][x.diff]-x.replay)],
  curl:[min('五分停壶','次',[2,2,3,3,4,4],x=>x.finished.filter(q=>q.points===5).length),min('冰道余壶','枚',[1,1,1,1,2,2],x=>x.limit-x.shots)],
  bridges:[same('独立建桥',zero,x=>[5,3,1][x.diff]-x.hints),min('桥网余步','步',[7,8,9,10,11,12],x=>x.budget-x.moves)],
