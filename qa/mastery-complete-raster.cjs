@@ -10,7 +10,7 @@ const keys=['archery','shield','curl','lander','prism','post','mine','coral','ca
   let c=createCanvas(480,680),ctx=c.getContext('2d');
   for(let s=1;s<=6;s++)for(let mode of ['casual','normal','expert']){
    const g=new ArcadeNew[k]({difficulty:mode,scenario:ArcadeOdyssey.scenario(k,s),sfx(){},end(){},toast(){},tone(){}});
-   const expected='scene-'+k+(s>=3?'-mastery':'')+'.webp';A.equal(g.scene.src,expected);g.scene=await read(g.scene.src);g.art=await read(g.art.src);for(let a of Object.keys(g.sprites))g.sprites[a]=await read(g.sprites[a].src);
+   const expected='scene-'+k+(k==='echo'&&s>=4?'-synergy':s>=3?'-mastery':'')+'.webp';A.equal(g.scene.src,expected);g.scene=await read(g.scene.src);g.art=await read(g.art.src);for(let a of Object.keys(g.sprites))g.sprites[a]=await read(g.sprites[a].src);
    for(let t=0;t<15;t++)g.update(.02);
    g.draw(ctx);A.ok(c.toBuffer('image/png').length>8000);
    if(s>=3)count++;if(s===6&&mode==='expert')out.drawImage(c,(i%4)*480,Math.floor(i/4)*680);
