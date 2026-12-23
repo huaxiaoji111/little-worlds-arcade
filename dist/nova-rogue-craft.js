@@ -4,7 +4,7 @@ const W=480,H=680,PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rng=seed=>{let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}};
 const shuffle=(arr,r)=>{for(let i=arr.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr};
 function box(c,x,y,w,h,r,fill,stroke,lw=1){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
-function txt(c,s,x,y,size=14,color='#f4f6e7',align='left',weight='600'){c.fillStyle=color;c.font=weight+' '+size+'px system-ui, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),x,y)}
+function txt(c,s,x,y,size=14,color='#f4f6e7',align='left',weight='600'){c.fillStyle=color;c.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),x,y)}
 function circle(c,x,y,r,col,stroke,lw=1){c.beginPath();c.arc(x,y,r,0,TAU);if(col){c.fillStyle=col;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
 function poly(c,pts,fill,stroke,lw=1){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
 function line(c,x,y,xx,yy,col,lw=1){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke()}
@@ -28,23 +28,25 @@ function selectControls(){return button('prev','‹ 上一关')+button('next','�
 const RST=[
  {name:'绿荫石门',brief:'钥匙 · 2枚森晶',desc:'取得钥匙，打开石门，携带2枚森晶撤离。',relic:2,enemies:2,traps:0,rune:0,boss:0,turns:155,goal:800,theme:'#b9f0b4',ground:'#284b40',wall:'#30483b'},
  {name:'蘑雾回廊',brief:'毒菇 · 3枚森晶',desc:'穿越毒菇回廊，打开石门，携带3枚森晶撤离。',relic:3,enemies:3,traps:2,rune:0,boss:0,turns:172,goal:1050,theme:'#f2b8e3',ground:'#49415b',wall:'#433d4b'},
- {name:'萤石古井',brief:'符石 · 3枚森晶',desc:'激活符石并开门，收集3枚森晶，抵达古井。',relic:3,enemies:3,traps:3,rune:1,boss:0,turns:180,goal:1250,theme:'#b4dfff',ground:'#244f60',wall:'#354754'},
- {name:'苔藓迷宫',brief:'双符石 · 4枚森晶',desc:'激活2块符石、打开石门，带走4枚森晶。',relic:4,enemies:4,traps:3,rune:2,boss:0,turns:195,goal:1550,theme:'#d1ec8e',ground:'#364e32',wall:'#3b5034'},
- {name:'银叶神殿',brief:'守殿者 · 4枚森晶',desc:'打开石门、激活符石、击败守殿者并带走4枚森晶。',relic:4,enemies:4,traps:4,rune:1,boss:1,turns:206,goal:1750,theme:'#f5daa0',ground:'#4d443c',wall:'#4d473e'},
- {name:'森灵圣窟',brief:'双符石 · 守护灵',desc:'激活2块符石、开门、击败守护灵、带走5枚森晶并撤离。',relic:5,enemies:5,traps:5,rune:2,boss:1,turns:218,goal:2200,theme:'#b6f5e1',ground:'#2c5550',wall:'#274547'}
+ {name:'萤石古井',brief:'侧殿灵印 · 3枚森晶',desc:'激活符石并开门，收集3枚森晶，抵达古井。',relic:3,enemies:3,traps:3,rune:1,boss:0,turns:180,goal:1250,theme:'#b4dfff',ground:'#244f60',wall:'#354754'},
+ {name:'苔藓迷宫',brief:'顺序灵印 · 4枚森晶',desc:'激活2块符石、打开石门，带走4枚森晶。',relic:4,enemies:4,traps:3,rune:2,boss:0,turns:195,goal:1550,theme:'#d1ec8e',ground:'#364e32',wall:'#3b5034'},
+ {name:'银叶神殿',brief:'多座侧殿 · 守殿者',desc:'打开石门、激活符石、击败守殿者并带走4枚森晶。',relic:4,enemies:4,traps:4,rune:1,boss:1,turns:206,goal:1750,theme:'#f5daa0',ground:'#4d443c',wall:'#4d473e'},
+ {name:'森灵圣窟',brief:'灵印仪式 · 守护灵',desc:'激活2块符石、开门、击败守护灵、带走5枚森晶并撤离。',relic:5,enemies:5,traps:5,rune:2,boss:1,turns:218,goal:2200,theme:'#b6f5e1',ground:'#2c5550',wall:'#274547'}
 ];
 const RM={casual:{hp:18,potions:4,light:4,turn:1.22,foe:0,view:3},normal:{hp:15,potions:3,light:3,turn:1,foe:0,view:2},expert:{hp:13,potions:3,light:2,turn:.92,foe:1,view:2}};
 const N=11,DX=20,DY=143,S=40;
 function neighbors(i){return [i%N>0?i-1:-1,i%N<N-1?i+1:-1,i>=N?i-N:-1,i<N*(N-1)?i+N:-1].filter(n=>n>=0)}
 function flood(tiles,start,allow){let q=[start],prev=new Map([[start,-1]]),d=new Map([[start,0]]);for(let p=0;p<q.length;p++){let i=q[p];for(let n of neighbors(i))if(!prev.has(n)&&tiles[n]!==null&&(!allow||allow(n))){q.push(n);prev.set(n,i);d.set(n,d.get(i)+1)}}return {q,prev,d}}
 function backtrack(prev,end){const a=[];if(!prev.has(end))return a;while(end!==-1){a.unshift(end);end=prev.get(end)}return a}
-function maze(R,level,foe){
+const SEALS=[{name:'月',col:'#d6d7ff'},{name:'叶',col:'#bceac3'},{name:'焰',col:'#ffcf8b'},{name:'潮',col:'#8de5ed'}];
+function sealCandidates(tiles,path,gate){let f=flood(tiles,path[0],n=>n!==gate),main=new Set(path);return f.q.filter(n=>!main.has(n)).map(n=>{let route=backtrack(f.prev,n),anchor=route.findLast(i=>main.has(i));return {n,anchor:path.indexOf(anchor),branch:route[route.indexOf(anchor)+1],depth:route.length-route.indexOf(anchor)-1}}).filter(q=>q.depth>=2)}
+function maze(R,level,foe,sealCount=0){
  const start=N+1;let tiles,path,exit;
  // DFS spanning tree; guarantee route long enough for all progression objects.
- for(let attempt=0;attempt<100;attempt++){
+ for(let attempt=0;attempt<500;attempt++){
   tiles=Array(N*N).fill(null);tiles[start]={type:'floor'};let stack=[start];
   while(stack.length){let i=stack[stack.length-1],opts=[[-2,0],[2,0],[0,-2],[0,2]].map(([dx,dy])=>[i%N+dx,Math.floor(i/N)+dy]).filter(([x,y])=>x>0&&x<N-1&&y>0&&y<N-1&&tiles[x+y*N]===null);if(!opts.length){stack.pop();continue}let [x,y]=opts[Math.floor(R()*opts.length)],j=x+y*N;tiles[(j+i)/2]={type:'floor'};tiles[j]={type:'floor'};stack.push(j)}
-  let f=flood(tiles,start);exit=f.q.reduce((max,n)=>f.d.get(n)>f.d.get(max)?n:max,start);path=backtrack(f.prev,exit);if(path.length>=34)break;
+  let f=flood(tiles,start);exit=f.q.reduce((max,n)=>f.d.get(n)>f.d.get(max)?n:max,start);path=backtrack(f.prev,exit);if(path.length>=34&&(!sealCount||sealCandidates(tiles,path,path[Math.floor((path.length-3)*.60)+1]).length>=sealCount))break;
  }
  // Fallback remains connected even if an unlucky short tree occurred.
  let slots=path.slice(1,-1),used=new Set(),take=(fraction)=>{let index=Math.floor((slots.length-1)*fraction),cands=slots.map((i,j)=>[i,Math.abs(index-j)]).filter(([i])=>!used.has(i)).sort((a,b)=>a[1]-b[1]);if(!cands.length)return -1;let i=cands[0][0];used.add(i);return i};
@@ -56,17 +58,22 @@ function maze(R,level,foe){
  for(let j=0;j<level.traps;j++)place(.25+.56*j/Math.max(1,level.traps-1),'trap',{armed:true});
  // Two guaranteed herbal caches on the main trail; side branches reward optional exploration.
  place(.48,'potion');place(.79,'lantern');
- let side=shuffle(tiles.map((t,i)=>t&&!path.includes(i)?i:-1).filter(i=>i>=0),R);
+ let candidates=sealCandidates(tiles,path,gate),seals=[];if(sealCount){if(candidates.length<sealCount)throw Error('No reachable seal chambers');let branches=new Set;for(let k=0;k<sealCount;k++){let pool=candidates.filter(q=>!branches.has(q.branch));if(!pool.length)pool=candidates;pool.sort((a,b)=>b.depth-a.depth||a.anchor-b.anchor);let sample=pool.slice(0,Math.min(pool.length,3)),p=sample[Math.floor(R()*sample.length)];seals.push({i:p.n,anchor:p.anchor,depth:p.depth,branch:p.branch});branches.add(p.branch);candidates=candidates.filter(q=>q.n!==p.n)}
+  // Traversal order is published at the start; tougher chapters have a less direct ritual.
+  seals.sort((a,b)=>a.anchor-b.anchor||a.depth-b.depth);if(foe&&sealCount>=2)seals.reverse();else if(sealCount>=3){const a=seals[1];seals[1]=seals[2];seals[2]=a}
+  let glyphs=shuffle(SEALS.map((_,i)=>i),R);for(let j=0;j<seals.length;j++){let q=seals[j];q.glyph=glyphs[j];tiles[q.i]={type:'seal',glyph:q.glyph}}
+ }
+ let side=shuffle(tiles.map((t,i)=>t&&!path.includes(i)&&t.type!=='seal'?i:-1).filter(i=>i>=0),R);
  side.slice(0,Math.min(5,side.length)).forEach((i,j)=>{tiles[i]={type:j===2?'lantern':j===4?'potion':'coin'}});
  tiles[start]={type:'floor'};tiles[exit]={type:'exit'};
- return {tiles,start,exit,path,key,runes,gate,relics,bosses,enemies};
+ return {tiles,start,exit,path,key,runes,gate,relics,bosses,enemies,seals};
 }
 class Ruins{
  constructor(api){this.api=api;this.difficulty=RM[api.difficulty]?api.difficulty:'normal';this.cfg=RM[this.difficulty];this.scenario=api.scenario&&api.scenario.stage?api.scenario:null;this.selected=this.scenario?clamp(this.scenario.stage-1,0,5):0;this.selecting=!this.scenario;this.image=art('ruins');this.done=false;this.clock=0;this.choose(this.selected)}
- choose(i,seed){if(this.done)return;this.selected=i;this.level=RST[i];let s=seed===undefined?(this.scenario?89173+i*57403:Math.floor(Math.random()*4e9)):seed;this.map=maze(rng(s),this.level,this.cfg.foe);this.tiles=this.map.tiles;this.pos=this.map.start;this.hp=this.cfg.hp;this.potions=this.cfg.potions;this.light=this.cfg.light;this.turnLimit=Math.floor(this.level.turns*this.cfg.turn);this.turns=0;this.score=0;this.keyCount=0;this.opened=0;this.runes=0;this.relics=0;this.kills=0;this.bossKills=0;this.disarmed=0;this.potionUses=0;this.lightUses=0;this.coins=0;this.seen=new Set();this.visited=new Set([this.pos]);this.walk=[];this.walkWait=0;this.pulse=false;this.msg='';this.msgT=0;this.fx=[];this.reveal(this.cfg.view)}
+ choose(i,seed){if(this.done)return;this.selected=i;this.level=RST[i];let s=seed===undefined?(this.scenario?89173+i*57403:Math.floor(Math.random()*4e9)):seed;this.seed=s;this.sealCount=Math.max(0,[0,0,1,2,2,3][i]+(i>=4&&this.difficulty==='expert'?1:0)-(i>=3&&this.difficulty==='casual'?1:0));this.map=maze(rng(s),this.level,this.cfg.foe,this.sealCount);this.seals=0;this.sealHistory=[];this.image=art(i>=2?'scene-ruins-shrine':'ruins');this.tiles=this.map.tiles;this.pos=this.map.start;this.hp=this.cfg.hp;this.potions=this.cfg.potions;this.light=this.cfg.light;this.turnLimit=Math.floor(this.level.turns*this.cfg.turn);if(this.sealCount){let from=this.map.start,walks=0;for(let to of [...this.map.seals.map(q=>q.i),this.map.exit]){walks+=flood(this.tiles,from).d.get(to);from=to}const slack={casual:[0,0,92,85,78,72],normal:[0,0,72,64,56,48],expert:[0,0,62,55,48,42]}[this.difficulty][i];this.turnLimit=Math.min(this.turnLimit,walks+this.level.enemies*2+this.level.boss*5+slack)}this.turns=0;this.score=0;this.keyCount=0;this.opened=0;this.runes=0;this.relics=0;this.kills=0;this.bossKills=0;this.disarmed=0;this.potionUses=0;this.lightUses=0;this.coins=0;this.seen=new Set();this.visited=new Set([this.pos]);this.walk=[];this.walkWait=0;this.pulse=false;this.msg='';this.msgT=0;this.fx=[];this.reveal(this.cfg.view)}
  begin(){if(this.selecting){this.selecting=false;notify(this,'轻点相邻方格前进；发光图标是可拾取物')}}
  reveal(r){let x=this.pos%N,y=Math.floor(this.pos/N);for(let yy=Math.max(0,y-r);yy<=Math.min(N-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(N-1,x+r);xx++)if(Math.abs(x-xx)+Math.abs(y-yy)<=r+1)this.seen.add(xx+yy*N)}
- hud(){if(this.selecting)return [{label:'探险地',value:(this.selected+1)+'/6',color:this.level.theme},{label:'森晶目标',value:this.level.relic},{label:'命灯',value:this.hp},{label:'模式',value:modeName[this.difficulty]}];return [{label:'生命',value:this.hp+'/'+this.cfg.hp,color:'#ffb5ae'},{label:'森晶',value:this.relics+'/'+this.level.relic,color:this.level.theme},{label:'机关',value:(this.runes+this.opened)+'/'+(1+this.level.rune),color:'#e8ca7e'},{label:'步数',value:this.turns+'/'+this.turnLimit,color:this.turns>this.turnLimit*.85?'#ffb5ae':'#aacbc5'}]}
+ hud(){if(this.selecting)return [{label:'探险地',value:(this.selected+1)+'/6',color:this.level.theme},{label:'森晶目标',value:this.level.relic},{label:'命灯',value:this.hp},{label:'模式',value:modeName[this.difficulty]}];return [{label:'生命',value:this.hp+'/'+this.cfg.hp,color:'#ffb5ae'},{label:'森晶',value:this.relics+'/'+this.level.relic,color:this.level.theme},{label:'机关',value:(this.runes+this.opened+this.seals)+'/'+(1+this.level.rune+this.sealCount),color:'#e8ca7e'},{label:'步数',value:this.turns+'/'+this.turnLimit,color:this.turns>this.turnLimit*.85?'#ffb5ae':'#aacbc5'}]}
  control(){if(this.selecting)return selectControls();return button('up','↑')+button('left','←')+button('down','↓')+button('right','→')+button('light','灯火 '+this.light,this.pulse,!this.light)+button('heal','药水 '+this.potions,false,!this.potions||this.hp===this.cfg.hp)}
  update(dt){if(this.done)return;dt=clamp(dt,0,.1);this.clock+=dt;this.msgT=Math.max(0,this.msgT-dt);this.fx=this.fx.filter(o=>(o.t-=dt)>0);if(this.walk.length&&!this.selecting){this.walkWait-=dt;if(this.walkWait<=0){let next=this.walk.shift();if(!this.step(next))this.walk=[];this.walkWait=.11}}}
  actDir(dx,dy){this.walk=[];let x=this.pos%N+dx,y=Math.floor(this.pos/N)+dy;if(x<0||x>=N||y<0||y>=N)return;this.step(x+y*N)}
@@ -76,7 +83,7 @@ class Ruins{
  let f=flood(this.tiles,this.pos,n=>this.visited.has(n)||n===i);let path=backtrack(f.prev,i).slice(1);if(path.length){this.walk=path;this.walkWait=0}else notify(this,'先逐格开辟通道')}
  fxAt(i,label,color){this.fx.push({i,text:label,color,t:.7})}
  turn(){this.turns++;if(this.turns>=this.turnLimit&& !this.done){this.finish(false,'灯火燃尽，尚未抵达归途');return false}return true}
- step(i){if(this.done||this.selecting||!neighbors(this.pos).includes(i)||!this.tiles[i])return false;const t=this.tiles[i];if(t.type==='gate'&&!this.opened){if(this.runes<this.level.rune||!this.keyCount){notify(this,'需要钥匙与全部符文');return false}this.opened=1;this.keyCount--;this.tiles[i]={type:'floor'};this.score+=180;this.fxAt(i,'开门 +180',this.level.theme)}
+ step(i){if(this.done||this.selecting||!neighbors(this.pos).includes(i)||!this.tiles[i])return false;const t=this.tiles[i];if(t.type==='gate'&&!this.opened){if(this.runes<this.level.rune||!this.keyCount||this.seals<this.sealCount){notify(this,this.seals<this.sealCount?'侧殿灵印尚未按顺序点亮':'需要钥匙与全部符文');return false}this.opened=1;this.keyCount--;this.tiles[i]={type:'floor'};this.score+=180;this.fxAt(i,'开门 +180',this.level.theme)}
  if(t.type==='enemy'){
   let dmg=2;if(this.pulse&&this.light){this.light--;this.lightUses++;this.pulse=false;dmg=4;this.fxAt(i,'灯火 -4','#ffdca2')}else this.fxAt(i,'-'+dmg,'#f4c6bb');
   t.hp-=dmg;
@@ -84,6 +91,7 @@ class Ruins{
   this.kills++;if(t.kind==='boss'){this.bossKills++;this.score+=350;this.fxAt(i,'守护灵 +350','#ffd789')}else{this.score+=85;this.fxAt(i,'击退 +85','#d5f1b5')}this.tiles[i]={type:'floor'};notify(this,'击退了'+(t.kind==='boss'?'遗迹守护灵':'幽林怪物'),'collect');
  }else if(t.type==='trap'&&t.armed){if(this.pulse&&this.light){this.light--;this.lightUses++;this.pulse=false;this.disarmed++;this.score+=30;this.fxAt(i,'净化 +30','#b5f1d3');notify(this,'灯火净化了毒蕨','move')}else{this.hp-=2;this.fxAt(i,'毒蕨 -2','#ffb8a6');notify(this,'触发毒蕨，生命 -2','hit');if(this.hp<=0){this.hp=0;this.finish(false,'生命耗尽，未能穿越陷阱');return false}}this.tiles[i]={type:'floor'}}
  else if(t.type==='key'){this.keyCount++;this.score+=100;this.tiles[i]={type:'floor'};this.fxAt(i,'钥匙 +100','#f9ce86');notify(this,'取得古老石门钥匙','collect')}
+ else if(t.type==='seal'){let next=this.map.seals[this.seals];if(next&&next.i===i){this.seals++;this.sealHistory.push(t.glyph);this.score+=85;this.tiles[i]={type:'floor'};this.fxAt(i,'灵印 +85',SEALS[t.glyph].col);notify(this,'点亮 '+SEALS[t.glyph].name+' 印 · '+this.seals+'/'+this.sealCount,'collect')}else{notify(this,'灵印顺序错误，下一枚：'+SEALS[next.glyph].name+' 印');this.fxAt(i,'顺序未到','#f4c1a1')}}
  else if(t.type==='rune'){this.runes++;this.score+=115;this.tiles[i]={type:'floor'};this.fxAt(i,'符文 +115','#abecf0');notify(this,'激活了一块符文','collect')}
  else if(t.type==='relic'){this.relics++;this.score+=190;this.tiles[i]={type:'floor'};this.fxAt(i,'森晶 +190',this.level.theme);notify(this,'收集到森晶 '+this.relics+'/'+this.level.relic,'collect')}
  else if(t.type==='potion'){this.potions++;this.score+=20;this.tiles[i]={type:'floor'};notify(this,'拾取一瓶草药','collect')}
@@ -91,14 +99,14 @@ class Ruins{
  else if(t.type==='coin'){this.coins++;this.score+=45;this.tiles[i]={type:'floor'};this.fxAt(i,'密藏 +45','#ffe6a3')}
  this.pos=i;this.visited.add(i);this.reveal(this.cfg.view);this.turns++;
  if(t.type==='exit'){
-  const win=this.relics>=this.level.relic&&this.opened&&this.runes>=this.level.rune&&this.bossKills>=this.level.boss;
+  const win=this.relics>=this.level.relic&&this.opened&&this.runes>=this.level.rune&&this.seals===this.sealCount&&this.bossKills>=this.level.boss;
   if(win){this.score+=230+this.hp*9+Math.max(0,this.turnLimit-this.turns)*2;this.finish(true);return true}
   notify(this,'归门未亮：缺少机关、森晶或首领目标');this.fxAt(i,'尚未完成','#ffc6a3')
  }
  if(this.turns>=this.turnLimit){this.finish(false,'灯火燃尽，尚未抵达归途');return false}
  return true;
  }
- finish(ok,reason=''){if(this.done)return;this.done=true;this.walk=[];this.api.end(adjustedScore(this),ok?'遗迹解封 · 安然归来':'森语余烬 · '+this.level.name,ok?'森晶与符文归位，归门已经被点亮。':reason||'未完成全部探索目标。',[['森晶',this.relics+'/'+this.level.relic],['机关',(this.opened+this.runes)+'/'+(1+this.level.rune)],['击退怪物',this.kills],['守护灵',this.bossKills],['剩余生命',this.hp],['行动步数',this.turns]],{campaignQualified:!!ok,reason:ok?'':reason||'需要集齐森晶并打开归门'})}
+ finish(ok,reason=''){if(this.done)return;this.done=true;this.walk=[];this.api.end(adjustedScore(this),ok?'遗迹解封 · 安然归来':'森语余烬 · '+this.level.name,ok?'森晶与符文归位，归门已经被点亮。':reason||'未完成全部探索目标。',[['森晶',this.relics+'/'+this.level.relic],['机关',(this.opened+this.runes+this.seals)+'/'+(1+this.level.rune+this.sealCount)],['灵印',this.seals+'/'+this.sealCount],['击退怪物',this.kills],['守护灵',this.bossKills],['剩余生命',this.hp],['行动步数',this.turns]],{campaignQualified:!!ok,reason:ok?'':reason||'需要集齐森晶并打开归门'})}
  drawTile(c,t,x,y,i){
  const seen=this.seen.has(i),adj=neighbors(this.pos).includes(i);
  if(!seen){box(c,x+1,y+1,S-2,S-2,3,'#121c22','#31404435');if((i%3)===0)circle(c,x+26,y+14,2,'#5f87812a');return}
@@ -109,6 +117,7 @@ class Ruins{
  if(t.type==='relic')gem(c,x,y,12,this.level.theme);
  if(t.type==='key'){circle(c,x-6,y-5,6,null,'#f7d379',3);line(c,x-2,y,x+12,y+9,'#f7d379',3);line(c,x+7,y+5,x+11,y,'#f7d379',2.8)}
  if(t.type==='rune'){poly(c,[[x-10,y+10],[x,y-12],[x+10,y+10]],'#82d9d940','#bde9f6',1.4);txt(c,'✧',x,y+3,15,'#eaffff','center')}
+ if(t.type==='seal'){let g=SEALS[t.glyph];circle(c,x,y,14,'#263b45',g.col,2);txt(c,g.name,x,y,16,g.col,'center','800');circle(c,x,y,17,null,g.col+'66',1.3)}
  if(t.type==='gate'){box(c,x-14,y-15,28,30,5,'#604c39','#e2c694',2);for(let j=-7;j<=7;j+=7)line(c,x+j,y-13,x+j,y+13,'#ad9066',2);circle(c,x+5,y,3,'#f9ce86')}
  if(t.type==='trap'){for(let j=0;j<5;j++){let q=j*TAU/5;poly(c,[[x,y],[x+Math.cos(q-.25)*9,y+Math.sin(q-.25)*9],[x+Math.cos(q)*16,y+Math.sin(q)*16]],'#cb849d','#f2b8e24d')}circle(c,x,y,4,'#f1b0cf')}
  if(t.type==='enemy'){const col=t.kind==='boss'?'#dfa16c':t.kind==='spore'?'#dd9cb7':t.kind==='stone'?'#b4c2c4':'#95c891';circle(c,x,y-1,t.kind==='boss'?15:12,'#172b29','#cde4af75');circle(c,x,y-1,t.kind==='boss'?11:9,col);circle(c,x-4,y-3,2,'#1b3027');circle(c,x+4,y-3,2,'#1b3027');if(t.kind==='boss'){poly(c,[[x-12,y-9],[x-14,y-17],[x-4,y-11]],'#eacb9c');poly(c,[[x+12,y-9],[x+14,y-17],[x+4,y-11]],'#eacb9c')}box(c,x-12,y+13,24,3,1,'#0d2426');box(c,x-12,y+13,24*clamp(t.hp/t.max,0,1),3,1,'#f5b0ac')}
@@ -117,11 +126,11 @@ class Ruins{
  if(t.type==='coin'){circle(c,x,y,9,'#d3a04d','#ffdc94',1.5);txt(c,'✦',x,y,12,'#fff4bf','center')}
  if(this.pos===i){c.save();circle(c,x,y,16,this.pulse?'#ffe8ab60':'#d0ffdc35');circle(c,x,y,13,'#e4eed9','#fbfff0',1.4);poly(c,[[x-11,y-2],[x-10,y-14],[x-1,y-7]],'#e0a76b','#fff0bf');poly(c,[[x+11,y-2],[x+10,y-14],[x+1,y-7]],'#e0a76b','#fff0bf');circle(c,x-4,y-1,2,'#394d46');circle(c,x+4,y-1,2,'#394d46');poly(c,[[x-4,y+5],[x+4,y+5],[x,y+9]],'#cf9b82');c.restore()}
  }
- draw(c){bg(c,this.image,'#2e483d','#13272b',.23);box(c,20,18,440,99,15,'#172d2ce9','#c0e8bd48');txt(c,'森语遗迹 · '+this.level.name,36,42,22,this.level.theme);txt(c,this.selecting?'选一处遗迹，踏入迷雾':('森晶 '+this.relics+'/'+this.level.relic+'   符文 '+this.runes+'/'+this.level.rune+'   石门 '+(this.opened?'已开':'未开')+'   '+(this.level.boss?'守护灵 '+this.bossKills+'/1':'')),36,69,13,'#dfead5');txt(c,'积分 '+adjustedScore(this),442,42,13,'#f2d7a0','right');box(c,36,91,408,8,4,'#29483e');box(c,36,91,408*clamp(1-this.turns/this.turnLimit,0,1),8,4,this.level.theme);
+ draw(c){bg(c,this.image,'#2e483d','#13272b',.23);box(c,20,18,440,99,15,'#172d2ce9','#c0e8bd48');txt(c,'森语遗迹 · '+this.level.name,36,42,22,this.level.theme);txt(c,this.selecting?'选一处遗迹，踏入迷雾':('森晶 '+this.relics+'/'+this.level.relic+'   符文 '+this.runes+'/'+this.level.rune+'   石门 '+(this.opened?'已开':'未开')+'   '+(this.level.boss?'守护灵 '+this.bossKills+'/1':'')),36,69,13,'#dfead5');txt(c,'积分 '+adjustedScore(this),442,42,13,'#f2d7a0','right');box(c,36,91,408,8,4,'#29483e');box(c,36,91,408*clamp(1-this.turns/this.turnLimit,0,1),8,4,this.level.theme);if(!this.selecting&&this.sealCount){txt(c,'侧殿灵印顺序',23,122,11,'#e7f2d4');for(let j=0;j<this.map.seals.length;j++){let g=SEALS[this.map.seals[j].glyph],x=116+j*70;box(c,x,108,65,22,5,j<this.seals?'#3c6350':'#243c3c',g.col);txt(c,(j<this.seals?'✓ ':j===this.seals?'→ ':'')+g.name+'印',x+32,119,12,g.col,'center','800')}}
  if(this.selecting){menu(c,this,RST,'选择遗迹','随机迷宫 · 真实机关 · 收集森晶',this.level.theme,'探索');return}
  box(c,10,132,N*S+20,460,13,'#132727ed','#d5e5b549');for(let i=0;i<this.tiles.length;i++)this.drawTile(c,this.tiles[i],DX+(i%N)*S,DY+Math.floor(i/N)*S,i);
  for(const fx of this.fx){let x=DX+(fx.i%N+.5)*S,y=DY+(Math.floor(fx.i/N)+.5)*S-(.7-fx.t)*24;c.save();c.globalAlpha=clamp(fx.t*2,0,1);txt(c,fx.text,x,y,11,fx.color,'center');c.restore()}
- box(c,25,602,430,59,13,'#193430ec','#c4e5c340');txt(c,this.msgT>0?this.msg:'先寻钥与符文，再收晶石并离开归门',240,623,12,this.msgT>0?'#f9e1ac':'#c5dece','center');txt(c,'灯火净化陷阱 / 灼伤怪物 · 药水回复 6 点生命',240,646,11,'#9bbfb1','center');
+ box(c,25,602,430,59,13,'#193430ec','#c4e5c340');txt(c,this.msgT>0?this.msg:this.sealCount?'按上方顺序探索侧殿灵印，再开石门':'先寻钥与符文，再收晶石并离开归门',240,623,12,this.msgT>0?'#f9e1ac':'#c5dece','center');txt(c,'灯火净化陷阱 / 灼伤怪物 · 药水回复 6 点生命',240,646,11,'#9bbfb1','center');
  }
 }
 
@@ -198,5 +207,5 @@ class GardenLife{
  }
 }
 const api=g.ArcadeNew||(g.ArcadeNew={});api.ruins=Ruins;api.gardenlife=GardenLife;
-if(typeof module!=='undefined'&&module.exports)module.exports={Ruins,GardenLife,RST,FT,CROPS,RM,FM,maze,neighbors,flood,backtrack};
+if(typeof module!=='undefined'&&module.exports)module.exports={Ruins,GardenLife,RST,FT,CROPS,RM,FM,maze,neighbors,flood,backtrack,sealCandidates,SEALS};
 })(typeof window!=='undefined'?window:globalThis);

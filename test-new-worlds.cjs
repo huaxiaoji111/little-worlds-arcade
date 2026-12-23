@@ -32,6 +32,7 @@ for(let difficulty of ['casual','normal','expert']){
     let index=layouts[id];if(!f.tiles[index].kind&&f.cash>=cost[id]&&f.neighbors(index).some(n=>f.network().has(n))){assert(f.place(index,id))}
    }
    if(stage>=5&&f.tiles[17].kind==='solar'&&f.tiles[17].level===1&&f.tiles[18].kind==='terminal'&&f.cash>=19)f.upgrade(17)
+   if(f.freight){let o=f.orders.find(o=>!o.done&&!o.missed);f.action('freight');f.pointer('down',240,132+o.id*62+25);assert.equal(f.selectedFreight,o.id)}
    f.advance();
    assert.ok(Object.values(f.inventory).every(x=>x>=0&&x<=f.capacity()))
    assert.ok(f.cash>=0);assert.ok(f.watt<=f.power(f.turn))
