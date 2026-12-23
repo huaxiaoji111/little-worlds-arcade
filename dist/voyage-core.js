@@ -14,7 +14,7 @@ const ROUTES=[
  ['eclipse','蚀星天境','voyage-region5','深空乱流，最强守门灵','jelly','manta','phoenix']
 ].map((v,i)=>({id:v[0],name:v[1],art:v[2],desc:v[3],enemies:[v[4],v[5]],boss:v[6],index:i}));
 const ROUTE=Object.fromEntries(ROUTES.map(v=>[v.id,v]));
-const MODES={casual:{name:'悠游',hull:6,damage:-1,health:-2,score:0.8},normal:{name:'领航',hull:0,damage:0,health:0,score:1},expert:{name:'深空',hull:-4,damage:3,health:7,score:1.4}};
+const MODES={casual:{name:'轻松',hull:6,damage:-1,health:-2,score:0.8},normal:{name:'标准',hull:0,damage:0,health:0,score:1},expert:{name:'专家',hull:-4,damage:3,health:7,score:1.4}};
 const CREW=[
  {id:'fox',name:'绒尾领航员',art:'voyage-crew0',desc:'每回合第 1 张变轨卡额外 1 点能量，初始卡组带冲刺',deck:['dash','pulse'],unlock:0},
  {id:'rabbit',name:'铜耳修理师',art:'voyage-crew1',desc:'初始船体 +4，带急修与护舷',deck:['repair','ward'],unlock:0},

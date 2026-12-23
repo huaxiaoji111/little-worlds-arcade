@@ -43,7 +43,7 @@ class Crystal{
   this.api=api;this.difficulty=difficultyOf(api);this.scenario=api&&api.scenario;let s=Number(this.scenario&&this.scenario.stage);this.campaign=Number.isInteger(s)&&s>=1&&s<=6;this.selecting=!this.campaign;this.techOpen=false;this.records=loadRecords('crystal');this.stars=Array.from({length:54},()=>[rnd(0,W),rnd(0,H),rnd(.5,1.6),rnd(0,Math.PI*2)]);this.setup(this.campaign?s-1:0);
  }
  setup(idx){
-  this.worldIndex=clamp(idx,0,WORLDS.length-1);this.world=WORLDS[this.worldIndex];this.n=this.world.n;this.cell=420/this.n;this.board=Array(this.n*this.n).fill(0);this.rocks={};this.runestones={};this.score=0;this.stage=1;this.turns=0;this.merges=0;this.maxTier=1;this.bestChain=0;this.chain=0;
+  this.quickRng=this.scenario?.quickPlay?this.scenario.seed>>>0:null;this.worldIndex=clamp(idx,0,WORLDS.length-1);this.world=WORLDS[this.worldIndex];this.n=this.world.n;this.cell=420/this.n;this.board=Array(this.n*this.n).fill(0);this.rocks={};this.runestones={};this.score=0;this.stage=1;this.turns=0;this.merges=0;this.maxTier=1;this.bestChain=0;this.chain=0;
   this.tools=this.difficulty==='casual'?{swap:3,hammer:3,undo:2}:this.difficulty==='expert'?{swap:1,hammer:1,undo:1}:{swap:2,hammer:2,undo:1};this.orders=0;this.contractTier=this.difficulty==='expert'?3:2;this.contractQty=this.world.pairs?2:1;this.energy=0;this.resonances=0;this.mode='place';this.active=Math.floor(this.board.length/2);this.t=0;this.flash=0;this.banner='';this.bannerT=0;this.parts=[];this.rings=[];this.floats=[];this.dead=0;this.ended=false;this.snapshot=null;this.dust=2;this.tech=[0,0,0];this.rocksCleared=0;this.runeHits=0;this.storms=0;this.goalReached=false;
   for(let [r,c,v] of this.world.rocks){let i=r*this.n+c;this.rocks[i]=Math.max(1,v+(this.difficulty==='expert'&&v>1?1:0));this.board[i]=-1}
   let seeds=[[1,1,1],[1,2,1],[this.n-2,1,2],[this.n-1,1,2],[this.n-2,this.n-2,1]];
@@ -57,7 +57,8 @@ class Crystal{
  }
  pick(i){if(!this.selecting)return;this.setup((i+WORLDS.length)%WORLDS.length);this.api.sfx('move')}
  startWorld(){if(!this.selecting)return;this.selecting=false;this.api.sfx('start');this.api.toast('开启 '+this.world.name)}
- nextGem(){let u=Math.random(),s=this.stage;let a=this.difficulty==='casual'?.64:this.difficulty==='expert'?.38:.52,b=this.difficulty==='casual'?.94:this.difficulty==='expert'?.76:.86;return u<a?1:u<b?2:u<.975?3:Math.min(5,2+Math.floor(s/2))}
+ roll(){if(this.quickRng===null)return Math.random();this.quickRng=(Math.imul(this.quickRng,1664525)+1013904223)>>>0;return this.quickRng/4294967296}
+ nextGem(){let u=this.roll(),s=this.stage;let a=this.difficulty==='casual'?.64:this.difficulty==='expert'?.38:.52,b=this.difficulty==='casual'?.94:this.difficulty==='expert'?.76:.86;return u<a?1:u<b?2:u<.975?3:Math.min(5,2+Math.floor(s/2))}
  contractCount(){return this.board.filter(v=>v===this.contractTier).length}
  canDeliver(){return this.contractCount()>=this.contractQty}
  canResonate(){return this.energy>=100&&this.board.some(v=>v>0&&v<=2||v===-1)}
@@ -98,7 +99,7 @@ class Crystal{
  neighbors(i){const x=i%this.n,y=Math.floor(i/this.n),out=[];if(x)out.push(i-1);if(x<this.n-1)out.push(i+1);if(y)out.push(i-this.n);if(y<this.n-1)out.push(i+this.n);return out}
  group(i){let t=this.board[i];if(t<=0)return [];let seen=new Set([i]),q=[i];for(let j=0;j<q.length;j++)for(let k of this.neighbors(q[j]))if(this.board[k]===t&&!seen.has(k)){seen.add(k);q.push(k)}return q}
  snapshotNow(){this.snapshot={board:this.board.slice(),rocks:{...this.rocks},runestones:{...this.runestones},queue:this.queue.slice(),score:this.score,stage:this.stage,stageTarget:this.stageTarget,turns:this.turns,merges:this.merges,maxTier:this.maxTier,bestChain:this.bestChain,chain:this.chain,orders:this.orders,contractTier:this.contractTier,contractQty:this.contractQty,energy:this.energy,resonances:this.resonances,dust:this.dust,tech:[...this.tech],rocksCleared:this.rocksCleared,runeHits:this.runeHits,storms:this.storms,goalReached:this.goalReached,tools:{...this.tools}}}
- triggerStorm(i){if(!this.world.storm||this.turns%this.world.storm!==0)return;let empty=this.board.map((v,k)=>!v&&!(k in this.runestones)?k:-1).filter(k=>k!==-1);if(empty.length<=2)return;let k=empty[Math.floor(Math.random()*empty.length)];this.board[k]=-1;this.rocks[k]=this.difficulty==='expert'?2:1;this.storms++;this.rings.push({i:k,t:0,c:'#e6adff'});this.api.toast('结晶风暴：熔炉中凝成冰岩！');if(this.bannerT<.5){this.banner='风暴降临 · 邻接合成可碎岩';this.bannerT=2}}
+ triggerStorm(i){if(!this.world.storm||this.turns%this.world.storm!==0)return;let empty=this.board.map((v,k)=>!v&&!(k in this.runestones)?k:-1).filter(k=>k!==-1);if(empty.length<=2)return;let k=empty[Math.floor(this.roll()*empty.length)];this.board[k]=-1;this.rocks[k]=this.difficulty==='expert'?2:1;this.storms++;this.rings.push({i:k,t:0,c:'#e6adff'});this.api.toast('结晶风暴：熔炉中凝成冰岩！');if(this.bannerT<.5){this.banner='风暴降临 · 邻接合成可碎岩';this.bannerT=2}}
  use(i){if(!Number.isInteger(i)||i<0||i>=this.board.length||this.selecting||this.techOpen||this.ended)return;
   if(this.mode==='resonate'){this.resonate(i);return}
   if(this.mode==='hammer'){if(!this.board[i]){this.api.toast('这里没有晶体');return}if(this.tools.hammer<=0){this.mode='place';return}this.snapshotNow();let t=this.board[i];this.tools.hammer--;if(t<0)this.breakRock(i,2);else{this.board[i]=0;this.burst(i,gemInfo(t)[1],18)}this.mode='place';this.dead=0;this.api.sfx('hit');this.banner='碎晶成功';this.bannerT=1.1;this.advance();return}

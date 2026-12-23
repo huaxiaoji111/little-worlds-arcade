@@ -2,7 +2,7 @@
 (function(g){
 'use strict';
 const M=g.MoonGrove,$=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let api,dlg,body,tab='garden',region={garden:'marsh',defense:'marsh'},mode={garden:'normal',defense:'normal'},seedText={garden:'',defense:'',channel:''},selected=-1,msg='',result=null,pending=null,reverse=false,size=5,frameData=null,frameIndex=-1,timer=null,preview=null;
+let api,dlg,body,tab='garden',region={garden:'marsh',defense:'marsh'},mode={garden:'normal',defense:'normal',channel:'normal'},seedText={garden:'',defense:'',channel:''},selected=-1,msg='',result=null,pending=null,reverse=false,frameData=null,frameIndex=-1,timer=null,preview=null;
 const rec=()=>api.get().moon,art=k=>api.artCSS(k),sp=(type,i,label='')=>'<span class="mn-sprite" style="--mn-art:'+art('sprite-moon-'+type+i)+'" '+(label?'role="img" aria-label="'+esc(label)+'"':'aria-hidden="true"')+'></span>';
 const btn=(op,label,val='',disable=false,cls='',aria='')=>'<button type="button" class="mn-btn '+cls+'" data-mn="'+op+'" data-val="'+esc(val)+'"'+(disable?' disabled':'')+(aria?' aria-label="'+esc(aria)+'"':'')+'>'+label+'</button>';
 const pan=(title,html,cls='')=>'<section class="mn-panel '+cls+'"><h3>'+title+'</h3>'+html+'</section>';
@@ -58,7 +58,7 @@ function defensePanel(s){let plan=M.wavePlan(s),counts={};for(let e of plan)coun
 const canalShape=m=>'<span class="mn-pipe '+(m===15?'four':'')+'"><i class="hub"></i>'+[0,1,2,3].filter(d=>m&(1<<d)).map(d=>'<i class="arm a'+d+'"></i>').join('')+'</span>';
 function channelSelector(){let r=rec(),daily=r.daily[today()]?.channel?.stars||0;return hero('moon-zone6','月渠织网','旋转石渠，使每条接口无泄漏，并连通所有石块。锁定石块不可转动。',sp('relic',4))+
  pan('正式章节','<div class="mn-chapters">'+r.chapters.map((x,i)=>btn('chapter','<b>'+String(i+1).padStart(2,'0')+'</b><small>'+(4+Math.floor(i/6))+'×'+(4+Math.floor(i/6))+'</small>'+stars(x.stars),i+1,!M.chapterOpen(r,i+1),'chapter')).join('')+'</div>')+
- pan('自由水脉','<div class="mn-inline">'+[4,5,6,7].map(n=>btn('size',n+'×'+n,n,false,size===n?'selected':'')).join('')+'</div>'+seedField('channel')+btn('free','生成新水脉','',false,'primary wide')+'<p class="mn-help">每张棋盘由随机生成的连通网络打乱方向得到，存在至少一个解。自由挑战不重复发放徽记。</p>')+
+ pan('自由水脉','<div class="mn-inline">'+Object.entries(ArcadeQuickPlay.names).map(([id,label])=>btn('mode',label,id,false,mode.channel===id?'selected':'')).join('')+'</div>'+seedField('channel')+btn('free','生成新水脉','',false,'primary wide')+'<p class="mn-help">每张棋盘由随机生成的连通网络打乱方向得到，存在至少一个解。自由挑战不重复发放徽记。</p>')+
  pan('每日固定水脉','<p class="mn-help">'+today()+' · 固定 5×5 水脉 · '+(daily?'已获 '+daily+' 星':'尚未通关')+'</p>'+btn('daily','每日织网','',false,'wide'))}
 function channelPanel(s){let v=M.channelMeasure(s),on=new Set(v.cells);return hero('moon-zone6',(s.spec.chapter?'章节 '+s.spec.chapter:s.spec.daily?'每日水脉':'自由水脉')+' · '+s.spec.size+'×'+s.spec.size,'将所有管道接通，边界不能泄漏。明亮水脉表示已连接到水源。种子 '+s.spec.seed)+
  stats([['已连通',v.lit+'/'+s.board.length,0],['泄漏接口',v.leaks,5],['转动次数',s.moves,4],['可用提示',3-s.hints,7]])+
@@ -79,11 +79,11 @@ function invoke(a){pending=null;let r=rec(),s=M.replay(tab,r.active[tab]);if(!s)
  let x=M.operate(r,tab,a);if(!x){msg='当前不能执行这个操作';render();return}preview=null;msg=x.state.last&&typeof x.state.last==='string'?x.state.last:x.done?'挑战结束':tab==='defense'&&a[0]==='wave'?'波次已结算':'已保存';api.save();api.sfx?.(x.done&&x.stars?'win':'move');if(x.done){result=x;selected=-1;render(true)}else render(tab==='defense'&&a[0]==='wave');
 }
 function act(op,val){let r=rec();if(op==='tab'){stop();tab=tabs.some(x=>x[0]===val)?val:tab;msg='';result=pending=preview=frameData=null;selected=-1;render(true);return}if(op==='region'&&M.unlocked(r,tab,val))region[tab]=val;
- else if(op==='mode'&&M.MODES[val])mode[tab]=val;else if(op==='size')size=Number(val);else if(op==='cell'||op==='dcell'){selected=Number(val);msg='';render();return}
+ else if(op==='mode'&&M.MODES[val])mode[tab]=val;else if(op==='cell'||op==='dcell'){selected=Number(val);msg='';render();return}
  else if(op==='direction')reverse=!reverse;
  else if(op==='rotate'){invoke([reverse?'reverse':'rotate',Number(val)]);return}
  else if(op==='action'){try{invoke(JSON.parse(val))}catch(_){msg='操作无效';render()}return}
- else if(['start','daily','chapter','free'].includes(op)){stop();let raw=String(seedText[tab]||'').trim(),seed=raw?Number(raw):fresh();if(['start','free'].includes(op)&&raw&&(!/^\d{1,10}$/.test(raw)||seed>0xffffffff)){msg='种子必须为 0 至 4294967295 的整数';render();return}let opts=op==='daily'?{daily:today()}:tab==='channel'?op==='chapter'?{chapter:Number(val)}:{size,seed}:{region:region[tab],mode:mode[tab],seed};if(M.start(r,tab,opts)){selected=-1;msg='挑战开始';result=pending=preview=frameData=null;api.save();render(true);return}else msg='尚未解锁或已有活动挑战'}
+ else if(['start','daily','chapter','free'].includes(op)){stop();let raw=String(seedText[tab]||'').trim(),seed=raw?Number(raw):fresh();if(['start','free'].includes(op)&&raw&&(!/^\d{1,10}$/.test(raw)||seed>0xffffffff)){msg='种子必须为 0 至 4294967295 的整数';render();return}let opts=op==='daily'?{daily:today()}:tab==='channel'?op==='chapter'?{chapter:Number(val)}:{size:ArcadeQuickPlay.puzzleSize(mode.channel),seed}:{region:region[tab],mode:mode[tab],seed};if(M.start(r,tab,opts)){selected=-1;msg='挑战开始';result=pending=preview=frameData=null;api.save();render(true);return}else msg='尚未解锁或已有活动挑战'}
  else if(op==='preview'){let s=M.replay(tab,r.active[tab]);if(s)preview=M.simulate(s)}
  else if(op==='end'){let s=M.replay(tab,r.active[tab]);if(s?.ap>0)pending={label:'还剩 '+s.ap+' 行动。确认结束今日？',action:['end']};else{invoke(['end']);return}}
  else if(op==='wave'){invoke(['wave']);return}
