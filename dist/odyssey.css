@@ -9,3 +9,6 @@
 .quality-contract-strip span{padding:2px 7px;border:1px solid #c0ceda45;border-radius:7px;background:#182c42a8;color:#c6dbed}
 .quality-contract-strip span.met{background:#173b32;color:#c5f8d4;border-color:#92d3b070}
 .quality-medal{color:#e9c790!important}
+
+.stage-mode-history{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.stage-mode-chip{font-size:11px;padding:3px 7px;border:1px solid #8495af50;border-radius:8px;color:#a5b5c4;background:#152438bf;white-space:nowrap}.stage-mode-chip.achieved.casual{background:#234d46;color:#ccffdb;border-color:#9ce4bd77}.stage-mode-chip.achieved.normal{background:#29425b;color:#cbe8ff;border-color:#9dc5f777}.stage-mode-chip.achieved.expert{background:#51422b;color:#ffdfa0;border-color:#d9b96a99}.world-mode-summary{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.world-mode-summary span{background:#142336b8;color:#e2eaf9;border:1px solid #9cc1f14b;border-radius:9px;padding:5px 8px;font-size:12px}
+.campaign-result{background-image:linear-gradient(90deg,#162d3df8,#142635db),var(--campaign-lodge-art);background-size:cover;background-position:center}.campaign-result.fail{background-image:linear-gradient(90deg,#392532f5,#282536e8),var(--campaign-lodge-art)}.campaign-mode-result{background:#263e50b8;color:#d6f4ff;border:1px solid #a1d3ff50;border-radius:8px;font-weight:750;font-size:12px;padding:6px;margin-top:6px}

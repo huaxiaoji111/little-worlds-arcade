@@ -69,12 +69,18 @@ const TRAILS=[
 ];
 function trails(r){return TRAILS.map(t=>{let stages=t.stages.map(([game,stage,need])=>{const stars=r.odyssey.maps[game]?.[stage-1]?.stars||0;return {game,stage,need,stars,complete:stars>=need,unlocked:unlocked(r,game,stage)}});let progress=stages.filter(s=>s.complete).length;return {...t,stages,progress,total:stages.length,done:progress===stages.length,claimed:r.odyssey.trailClaims?.[t.id]===true}})}
 // Resume the most recent unfinished campaign, otherwise start an unvisited world.
-function nextExpedition(r){const recent=(r.profile.history||[]).filter(h=>h.scenario&&KEYS.includes(h.game)).map(h=>h.game);const ordered=[...new Set([...recent,...Object.keys(g.PromenadeSpec||{}),...KEYS])];for(const game of ordered){let i=r.odyssey.maps[game]?.findIndex(s=>!s.stars);if(i>=0&&unlocked(r,game,i+1))return {game,stage:i+1}}return null}
+const STAGE_MODES=['casual','normal','expert'];
+function stageHistory(s){let rows={};for(let mode of STAGE_MODES){let x=s?.modes?.[mode];if(!x||typeof x!=='object')continue;let safe=n=>Math.min(1000000000,num(n)),tries=safe(x.tries),clears=Math.min(tries,safe(x.clears)),finishes=Math.max(clears,Math.min(tries,safe(x.finishes))),best=safe(x.best),bestClear=clears?Math.min(best,safe(x.bestClear)):0,legacy=x.legacy===true;if(tries||clears||best||legacy)rows[mode]={tries,finishes,clears,best,bestClear,legacy}}
+ // Old star counts prove the highest cleared difficulty, not three separate runs or exact scores.
+ let known=STAGE_MODES[Math.min(3,num(s?.stars))-1];if(known&&!rows[known]?.clears){let old=rows[known]||{tries:0,finishes:0,clears:0,best:0,bestClear:0,legacy:false};rows[known]={...old,legacy:true}}return rows}
+function stageMode(s,mode){return stageHistory(s)[mode]||{tries:0,finishes:0,clears:0,best:0,bestClear:0,legacy:false}}
+function modeSummary(r,k){let rows=k?r.odyssey.maps[k]:KEYS.flatMap(id=>r.odyssey.maps[id]);let result={};for(let mode of STAGE_MODES)result[mode]=rows.filter(s=>{let row=stageMode(s,mode);return row.clears>0||row.legacy}).length;return result}
+function nextExpedition(r){const recent=(r.profile.history||[]).filter(h=>h.scenario&&KEYS.includes(h.game)).map(h=>h.game);const ordered=[...new Set([...recent,...Object.keys(g.PromenadeSpec||{}),...KEYS])];for(const game of ordered){let i=r.odyssey.maps[game]?.findIndex(s=>!s.stars);if(i>=0&&unlocked(r,game,i+1))return {game,stage:i+1}}for(const game of ordered){let i=r.odyssey.maps[game]?.findIndex(s=>s.stars>0&&s.stars<3);if(i>=0)return {game,stage:i+1,review:true,mode:STAGE_MODES[r.odyssey.maps[game][i].stars]}}return null}
 function claimTrail(r,id){let t=trails(r).find(t=>t.id===id);if(!t||!t.done||t.claimed)return {ok:false,reason:t?.claimed?'星路奖励已经领取':'星路目标尚未全部完成'};let prev=g.ArcadeProgress.level(r.profile.xp).lv;r.odyssey.trailClaims[id]=true;r.profile.xp+=t.xp;r.profile.coins+=t.coins;r.profile.earned+=t.coins;return {ok:true,xp:t.xp,coins:t.coins,level:g.ArcadeProgress.level(r.profile.xp).lv>prev};}
 function init(r){
  const old=r.odyssey&&typeof r.odyssey==='object'?r.odyssey:{};
  let o={maps:{},weeks:old.weeks&&typeof old.weeks==='object'?old.weeks:{},opened:old.opened&&typeof old.opened==='object'?old.opened:{},totalAttempts:num(old.totalAttempts),trailClaims:Object.fromEntries(TRAILS.filter(t=>old.trailClaims?.[t.id]===true).map(t=>[t.id,true]))};
- for(const k of KEYS){let src=old.maps&&old.maps[k];o.maps[k]=Array.from({length:6},(_,i)=>{let s=src&&src[i]||{};return {stars:Math.min(3,num(s.stars)),best:num(s.best),tries:num(s.tries),clears:num(s.clears),...(g.QualityContracts?.keys.includes(k)&&g.QualityContracts.mask(s.contracts,num(s.stars))?{contracts:s.contracts}:{})}})}
+ for(const k of KEYS){let src=old.maps&&old.maps[k];o.maps[k]=Array.from({length:6},(_,i)=>{let s=src&&src[i]||{};return {stars:Math.min(3,num(s.stars)),best:num(s.best),tries:num(s.tries),clears:num(s.clears),modes:stageHistory(s),...(g.QualityContracts?.keys.includes(k)&&g.QualityContracts.mask(s.contracts,num(s.stars))?{contracts:s.contracts}:{})}})}
  r.odyssey=o;return r
 }
 // Additional rule explanations match the enforced wave-five mechanics, not score inflation.
@@ -122,7 +128,7 @@ function relics(r,k){
  {name:w.relics[2],desc:'通关全部六项且熟练度 Lv.3',got:s.clear===6&&m>=90,icon:'✦'}]
 }
 function relicCount(r){return KEYS.reduce((n,k)=>n+relics(r,k).filter(x=>x.got).length,0)}
-function start(r,k,sc){if(sc&&unlocked(r,k,sc.stage)){r.odyssey.maps[k][sc.stage-1].tries++;r.odyssey.totalAttempts++}}
+function start(r,k,sc,mode){if(sc&&unlocked(r,k,sc.stage)){let s=r.odyssey.maps[k][sc.stage-1];s.tries++;r.odyssey.totalAttempts++;if(STAGE_MODES.includes(mode)){s.modes=stageHistory(s);let x=s.modes[mode]||(s.modes[mode]=stageMode(s,mode));x.tries++}}}
 function complete(r,k,sc,score,mode,date,base,qualification={}){
  let P=g.ArcadeProgress,w=week(r,date),out={...base,finished:[...(base.finished||[])],campaign:null};
  let priorLevel=P.level(r.profile.xp).lv;
@@ -130,10 +136,12 @@ function complete(r,k,sc,score,mode,date,base,qualification={}){
  if(base.qual&&!w.games.includes(k))w.games.push(k);
  if(sc&&unlocked(r,k,sc.stage)){
   const s=r.odyssey.maps[k][sc.stage-1],old=s.stars,passed=score>=sc.goal&&qualification.campaignQualified===true,earned=passed?({casual:1,normal:2,expert:3}[mode]||1):0;
-  s.best=Math.max(s.best,num(score));s.stars=Math.max(old,earned);
+  s.best=Math.max(s.best,num(score));let key=STAGE_MODES.includes(mode)?mode:'casual';s.modes=stageHistory(s);let row=s.modes[key]||(s.modes[key]=stageMode(s,key)),prior=row.bestClear,wasCleared=row.clears>0||row.legacy;
+  // Compatibility callers without a mode in start still produce one valid completed attempt.
+  if(row.tries<=row.finishes)row.tries=row.finishes+1;row.finishes++;row.best=Math.max(row.best,num(score));if(passed){row.clears++;row.bestClear=Math.max(row.bestClear,num(score));row.legacy=false}s.stars=Math.max(old,earned);
   let id=k+':'+sc.stage,extra=s.stars-old;
   if(passed){if(g.QualityContracts){let medals=g.QualityContracts.award(s,k,sc.stage,qualification.contractState,true,mode);out.finished.push(...medals.map(m=>'专精徽章 · '+m))}s.clears++;if(!w.clears.includes(id))w.clears.push(id);if(earned===3&&!w.gold.includes(id))w.gold.push(id);if(!old){add(28+sc.stage*8,18+sc.stage*5);out.finished.push('远征首通 · '+sc.name)}if(extra){add(extra*10,extra*6);out.finished.push('远征新星章 ×'+extra)}}
-  out.campaign={passed,earned,best:s.stars,stage:sc.stage,goal:sc.goal,score,bestScore:s.best,reason:passed?'':qualification.campaignQualified!==true?(qualification.reason||'尚未完成本关玩法目标；仅有足够分数不能通关'):'本次分数未达到要求'};
+  out.campaign={passed,earned,best:s.stars,stage:sc.stage,goal:sc.goal,score,bestScore:s.best,difficulty:key,modeBest:row.bestClear,modeClears:row.clears,modeNew:passed&&!wasCleared,modeFirstRecorded:passed&&wasCleared&&row.clears===1,modeRecord:passed&&row.bestClear>prior,reason:passed?'':qualification.campaignQualified!==true?(qualification.reason||'尚未完成本关玩法目标；仅有足够分数不能通关'):'本次分数未达到要求'};
  }
  for(let t of weeklyTasks(r,date)){if(!t.done&&t.value>=t.target){w.claimed[t.id]=true;add(t.xp,t.coins);out.finished.push('周委托 · '+t.title)}}
  const newLevel=P.level(r.profile.xp).lv;if(newLevel>priorLevel)out.level=newLevel;
@@ -142,5 +150,5 @@ function complete(r,k,sc,score,mode,date,base,qualification={}){
  let keys=Object.keys(r.odyssey.weeks).sort();for(let i=0;i<keys.length-16;i++)delete r.odyssey.weeks[keys[i]];
  return out
 }
-g.ArcadeOdyssey={Worlds,KEYS,init,scenario,unlocked,stats,weekKey,weeklyTasks,relics,relicCount,start,complete,TRAILS,trails,claimTrail,nextExpedition};
+g.ArcadeOdyssey={Worlds,KEYS,init,scenario,unlocked,stats,weekKey,weeklyTasks,relics,relicCount,start,complete,TRAILS,trails,claimTrail,nextExpedition,STAGE_MODES,stageHistory,stageMode,modeSummary};
 })(typeof window==='undefined'?globalThis:window);

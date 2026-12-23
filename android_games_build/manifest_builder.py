@@ -42,6 +42,7 @@ THEME = 0x0103022f # android:style/Theme.Material.NoActionBar.Fullscreen
 ACTIVITY = 'com.nxarcade.shell.MainActivity'
 ENTRIES = {
     'littleworlds': ('com.nxarcade.littleworlds', '微光游乐场'),
+    'littleworlds-preview': ('com.nxarcade.littleworlds.preview', '微光游乐场·预览'),
     'starcore': ('com.nxarcade.starcore', '星核失控'),
     'midnightelixirs': ('com.nxarcade.midnightelixirs', '喵术炼金铺'),
 }
@@ -68,7 +69,11 @@ def string_pool(strings):
     return chunk(RES_STRING_POOL,p('IIIII',len(strings),0,0x100,28+4*len(strings),0),
                  p('I'*len(offsets),*offsets)+data)
 
+def version_for(package):
+    return (16009, '16.0-preview.9') if package.endswith('.preview') else (16, '16.0')
+
 def build_manifest(package, label, icon=None):
+    version_code, version_name = version_for(package)
     # Each attribute: (android? namespace, name, Android Res_value type, value).
     # Only mapped names actually used will be in the leading string pool slots.
     def a(name, typ, val): return (ANDROID_NS, name, typ, val)
@@ -84,8 +89,8 @@ def build_manifest(package, label, icon=None):
     # Node tuples with child tuples.
     root=('manifest',[
         plain('package', package),
-        a('versionCode',TYPE_INT_DEC,16),
-        a('versionName',TYPE_STRING,'16.0'),
+        a('versionCode',TYPE_INT_DEC,version_code),
+        a('versionName',TYPE_STRING,version_name),
     ],[
         ('uses-sdk',[a('minSdkVersion',TYPE_INT_DEC,24),a('targetSdkVersion',TYPE_INT_DEC,32)],[]),
         ('application',app_attrs,[
@@ -219,7 +224,8 @@ def parse_manifest(data):
 def validate(data, package, label):
     root=parse_manifest(data); a=lambda k:f'{{{ANDROID_NS}}}{k}'
     assert root.tag=='manifest' and root.attrib['package']==package
-    assert root.get(a('versionCode'))=='16' and root.get(a('versionName'))=='16.0'
+    version_code, version_name = version_for(package)
+    assert root.get(a('versionCode'))==str(version_code) and root.get(a('versionName'))==version_name
     sdk=root.find('uses-sdk')
     assert sdk.get(a('minSdkVersion'))=='24' and sdk.get(a('targetSdkVersion'))=='32'
     app=root.find('application')

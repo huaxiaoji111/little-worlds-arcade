@@ -37,7 +37,8 @@ def main():
     run('node','qa/quick-play-audit.cjs')
     run('node','qa/flow-replay-audit.cjs')
     run('node','qa/momentum-routes.cjs')
-    run(sys.executable,'build.py',args.target,'--keydir',args.keydir.resolve())
+    run('node','qa/patron-policy.cjs','80')
+    run(sys.executable,'build.py',args.target,'--keydir',args.keydir.resolve(),*([] if args.official else ['--preview']))
     result={'version':'16.0','tests_passed':len(tests),'artifacts':[],'official':args.official}
     if args.target in ('web','all'):
         web=OUT/(NAME+'网页版.html'); text=web.read_text(encoding='utf8')
@@ -51,12 +52,12 @@ def main():
     if args.target in ('apk','all'):
         apk=OUT/(NAME+'-自签名.apk'); info=json.loads(run(sys.executable,TOOLS/'verify_apk.py',apk,capture=True))
         sig=json.loads(run(sys.executable,TOOLS/'apk_sign.py','verify',apk,capture=True))
-        assert info['version_code']==16 and info['version_name']=='16.0' and sig['ok']
+        assert sig['ok'] and (info['version_code'],info['version_name'],info['package'])==((16,'16.0','com.nxarcade.littleworlds') if args.official else (16009,'16.0-preview.9','com.nxarcade.littleworlds.preview'))
         assert info['sha256']==sig['apk_sha256']==sha(apk)
         if args.official:
             assert sig['certificate_sha256']==[sha(TOOLS/'release-public-certificate.der')]
             dest=OUT/(NAME+'-原证书.apk');apk.replace(dest);apk=dest
-        result['artifacts'].append({'file':apk.name,'bytes':apk.stat().st_size,'sha256':sha(apk),'certificate_sha256':sig['certificate_sha256']})
+        result['artifacts'].append({'file':apk.name,'bytes':apk.stat().st_size,'sha256':sha(apk),'certificate_sha256':sig['certificate_sha256'],'package':info['package'],'version_code':info['version_code'],'version_name':info['version_name']})
     if report.is_file():result['voyage_stress']=json.loads(report.read_text())
     if moon.is_file():result['moon_stress']=json.loads(moon.read_text())
     if tide.is_file():result['tide_stress']=json.loads(tide.read_text())
@@ -68,7 +69,7 @@ def main():
     if frontier_skill.is_file():result['old_worlds_policy_diagnostics']=json.loads(frontier_skill.read_text())
     if wave4.is_file():result['wave4_puzzle_diagnostics']=json.loads(wave4.read_text())
     if wave4strategy.is_file():result['wave4_strategy_diagnostics']=json.loads(wave4strategy.read_text())
-    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']='16.0.0-preview.8';result['new_runtime_art_assets_this_wave']=8;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
+    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']='16.0.0-preview.9';result['new_runtime_art_assets_this_wave']=8;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
     depth={}
     for name,fields in [('detective-witness-audit',('runs','cases','witnessGroups','moreThanTenCandidates')),('mosaic-hybrid-audit',('total','essentialProofs','uniquePatterns')),('rail-duty-audit',('runs','trains','mandatoryStops'))]:
         a=json.loads((OUT/(name+'.json')).read_text());depth[name]={k:a[k] for k in fields}
@@ -77,6 +78,7 @@ def main():
     result['quality_flow']={'core_reworks_this_wave':['tactics','gardenlife','cards'],'cumulative_core_reworks':68,'difficulty_options':['casual','normal','expert'],'automatic_routes':75,'quick_play_audit':json.loads((OUT/'quick-play-audit.json').read_text()),'strategy_audit':json.loads((OUT/'flow-strategy-audit.json').read_text()),'replay_audit':json.loads((OUT/'flow-replay-audit.json').read_text()),'new_runtime_art_assets':4,'human_playtest':'not performed'}
     result['quality_momentum']={'core_reworks_this_wave':['jump','sail','air','orbit','forge','reef','train','bakery'],'cumulative_core_reworks':76,'difficulty_options':['casual','normal','expert'],'new_runtime_art_assets':8,'policy_audit':json.loads((OUT/'momentum-strategy-audit.json').read_text()),'routes':json.loads((OUT/'momentum-route-audit.json').read_text()),'human_playtest':'not performed'}
     result['quality_finish']={'core_reworks_this_wave':['starcore','alchemy','garden','defense','pinball','camp','crystal','rhythm'],'cumulative_core_reworks':84,'campaign_chapter_scope':504,'difficulty_options':['casual','normal','expert'],'new_runtime_art_assets':8,'mechanic_audit':json.loads((OUT/'finish-mechanics-audit.json').read_text()),'scope':'All 84 catalog games covered by the cumulative mechanics-rework audit; human difficulty and fun are not certified.'}
+    result['quality_replay']={'history':json.loads((OUT/'replay-history-audit.json').read_text()),'patron_policy':json.loads((OUT/'patron-policy-audit.json').read_text()),'new_art_assets':8,'isolated_android_preview':not args.official,'human_playtest':'Not performed'}
     (OUT/'validation-v16.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 EXPECTED = {
     "com.nxarcade.littleworlds": ("微光游乐场", Path(__file__).resolve().parent.parent / "dist"),
+    "com.nxarcade.littleworlds.preview": ("微光游乐场·预览", Path(__file__).resolve().parent.parent / "dist"),
 }
 ANDROID = "http://schemas.android.com/apk/res/android"
 ACTIVITY = "com.nxarcade.shell.MainActivity"
@@ -143,12 +144,16 @@ def parse_manifest(d):
     ck(not stack and not namespaces and len(roots)==1,"Incomplete XML tree")
     return roots[0]
 
+def version_for(package):
+    return (16009, "16.0-preview.9") if package.endswith(".preview") else (16, "16.0")
+
 def validate_manifest(d):
     root=parse_manifest(d)
     ck(root.name=="manifest","Root element is not <manifest>")
     package=root.a("package",None)
     ck(package in EXPECTED,f"Unexpected app package: {package}")
-    ck(root.a("versionCode")==16 and root.a("versionName")=="16.0","Manifest version information is not 16 / 16.0")
+    code,name=version_for(package)
+    ck(root.a("versionCode")==code and root.a("versionName")==name,"Manifest version information is incorrect")
     sdk=root.one("uses-sdk")
     ck(sdk.a("minSdkVersion")==24,"Minimum SDK is not Android API 24")
     ck(sdk.a("targetSdkVersion")==32,"Target SDK is not Android API 32")
@@ -421,7 +426,8 @@ def verify(path):
         ck(z.testzip() is None,"ZIP content CRC mismatch")
         ck("AndroidManifest.xml" in names and "classes.dex" in names,"Missing installable APK metadata or compiled code")
         package=validate_manifest(z.read("AndroidManifest.xml"))
-        data={"file":str(path),"package":package,"label":EXPECTED[package][0],"version_code":16,"version_name":"16.0","bytes":len(raw),"min_sdk":24,"target_sdk":32,"permission_count":0,
+        code,name=version_for(package)
+        data={"file":str(path),"package":package,"label":EXPECTED[package][0],"version_code":code,"version_name":name,"bytes":len(raw),"min_sdk":24,"target_sdk":32,"permission_count":0,
               "sha256":hashlib.sha256(raw).hexdigest()}
         data.update(validate_dex(z.read("classes.dex")))
         data.update(check_assets(z,package))
