@@ -2,8 +2,8 @@ const assert=require('assert');
 require('./dist/new-puzzle.js');const {detective:Det,tactics:Tac}=global.ArcadeNew;
 let result;
 function api(stage,difficulty){return {scenario:stage?{stage}:null,difficulty,sfx(){},toast(){},end(score,title,copy,stats,opts){result={score,title,stats,qual:opts.campaignQualified}}}}
-let perm={};for(let n=4;n<=6;n++){let a=[],p=[];function f(){if(a.length===n){p.push(a.slice());return;}for(let i=0;i<n;i++)if(!a.includes(i)){a.push(i);f();a.pop()}}f();perm[n]=p}
-let checks=0;for(let difficulty of ['casual','normal','expert'])for(let stage=1;stage<=6;stage++)for(let rep=0;rep<10;rep++){let d=new Det(api(stage,difficulty));result=null;let goals=[300,600,760,900,1140,1350];while(!d.ended){let solutions=perm[d.n].filter(p=>d.problem.clues.every(q=>q.test(p)));assert.equal(solutions.length,1);let s=solutions[0];assert.deepEqual(s,d.problem.solution);if(rep%2){while(d.hints)d.action('hint');}for(let i=0;i<d.n;i++)if(d.assign[i]!==s[i])d.pick(i,s[i]);d.action('submit');checks++;if(d.state==='between')d.action('next')}assert(result.qual);assert(result.score>=goals[stage-1]);}
+const {solvePublic,conclude}=require('./qa/detective-witness-audit.cjs');
+let checks=0;for(let difficulty of ['casual','normal','expert'])for(let stage=1;stage<=6;stage++)for(let rep=0;rep<10;rep++){let d=new Det(api(stage,difficulty));result=null;let goals=[300,600,760,900,1140,1350];while(!d.ended){let a=solvePublic(d);assert.deepEqual(a.s,d.problem.solution);if(rep%2){while(d.hints)d.action('hint');}conclude(d,a);checks++;if(d.state==='between')d.action('next')}assert(result.qual);assert(result.score>=goals[stage-1]);}
 console.log('Deduction unique / win cases:',checks);
 for(let difficulty of ['casual','normal','expert']){let d=new Det(api(1,difficulty)),wrong=d.problem.solution.slice();[wrong[0],wrong[1]]=[wrong[1],wrong[0]];for(let i=0;i<d.n;i++)d.pick(i,wrong[i]);while(!d.ended)d.action('submit');assert(!result.qual)}
 function md(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
@@ -30,7 +30,7 @@ function commander(t){while(!t.ended&&t.state==='battle'){
  if(t.state==='battle')t.endTurn();if(t.round>30)throw Error('endless');
 }}
 for(let diff of ['casual','normal','expert'])for(let stage=1;stage<=6;stage++){let t=new Tac(api(stage,diff));result=null;commander(t);assert(result.qual,'tactics '+diff+' stage '+stage);assert(result.score>=[400,650,800,1000,1300,1700][stage-1]);console.log('TACTIC',diff,stage,result.score,'HP',t.heroes.map(x=>x.hp),'rounds',t.totalRounds)}
-for(let difficulty of ['casual','normal','expert']){let d=new Det(api(null,difficulty));let seen=new Set;result=null;while(!d.ended){seen.add(d.theme.name);for(let i=0;i<d.n;i++)d.pick(i,d.problem.solution[i]);d.submit();if(d.state==='between')d.action('next')}assert.equal(seen.size,6);assert(result.qual&&result.score>=3000)}
+for(let difficulty of ['casual','normal','expert']){let d=new Det(api(null,difficulty));let seen=new Set;result=null;while(!d.ended){seen.add(d.theme.name);conclude(d,solvePublic(d));if(d.state==='between')d.action('next')}assert.equal(seen.size,6);assert(result.qual&&result.score>=3000)}
 for(let difficulty of ['casual','normal','expert'])for(let start=0;start<6;start++){let t=new Tac(api(null,difficulty));for(let i=0;i<start;i++)t.action('next');t.action('begin');result=null;while(!t.ended){commander(t);if(t.state==='upgrade')t.action('might')}assert(result.qual,'free tactics '+difficulty+' start '+start);assert(result.score>=3500)}
 let t=new Tac(api(1,'normal'));for(let i=0;!t.ended&&i<13;i++)t.action('endturn');assert(!result.qual,'empty rounds should not meet mission objective');
 console.log('Free-play full campaign wins 18, free detective routes 3, failure gate OK');
