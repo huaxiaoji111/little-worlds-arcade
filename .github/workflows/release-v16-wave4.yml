@@ -67,13 +67,13 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          node qa/browser-quality-wave4.cjs
           node qa/browser-tide.cjs
           node qa/tide-preview.cjs
           ARCADE_VERSION=16.0 node qa/browser-moon.cjs
           ARCADE_VERSION=16.0 node qa/browser-forge.cjs
           ARCADE_VERSION=16.0 node qa/browser-voyage.cjs
           ARCADE_VERSION=16.0 node qa/browser-v14.cjs
-          node qa/browser-quality-wave4.cjs
       - name: Prepare downloadable release assets
         run: |
           cp 'build-output/微光游乐场16.0-晶潮遗城-自签名.apk' build-output/LittleWorlds-16.0-preview.apk
