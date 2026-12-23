@@ -989,7 +989,7 @@ e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-f
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
 0aa8667b7bef034d779292abf71112cc43a863f9b43af80dbb3cbe371b6d9ebd  ./qa/browser-frontier.cjs
 416dffd544a7b6f90c7cf9585a297f2c9026b0b929643a94ecbe3f700cae1159  ./qa/browser-logistics.cjs
-2e85db57ef20e337505f8d4d5fc5e113cae900e43da463d65928b57f7f55cd34  ./qa/browser-mastery-expansion.cjs
+4eadb8a5017e3de3d2609fe4b9c1766024ffaad6d9c522f5ae8a7bf1ef32879e  ./qa/browser-mastery-expansion.cjs
 1aad3958e5c1ad21cfd199720d8587750511a5e6679485a887c042a3dca23c5a  ./qa/browser-momentum.cjs
 a58e9684a10e8cf488c7c0bcd486e9349c9e5d545afc9552fa514fbf01a03ddb  ./qa/browser-moon.cjs
 0cf4de6f84f39fdaaa208e956d457d9fabf3adcc37b49a86986ca88655ca84b7  ./qa/browser-plan-preflight.cjs
