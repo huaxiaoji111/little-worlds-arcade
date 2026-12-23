@@ -3,7 +3,7 @@ const A=require('node:assert/strict'),fs=require('node:fs');
 global.window=global;
 require('./dist/quality-contracts.js');const D=require('./test-dream.cjs'),T=require('./test-promenade.cjs'),Q=QualityContracts,O=ArcadeOdyssey,P=ArcadeProgress,M=ArcadeCatalog;
 let routes=[],skills=[],rewardChecks=0;
-const modes=['casual','normal','expert'],base=()=>({xp:0,coins:0,qual:true,finished:[]}),date='2026-12-23',newKeys=Q.keys.slice(25);
+const modes=['casual','normal','expert'],base=()=>({xp:0,coins:0,qual:true,finished:[]}),date='2026-12-23',newKeys=Q.keys.slice(25,49);
 const fresh=()=>O.init(P.init({},M));
 function settle(r,x,m=x.mode,pass=true){let sc=O.scenario(x.k,x.stage);O.start(r,x.k,sc,m);return O.complete(r,x.k,sc,x.result[0][0],m,date,base(),{campaignQualified:pass,contractState:x.g})}
 for(let k of newKeys)for(let stage=1;stage<=6;stage++){
@@ -40,9 +40,9 @@ function withPower(k,stage,mode){
  return {game:k,stage,mode,precision:g.precisionHits,uses:g.focusUses,score:x.result[0][0]};
 }
 for(let k of ['thread','moonstone','leafglider','sparkfest'])for(let s=3;s<=6;s++)for(let mode of modes)skills.push(withPower(k,s,mode));
-let r=fresh();for(let n of [0,60,180,360]){let remaining=n;for(let k of Q.keys)for(let s of r.odyssey.maps[k]){s.stars=remaining>0?2:0;s.contracts=remaining>=2?3:remaining===1?1:undefined;remaining=Math.max(0,remaining-2)}let h=O.masteryHall(r);A.equal(h.earned,n);A.equal(h.art,O.MASTERY_HALLS[h.tier].art);A.equal(h.total,588)}
+let r=fresh();for(let n of [0,60,180,360,720]){let remaining=n;for(let k of Q.keys)for(let s of r.odyssey.maps[k]){s.stars=remaining>0?2:0;s.contracts=remaining>=2?3:remaining===1?1:undefined;remaining=Math.max(0,remaining-2)}let h=O.masteryHall(r);A.equal(h.earned,n);A.equal(h.art,O.MASTERY_HALLS[h.tier].art);A.equal(h.total,1008)}
 // A legal chapter completion crosses the first hall threshold.
 r=fresh();let remaining=59;for(let k of Q.keys.slice(0,25))for(let s of r.odyssey.maps[k]){if(remaining>0){s.stars=2;s.contracts=remaining>=2?3:1;remaining-=Math.min(2,remaining)}}A.equal(O.masteryHall(r).tier,0);let x=T.build('luminaries',1,'normal');T.solve(x);let q=settle(r,x);A.equal(O.masteryHall(r).earned,61);A.equal(O.masteryHall(r).tier,1);A.ok(q.finished.some(s=>s.includes('会馆已升级')));
 const report={games:newKeys.length,chapters:routes.length,objectives:routes.length*2,qualifiedRoutes:routes.length*2,normalRoutesBothMedals:routes.length,rewardChecks,focusRoutes:skills.length,scope:'Engine routes using actual controls, objective predicates, first-earn settlement, backup hydration and threshold fixtures; not human playtests.',routes,skills};
 fs.mkdirSync('build-output',{recursive:true});fs.writeFileSync('build-output/mastery-expansion-audit.json',JSON.stringify(report,null,2)+'\n');
-console.log('PASS',report.qualifiedRoutes,'qualified routes;',report.objectives,'new objectives;',rewardChecks,'reward/migration cases;',skills.length,'actual precision-power completions; 4 halls and crossing');
+console.log('PASS',report.qualifiedRoutes,'qualified routes;',report.objectives,'new objectives;',rewardChecks,'reward/migration cases;',skills.length,'actual precision-power completions; 5 halls and crossing');

@@ -1,12 +1,12 @@
 'use strict';
-// Reproduce each of the 588 separately earnable mastery objectives using real engine
+// Reproduce each of the 1008 separately earnable mastery objectives using real engine
 // policy/solution tests, formal score thresholds and observed settlement counters.
 // Not a human playability or simultaneous-medal claim; some strategy tests search cloned game states.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),A=require('node:assert/strict'),{spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mastery-witness-'));
 require('../dist/quality-contracts.js');const Q=QualityContracts;
 const suites=[
- ['test-dream.cjs'],['test-promenade.cjs'],['test-new-worlds.cjs'],['test-nova-ocean.cjs'],['test-nova-arcade.cjs','--assert'],['test-nova-rogue-craft.cjs'],['test-nova-logic-builder.cjs'],['test-cards-shop.cjs'],['test-new-puzzles.cjs'],['test-strategy-audit.cjs'],['tests/crystal-balance.js','10','100'],['qa/audit-actions.cjs','all','--multi']
+ ['test-mastery-complete.cjs'],['test-dream.cjs'],['test-promenade.cjs'],['test-new-worlds.cjs'],['test-nova-ocean.cjs'],['test-nova-arcade.cjs','--assert'],['test-nova-rogue-craft.cjs'],['test-nova-logic-builder.cjs'],['test-cards-shop.cjs'],['test-new-puzzles.cjs'],['test-strategy-audit.cjs'],['tests/crystal-balance.js','10','100'],['qa/audit-actions.cjs','all','--multi']
 ];
 const hits=new Map();
 function observe(source,rows){for(let x of rows){
@@ -23,5 +23,5 @@ try{
  let gaps=[],rows=[];for(let k of Q.keys)for(let s=1;s<=6;s++){let r=hits.get(k+':'+s)||[null,null];rows.push({game:k,stage:s,objectives:r});for(let i=0;i<2;i++)if(!r[i])gaps.push({game:k,stage:s,rule:Q.rules(k,s)[i].text})}
  const result={scope:'Individual mastery objective witnesses; actual qualified engine runs at formal chapter score gates. Includes generated garden solutions and strategy search on cloned states. Not physical browser/device or human playtests, and not simultaneous badges.',covered:Q.keys.length*12-gaps.length,total:Q.keys.length*12,gaps,rows};
  fs.mkdirSync(path.join(root,'build-output'),{recursive:true});fs.writeFileSync(path.join(root,'build-output/mastery-witness-v16.json'),JSON.stringify(result,null,2)+'\n');
- A.deepEqual(gaps,[],'missing mastery witnesses');console.log('PASS all 588 separately reachable stage-specific mastery objectives');
+ A.deepEqual(gaps,[],'missing mastery witnesses');console.log('PASS all 1008 separately reachable stage-specific mastery objectives');
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}

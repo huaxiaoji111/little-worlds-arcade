@@ -148,7 +148,7 @@ class Weave extends Game {
  matches(){return this.board.reduce((n,k,j)=>n+(k===this.target[j]),0)}
  rotate(t,n,d){if(n<0||n>=this.w||this.done)return;if(!this.allowed(t,n,d)){this.feedback('锁点或单向齿轮阻止这次转动');return}rotate(this.board,this.w,t,n,d,this.pins);this.history.push([t,n,d]);this.type=t;this.sel=n;this.moves++;this.api.sfx?.('turn');this.check()}
  check(){let m=this.matches();if(m===this.board.length)this.finish(true,1,(this.budget-this.moves)*35,[['吻合',m],['转动',this.moves]]);else if(this.moves>=this.budget)this.finish(false,m/this.board.length,0,[['吻合',m]],'织锦调整步数用尽')}
- undo(){let p=this.history.pop();if(p){rotate(this.board,this.w,p[0],p[1],-p[2],this.pins);this.moves++;this.check()}}
+ undo(){let p=this.history.pop();if(p){this.revise();rotate(this.board,this.w,p[0],p[1],-p[2],this.pins);this.moves++;this.check()}}
  controls(){return btn('mode',this.type==='r'?'行模式':'列模式')+btn('index','选 '+(this.sel+1))+btn('left','−',false,!this.allowed(this.type,this.sel,-1))+btn('right','＋',true,!this.allowed(this.type,this.sel,1))+btn('undo','撤销',false,!this.history.length)}
  command(a){if(a==='mode')this.type=this.type==='r'?'c':'r';if(a==='index')this.sel=(this.sel+1)%this.w;else if(a==='left'||a==='right')this.rotate(this.type,this.sel,a==='left'?-1:1);else if(a==='undo')this.undo()}
  input(k,d){if(!d)return;if(k==='ArrowUp')this.sel=(this.sel+this.w-1)%this.w;else if(k==='ArrowDown')this.sel=(this.sel+1)%this.w;else if(k==='ArrowLeft')this.command('left');else if(k==='ArrowRight')this.command('right');else if(k===' ')this.command('mode');else if(k==='z'||k==='Backspace')this.undo()}
