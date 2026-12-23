@@ -25,6 +25,8 @@ if(require.main===module){
  for(let k of keys){for(let stage=1;stage<=6;stage++)for(let mode of modes){solve(build(k,stage,mode));camp++}console.log(k,'18 campaigns passed')}
  let seeds=process.argv.includes('--stress')?60:6;
  for(let k of keys){for(let stage=1;stage<=6;stage++)for(let s=0;s<seeds;s++){solve(build(k,stage,modes[s%3],10923+92821*s+317*stage));free++}console.log(k,seeds*6,'free seeds passed')}
+ // Regression: rare sparse 4x4 puzzle formerly used all filled cells as locked givens.
+ let sparse=build('nonogram',1,'casual',2691735300);A.ok(sparse.g.correct<sparse.g.board.length,'initial puzzle must require a legal action');solve(sparse);
  // Edge/failure and input cancellation.
  let a=build('nonogram',1,'normal');let p=D.pos(a.g.grid,0);a.g.pointer('down',p.x,p.y,9);a.g.pointer('cancel',p.x,p.y,9);let moves=a.g.moves,p2=D.pos(a.g.grid,1);a.g.pointer('move',p2.x,p2.y,9);A.equal(a.g.moves,moves);
  a=build('domino',1,'normal');cell(a.g,0);cell(a.g,a.g.n-1);A.equal(a.g.paired,0);

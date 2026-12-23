@@ -67,7 +67,8 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
-          node qa/logic-depth-audit.cjs 8
+          node qa/logic-depth-audit.cjs 30
+          node qa/mastery-witness.cjs
           node qa/browser-quality-full.cjs
           node qa/browser-quality-wave4.cjs
           node qa/browser-tide.cjs
@@ -113,7 +114,7 @@ jobs:
           obj['browser_expansion_game_count']=59
           p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
           PY
-          (cd build-output && sha256sum LittleWorlds-16.0-preview.apk LittleWorlds-16.0-offline.html LittleWorlds-16.0-preview.jpg validation-v16.json quality-audit-v16.json quality-full-v16.json logic-depth-audit.json quality-skill-v16.json quality-frontier-v16.json quality-frontier-skill-v16.json quality-wave4-v16.json quality-strategy-wave4-v16.json LittleWorlds-16.0-wave4-levels.jpg > SHA256SUMS-release.txt)
+          (cd build-output && sha256sum LittleWorlds-16.0-preview.apk LittleWorlds-16.0-offline.html LittleWorlds-16.0-preview.jpg validation-v16.json quality-audit-v16.json quality-full-v16.json mastery-witness-v16.json logic-depth-audit.json quality-skill-v16.json quality-frontier-v16.json quality-frontier-skill-v16.json quality-wave4-v16.json quality-strategy-wave4-v16.json LittleWorlds-16.0-wave4-levels.jpg > SHA256SUMS-release.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: littleworlds-16.0-preview3
@@ -124,6 +125,7 @@ jobs:
             build-output/validation-v16.json
             build-output/quality-audit-v16.json
             build-output/quality-full-v16.json
+            build-output/mastery-witness-v16.json
             build-output/logic-depth-audit.json
             build-output/quality-skill-v16.json
             build-output/quality-frontier-v16.json
@@ -141,4 +143,4 @@ jobs:
             echo 'Preview tag already exists; not replacing previously published binaries.'
             exit 1
           fi
-          gh release create v16.0.0-preview.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮遗城（第三预览 · 全库验收）" --notes-file docs/v16/release-notes-full.md build-output/LittleWorlds-16.0-preview.apk build-output/LittleWorlds-16.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v16.json build-output/quality-audit-v16.json build-output/quality-full-v16.json build-output/logic-depth-audit.json build-output/quality-skill-v16.json build-output/quality-frontier-v16.json build-output/quality-frontier-skill-v16.json build-output/LittleWorlds-16.0-preview.jpg build-output/quality-wave4-v16.json build-output/quality-strategy-wave4-v16.json build-output/LittleWorlds-16.0-wave4-levels.jpg
+          gh release create v16.0.0-preview.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮遗城（第三预览 · 全库验收）" --notes-file docs/v16/release-notes-full.md build-output/LittleWorlds-16.0-preview.apk build-output/LittleWorlds-16.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v16.json build-output/quality-audit-v16.json build-output/quality-full-v16.json build-output/mastery-witness-v16.json build-output/logic-depth-audit.json build-output/quality-skill-v16.json build-output/quality-frontier-v16.json build-output/quality-frontier-skill-v16.json build-output/LittleWorlds-16.0-preview.jpg build-output/quality-wave4-v16.json build-output/quality-strategy-wave4-v16.json build-output/LittleWorlds-16.0-wave4-levels.jpg

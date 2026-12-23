@@ -1,0 +1,7 @@
+/* Test-only preload: record actual qualified settlement state after score gate. */
+const Module=require('module'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..');global.window=global;require(path.join(root,'dist/quality-contracts.js'));require(path.join(root,'dist/catalog.js'));require(path.join(root,'dist/odyssey.js'));const Q=global.QualityContracts,O=ArcadeOdyssey,wrapped=new WeakSet(),load=Module._load;
+let rows=[];
+function wrap(K,k){if(!K?.prototype||wrapped.has(K)||typeof K.prototype.finish!=='function')return;wrapped.add(K);let original=K.prototype.finish;K.prototype.finish=function(...args){let a=this.api,old=a?.end;if(!old)return original.apply(this,args);let stage=a.scenario?.stage,mode=a.difficulty;if(!stage||!['normal','expert'].includes(mode))return original.apply(this,args);a.end=(...v)=>{if(v[4]?.campaignQualified===true&&v[0]>=O.scenario(k,stage)?.goal){let list=Q.inspect(k,stage,this);rows.push({k,stage,mode,score:v[0],goal:O.scenario(k,stage).goal,actual:list.map(q=>q.actual),met:list.map(q=>q.met)})}return old.apply(a,v)};try{return original.apply(this,args)}finally{a.end=old}}}
+Module._load=function(...args){let out=load.apply(this,args);for(let k of Q.keys){let K=k==='reef'?global.ArcadeGames?.Reef:k==='train'?global.ArcadeGames?.Train:global.ArcadeNew?.[k];wrap(K,k)}return out};
+process.on('exit',()=>fs.writeFileSync(process.env.MASTERY_WITNESS_OUTPUT,JSON.stringify(rows)));

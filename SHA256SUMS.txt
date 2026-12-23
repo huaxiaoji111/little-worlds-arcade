@@ -1,6 +1,6 @@
 d753d306809076580152059622cb50ff4a87c4d214de51ebec01754bbfc79d3d  ./.github/workflows/release-v14.yml
 344a788d7a4029f6e352b5b8467e4499a1955f1fc92a574203a5e64bbfca5933  ./.github/workflows/release-v15.yml
-8cdace91d7adc6b8523b52af8a9e87332eb592ef5aaa4f4ab99e3a476275e4ff  ./.github/workflows/release-v16-full.yml
+7d681c4cb1f0ad107483ef88223bd4c595911f2c4a5dab666b8254517c8cbd67  ./.github/workflows/release-v16-full.yml
 c4fd491dc5802d0c641a7eb45ff1d9f04b9162b34380871eee919f922ee80bc4  ./.github/workflows/release-v16-wave4.yml
 7e9e02e11c62e47b17c2c83ff2cd93b4008c2cabb1b5bc8d58e2fc4c0cef90d0  ./.github/workflows/release-v16.yml
 73c418195176f06f0d09c28487562e4b848a59550455952e7cf764db5ec021d3  ./.gitignore
@@ -266,7 +266,7 @@ b117bac21b54f8dc0cb8fdda8a35f482acec8c4d232e5bc08d5ada26230c4386  ./dist/domino.
 dcddb0f97bf1336f6544b6ed03c2adfebe03d734e86aae6f79701850a0b3a73c  ./dist/dream-action.js
 f1cfa6848d595747a39c983f0e5d0b1c6ff87ee9de11272496b0bb26cc6eb30c  ./dist/dream-core.js
 5fc72a58d7b544e042bfe8b704d9867b2579dedef6df16085b6ce369c268dbe4  ./dist/dream-map.webp
-7209f6cd5dda0d3b629b524b0326a60c7b28f393834d563617031aa9ea5ab954  ./dist/dream-puzzles.js
+f72a044cef6cc28104a9d390f53fbf6ee2c595cd4bbe2e72bc79acb360f948b9  ./dist/dream-puzzles.js
 4a592502bc2d7f5b2255a8fa47860a2956b6bde9a591d6249181a8270831022e  ./dist/dream-strategy.js
 ed38ecf7584975859edae23e31240a3a77763342063164acf0bfe777736a3c42  ./dist/echo.webp
 2258bde839ef636feb8647c0933842044b3b3ef0d4bb60b3332c7520615b919a  ./dist/elite-banquet.webp
@@ -889,7 +889,7 @@ e5e4e84527d4f03014ff72593074f573fbad3cdb8b2405f83092a84110125044  ./docs/v16/des
 2322ceb254979c4f5b08660ee4714c39eaa215c7d6553fc9ed9c351e18c17648  ./docs/v16/level-quality-wave3.md
 37489980c7ef9ee5c8f3daea3d38124b4e10603a8fa1c5f52727c31ed7140506  ./docs/v16/level-quality-wave4.md
 4d3a6c5d7fc9e07b095da9cf6b813f0c1f0d5a1373f10d2d5d884a1a6aa3e8c3  ./docs/v16/level-quality.md
-6b22951f49d8c38c1c5fed203c2aab9ccd3cf9f4f8e82f7283e652f11f7ffc72  ./docs/v16/release-notes-full.md
+be9dea9247fb1a4196e205bd5193f54710c27e2164cef05b0cf364b44755b7b5  ./docs/v16/release-notes-full.md
 df844eb44cc7c4db5984ac4cb86742bca568df6dc4dea8d133d16649b9b5f59a  ./docs/v16/release-notes-wave4.md
 7cbc65f7f7c3711881cd79b28cb5e249a27cc3390fde57110a70373d55b4a77a  ./docs/v16/release-notes.md
 c08c88001583fb335282e96a87b704e46eb0bec099b2b2b31399e0c2a6a68c9b  ./docs/v16/remaining-depth-audit.md
@@ -954,6 +954,9 @@ f7166feb013b682d1933ee645239b5794d5b4d064bfce3cd027e3aeb286332c4  ./qa/frontier-
 a3e759344345b8b66297e589249b05480b7b69ba0bf29fccb3a93ad5604a8877  ./qa/horizon-raster.cjs
 18013d4cb74a9a02316870d3ad1d52e5a2176dce0d79f509299517f0764e272b  ./qa/logic-depth-audit.cjs
 20c0bcc11184027c206b2cefdde891aea59ca0161e2f78a1b6d87035b483fabe  ./qa/master-raster.cjs
+f48afb78286548d27c7dab416fc7887f41b635a4b46c85c4c3bacb7bf335c92a  ./qa/mastery-witness-early.cjs
+eb36ba9343d29f4d6914811a36d62958f6a7689cbe1361a57339789ef65da760  ./qa/mastery-witness-probe.cjs
+952b246a1cba087e0faa03d9a8620c802697cb00ba9cefa0316dd7015613b15b  ./qa/mastery-witness.cjs
 1ac6bfcc4ae251ed22df4573555dbcff89f0e312c3f0ca553b5efd661be34af7  ./qa/moon-policy.cjs
 eb2c97fb75aa53e1244575934e66036ed3eb6ab971107b05d020b45f2ecf51fa  ./qa/moon-preview.cjs
 068b4d950de543d9be651a6f093b4af172ada4b23cde800b8138f1594a36759a  ./qa/promenade-raster.cjs
@@ -973,7 +976,7 @@ ef94912af57992ea4edc465a7838ee9a5a96f611ec33e08547f9bbb066eff27f  ./starcore-aud
 de9be984ce3d77a8316d46d032ff9a8e5d62075f2393d3e242583445b7c46995  ./test-backup.cjs
 f1ec086d6e5317bda9e3f61996df310a6cbd47b6b2079c80d767cfa12c4af07f  ./test-cards-shop.cjs
 d15bf56e2fa4fb185cf411cf9494de231aaad9e03910b7480e2e6e848484828a  ./test-constellation.cjs
-05b436c38d6a8e4af7d907502f5d3c7ebcdca2d34239ea063d3272173ca92249  ./test-dream.cjs
+66fda61577de9348661f9ee69859e4fceab6eaef9a15aea4f77be3dace09dd3a  ./test-dream.cjs
 5720feefa4b6a20dd643231b58c605fbfbdcdeff1131b918fd783e468c9c6cce  ./test-forge.cjs
 9d7680f3924832b992bd8883be910f442135ffa0d2427cfc30ad95ca2cb03eb1  ./test-frontier-quality.cjs
 f344d2140dd32d088d8990ab85d8ad2dd95830cb843474bfbbe14a31480e0979  ./test-frontier.cjs
@@ -981,7 +984,7 @@ f344d2140dd32d088d8990ab85d8ad2dd95830cb843474bfbbe14a31480e0979  ./test-frontie
 495d5a76c9cbe298e8998e50a0ee6970dade29903b811abbf4dab1cc29af8da8  ./test-horizon.cjs
 eb64c40285018012d047d34d8a9ca3da9d8429a9002c121c9a4ae671fc02cd6f  ./test-league.cjs
 8002baff8238b211a0c77c9ba96867f173d1a91e3ce2f72cfc1be32d17792215  ./test-master.cjs
-126a98f85d50e80a26846efc0d94337f1a46f56c4fa6220b67d0a712b81b19ef  ./test-mastery-routes.cjs
+61f4af82273f7555ce938037034e150e92f20ed80e44f8cb8e818be18a173f83  ./test-mastery-routes.cjs
 ed0fcd791a23875fbd479296cbd243c0267d080fd57f6b4b94d0253233118c53  ./test-moon-ui.cjs
 6cd39cfa53de48bd03f85b8e2f7c1a1a3ec9d753a6499dd18a3655c6ead59c54  ./test-moon.cjs
 242269a5b3dcf59c2623e244df9ccda5fe0201ab0c2723d9a827fde3a6630d9a  ./test-new-puzzles.cjs
