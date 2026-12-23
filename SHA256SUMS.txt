@@ -889,6 +889,7 @@ e5e4e84527d4f03014ff72593074f573fbad3cdb8b2405f83092a84110125044  ./docs/v16/des
 4d3a6c5d7fc9e07b095da9cf6b813f0c1f0d5a1373f10d2d5d884a1a6aa3e8c3  ./docs/v16/level-quality.md
 df844eb44cc7c4db5984ac4cb86742bca568df6dc4dea8d133d16649b9b5f59a  ./docs/v16/release-notes-wave4.md
 7cbc65f7f7c3711881cd79b28cb5e249a27cc3390fde57110a70373d55b4a77a  ./docs/v16/release-notes.md
+c08c88001583fb335282e96a87b704e46eb0bec099b2b2b31399e0c2a6a68c9b  ./docs/v16/remaining-depth-audit.md
 eb2e2c86219bf5f0f7d7dd8a0da25d6e5489fcef1c4fd0393205d66c688b0664  ./docs/v7/design.md
 296e49308c803138f3d314f419683c5c17b518af9cdd375a36a9d76a57924446  ./docs/v7/validation.json
 2cc8d77f7e0eea5f41578d994a53c4cede91a61b7a6824b7a8357a08db9a2f95  ./docs/v7/validation.md
@@ -915,11 +916,13 @@ af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.p
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
 73a150ace5ec1e488a0d30fa4f59f27ff9827d014f89da05473270cb6653146f  ./package_v9.py
 3887085fe6d66363ff2e6fb6430da7adf05fef60d10a6a9148e384b5e1852876  ./preflight.cjs
+f94392224bd39ddb7737e47706013427a2ddc82f6c41cf850b992c2c444b3004  ./qa/action-input-audit.cjs
 c9d7797e5096ddb949ac4205e4d3b75b1af321dace811fa270e83102bcfe7a6f  ./qa/advanced-raster.cjs
 3635170365a2a5589910d9d434ae82ae005995cc63140c6bcb0bbad17bcd8765  ./qa/audit-actions.cjs
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
 cb0bac478febbc13495ec52168ff623d5faa40af0a7066e3ffa1111a1d2e1d0e  ./qa/browser-frontier.cjs
 4c1c3ca4fe5b1e4ff0e5173c71607f26f8fb1510115d77af37129bf09177326c  ./qa/browser-moon.cjs
+0cf4de6f84f39fdaaa208e956d457d9fabf3adcc37b49a86986ca88655ca84b7  ./qa/browser-plan-preflight.cjs
 4f336c0e459bbe57cf8a6d4c6bc9a4e58403c817448418b50115a70d6261c51c  ./qa/browser-quality-wave4.cjs
 1de3364a8501967c2fbd905678054fcdd565341cfa17d0c1da51bc72e6cea9b5  ./qa/browser-tide.cjs
 2788f1faee048c017cdbea1698e3ea213d5b90d20a9364abc1753ae3a9f7da41  ./qa/browser-v10.cjs
@@ -945,11 +948,13 @@ d4e2cce8f818260224fa5c60412227c534c643fd3985ceb30d459eedeb267450  ./qa/forge-ras
 f7166feb013b682d1933ee645239b5794d5b4d064bfce3cd027e3aeb286332c4  ./qa/frontier-raster.cjs
 56f8d6c978d577b232d536a3de6e1da27208d46ebfc3a5bffc49ebdfea9d3508  ./qa/frontier-skill.cjs
 a3e759344345b8b66297e589249b05480b7b69ba0bf29fccb3a93ad5604a8877  ./qa/horizon-raster.cjs
+73943b3b8b3a113c021a8dca436e72e70bcaae5fd6b3bbe42629774ea5da36e3  ./qa/logic-depth-audit.cjs
 20c0bcc11184027c206b2cefdde891aea59ca0161e2f78a1b6d87035b483fabe  ./qa/master-raster.cjs
 1ac6bfcc4ae251ed22df4573555dbcff89f0e312c3f0ca553b5efd661be34af7  ./qa/moon-policy.cjs
 eb2c97fb75aa53e1244575934e66036ed3eb6ab971107b05d020b45f2ecf51fa  ./qa/moon-preview.cjs
 068b4d950de543d9be651a6f093b4af172ada4b23cde800b8138f1594a36759a  ./qa/promenade-raster.cjs
 33622b692e43b5bdade1e5ba75e43e150dbfa285dd5c61bd5dca774b30b3f8a0  ./qa/promenade-soak.cjs
+11f54187eabd4d0c9b6ecb06cd48da4172d5b59619f33bf9af4c081aeaffe04c  ./qa/quality-policy-wave4.cjs
 d797428b34f4657637a54478e712a8e5b6004d07c3d2c6872a919a563fd9a111  ./qa/quality-skill.cjs
 94eee3aef286b912bfb738aa7445d759c0c118a02333b9e18abe9cf280c127c8  ./qa/tide-policy.cjs
 12a24546b7a23cd3e602b5b4e7895caa704a0e47fcf4fde289296ab3e86024a4  ./qa/tide-preview.cjs
