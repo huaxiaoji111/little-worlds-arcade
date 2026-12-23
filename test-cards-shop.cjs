@@ -37,10 +37,14 @@ function fight(g){
 function serve(g){
  if(g.state==='select')g.action('begin');
  while(!g.done){
-  const order=g.guest(),p=N.LEAVES[order.leaf],w=g.weather();
-  if(g.stock[order.leaf]===0||(order.top&&g.garnish[order.top]===0)){
+  const order=g.guest(),w=g.weather();
+  g.action('leaf'+order.leaf);
+  if(order.blend!==undefined){g.action('blend');g.pointer('down',order.ratio===2?370:275,148+order.blend*63+20);assert.equal(g.blendLeaf,order.blend);assert.equal(g.blendRatio,order.ratio)}
+  let p=g.recipe();
+  if(g.stock[order.leaf]<(order.ratio??1)||(order.blend!==undefined&&g.stock[order.blend]===0)||(order.top&&g.garnish[order.top]===0)){
    g.action('market');
-   if(g.stock[order.leaf]===0)assert(g.buyTea(order.leaf));
+   if(g.stock[order.leaf]<(order.ratio??1))assert(g.buyTea(order.leaf));
+   if(order.blend!==undefined&&g.stock[order.blend]===0)assert(g.buyTea(order.blend));
    if(order.top&&g.garnish[order.top]===0)assert(g.buyTop(order.top));
    g.action('close');
   }

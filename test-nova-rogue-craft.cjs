@@ -8,9 +8,10 @@ for(let difficulty of Object.keys(RM))for(let s=0;s<6;s++){
   let h=create(Ruins,difficulty,s+1,RST[s].goal),a=h.game;a.choose(s,seed*337+99+s*700);
   assert(a.map.path.length>=34);assert(a.map.path.indexOf(a.map.key)<a.map.path.indexOf(a.map.gate));
   assert(a.map.runes.every(i=>a.map.path.indexOf(i)<a.map.path.indexOf(a.map.gate)));
-  for(let i of a.map.path.slice(1)){
-   while(a.pos!==i&&!a.done){if(a.hp<=6&&a.potions)a.action('heal');let t=a.tiles[i];if(t.type==='enemy'&&a.light&&((t.kind==='boss')||t.hp>=4)||t.type==='trap'&&a.light){if(!a.pulse)a.action('light')}a.pointer('down',20+(i%11+.5)*40,143+(Math.floor(i/11)+.5)*40);if(a.hp<0)throw Error('health negative')}
-  }
+  let move=(i)=>{let guard=0;while(a.pos!==i&&!a.done){assert(guard++<12,'blocked on planned tile '+i);if(a.hp<=6&&a.potions)a.action('heal');let t=a.tiles[i];if(t.type==='enemy'&&a.light&&((t.kind==='boss')||t.hp>=4)||t.type==='trap'&&a.light){if(!a.pulse)a.action('light')}a.pointer('down',20+(i%11+.5)*40,143+(Math.floor(i/11)+.5)*40);if(a.hp<0)throw Error('health negative')}};
+  for(let q of a.map.seals){let f=flood(a.tiles,a.pos,n=>n!==a.map.gate);let route=backtrack(f.prev,q.i);assert(route.length>0);assert(!a.map.path.includes(q.i));for(let i of route.slice(1))move(i)}
+  let route=backtrack(flood(a.tiles,a.pos).prev,a.map.exit);for(let i of route.slice(1))move(i);
+  assert.equal(a.seals,a.sealCount);
   assert(h.result?.campaignQualified,JSON.stringify({difficulty,s,seed,hp:a.hp,...h.result}));
   assert(h.result.score>=RST[s].goal);
   min=Math.min(min,h.result.score);max=Math.max(max,h.result.score);
@@ -64,7 +65,7 @@ for(let difficulty of Object.keys(FM))for(let s=0;s<6;s++)for(let shift=1;shift<
 }
 // Enemy collisions / healing actually matter: a barehanded expert cannot rush the final route.
 let reckless=create(Ruins,'expert',6,RST[5].goal);
-for(let i of reckless.game.map.path.slice(1)){while(reckless.game.pos!==i&&!reckless.game.done)reckless.game.pointer('down',20+(i%11+.5)*40,143+(Math.floor(i/11)+.5)*40);if(reckless.game.done)break}
+for(let target of [...reckless.game.map.seals.map(q=>q.i),reckless.game.map.exit]){let g=reckless.game;if(g.done)break;let route=backtrack(flood(g.tiles,g.pos).prev,target);for(let i of route.slice(1)){let tries=0;while(g.pos!==i&&!g.done){assert(tries++<15,'reckless stalled rather than settled');g.pointer('down',20+(i%11+.5)*40,143+(Math.floor(i/11)+.5)*40)}if(g.done)break}}
 assert(reckless.result&&!reckless.result.campaignQualified);
 // Can't produce or sell inventory from an empty field; duplicate end-of-season settlement is ignored.
 let bad=create(GardenLife,'expert',1,FT[0].goal).game;

@@ -33,6 +33,7 @@ def main():
     run('node','qa/detective-witness-audit.cjs','40')
     run('node','qa/mosaic-hybrid-audit.cjs','24')
     run('node','qa/rail-duty-audit.cjs','30')
+    run('node','qa/logistics-audit.cjs','24','50')
     run(sys.executable,'build.py',args.target,'--keydir',args.keydir.resolve())
     result={'version':'16.0','tests_passed':len(tests),'artifacts':[],'official':args.official}
     if args.target in ('web','all'):
@@ -64,11 +65,12 @@ def main():
     if frontier_skill.is_file():result['old_worlds_policy_diagnostics']=json.loads(frontier_skill.read_text())
     if wave4.is_file():result['wave4_puzzle_diagnostics']=json.loads(wave4.read_text())
     if wave4strategy.is_file():result['wave4_strategy_diagnostics']=json.loads(wave4strategy.read_text())
-    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']='16.0.0-preview.4';result['new_runtime_art_assets_this_wave']=4;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
+    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']='16.0.0-preview.5';result['new_runtime_art_assets_this_wave']=4;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
     depth={}
     for name,fields in [('detective-witness-audit',('runs','cases','witnessGroups','moreThanTenCandidates')),('mosaic-hybrid-audit',('total','essentialProofs','uniquePatterns')),('rail-duty-audit',('runs','trains','mandatoryStops'))]:
         a=json.loads((OUT/(name+'.json')).read_text());depth[name]={k:a[k] for k in fields}
     result['quality_depth']={'additional_core_reworks':['detective','mosaic','rail'],'cumulative_core_reworks':62,'retained_mastery_worlds':25,'campaign_chapter_scope':504,'art_assets':4,'diagnostics':depth,'scope':'Three additional original core-rule reworks, with independent solver and legal input witnesses. No physical Android or human playtesting.'}
+    q=json.loads((OUT/'logistics-audit.json').read_text());result['quality_logistics']={'additional_core_reworks':['factory','tea','ruins'],'cumulative_core_reworks':65,'retained_mastery_worlds':25,'campaign_chapter_scope':504,'art_assets':4,'diagnostics':{k:{f:v for f,v in a.items() if f!='rows'} for k,a in q.items()},'scope':'Actual rule and input witnesses; no human or physical Android playtesting.'}
     (OUT/'validation-v16.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()
