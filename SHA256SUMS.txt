@@ -1,5 +1,6 @@
 d753d306809076580152059622cb50ff4a87c4d214de51ebec01754bbfc79d3d  ./.github/workflows/release-v14.yml
 344a788d7a4029f6e352b5b8467e4499a1955f1fc92a574203a5e64bbfca5933  ./.github/workflows/release-v15.yml
+ef485afefb4d3ecf40ec94c22a5403369eec7755682fc658996950780ffa0b76  ./.github/workflows/release-v16-depth.yml
 7d681c4cb1f0ad107483ef88223bd4c595911f2c4a5dab666b8254517c8cbd67  ./.github/workflows/release-v16-full.yml
 c4fd491dc5802d0c641a7eb45ff1d9f04b9162b34380871eee919f922ee80bc4  ./.github/workflows/release-v16-wave4.yml
 7e9e02e11c62e47b17c2c83ff2cd93b4008c2cabb1b5bc8d58e2fc4c0cef90d0  ./.github/workflows/release-v16.yml
@@ -225,7 +226,7 @@ c9e4eed825fb72d4c7312b77e021789ac1c7ff275c4bf8f41930442c13da06a7  ./cards-shop-a
 cd53f64f245a3f7130f0a1a0df652be026017c4e3ad79e83f8fd4b9ce783f148  ./dist/air.webp
 3e8b663bb107178ed05cc8b8429b84bf8fc7980ead3c20f099e6893e1dbe1b51  ./dist/alchemy.webp
 d0b6a0b6975c97f469fbde37b52196b20a5064e52333d3943051a34de3372692  ./dist/amber.webp
-4049b8cac168cddff399f7715c70c1805e0916653cccce50a86e4e89f7294422  ./dist/app.js
+c8f5782b8deb357079a17b10fa3c56bcb53654bb54e580f7d1f62e7bf9ade6d4  ./dist/app.js
 54eba286300b3a25f9cacac887e57c360d58896d61672adf3ce6a1ff18cc0890  ./dist/aqueduct.webp
 2f2e74558fc4d6c30daee2483f6c92c896f6d0d8c76ea47adc42c90f6092c7bc  ./dist/archery.webp
 387a672425501010071234a5719439148ad2de40110199c5f96c197f503a04b8  ./dist/atlas-lab.js
@@ -239,7 +240,7 @@ c1ff2f964266cda8415cef44640b994850d953b210876e11f233c28735465e84  ./dist/bridges
 790daac89a9c681ae7a0dcccb7297eb50bcff88852aed97f2b9ae8eea72a43cc  ./dist/camp.webp
 6aa4dfa68dd1e1046ad472f185ebadc23a89108f19e54688e3df321552e18731  ./dist/cards.webp
 f89f5893ce780e576694bd38f56dc5faf07cbc7571c98412523fa8d9685204af  ./dist/cargo.webp
-26f6d18a22ae6ae924874a94728e99b6163d8d776e1fe277b3c007dcdb49793e  ./dist/catalog.js
+c46b09c3dfbe9d88a1445da10300f4d1493fed7c709ec39ddb24d63ce49aff67  ./dist/catalog.js
 40bae40e94f46f8edc468ecc59dea255b00fa896783ca49cd25223e1aeaae839  ./dist/cipher.webp
 60d98e13c843b2a15c2391b1e914cd7560cc9683c4093615e07421f49d375293  ./dist/clockwork.webp
 0112914b675d32cc97333657a71962d8f2919ed48efd9d130358e1d3aeefd3db  ./dist/comet-ranger.svg
@@ -380,12 +381,12 @@ a0c146137021711314ea90b81f0a2120fb565a979d7e888d94fb4cb9f37168aa  ./dist/moon.cs
 1cdabaacb92d5a69fa7205247380b7a0921029cfac18df32e3c8508f3e9c794e  ./dist/moonstone.webp
 fbb7b45dd4e80e0d35eaf0295f786abca53fa3865df505698f04f37c9e32819d  ./dist/mosaic.webp
 286c47d7b734cee6b049ea4e59c94dc8b95ec87258eb5db71e6f0764cb94e49a  ./dist/museum.webp
-005966e969d1034c8489e6396129bf34a6fa7c1afd5a81838364be8ee4a79fd2  ./dist/new-puzzle.js
+25a6876f31ad5b920ac8cd79975ef8a81ff890b1315ed42c1fd37c4ce473b44c  ./dist/new-puzzle.js
 6c486ee5ea9326ba1ecd95c70be48cfb3a0293f143eb8e0af0a9e2cbd65a1a8d  ./dist/new-worlds.js
 e4b2774c1144e0fa6ec62e868552d9188cb1b5a96555083b28e0ff4b96e0146e  ./dist/nonogram.webp
 352af367bc16d6b3be34f75cbc4a2f2b83f6cf56507e0916c1b69e1abe7b92af  ./dist/nova-arcade.js
 517090e3139d56cf889ee597e6827172935bd997a2e9f26ae632c108e5c85935  ./dist/nova-cards-shop.js
-0d87af3a0a76b066e9c478e49938dafc4a0d39cdfcb757ba8a2d990201e1c118  ./dist/nova-logic-builder.js
+18762c2f3c288b34cd34a2916156f84535bd9aa136d4815b656c8c09c8edfa3d  ./dist/nova-logic-builder.js
 bbe4550e60cb01793db0e04051da820df8070e443090a56fbd94d133182b93d0  ./dist/nova-map.webp
 19a8d27389f023f9e40088b254279c96e40dcd64270f9d799b0ab23c89df01ea  ./dist/nova-ocean.js
 6349a703a7b3bdf0df998c76c62298424c2c4bbb7c847b5728e2426dfb50912a  ./dist/nova-rogue-craft.js
@@ -393,7 +394,7 @@ bbe4550e60cb01793db0e04051da820df8070e443090a56fbd94d133182b93d0  ./dist/nova-ma
 8e16924dd69efb0e8399612aad22a7a8b6bdc80240c9dd6ef63f4adaf62533b7  ./dist/observatory.webp
 dc8d9abe96ba4b8dae19c5fbf04ba969399357db194d2e5b975b81e467b3a36d  ./dist/odyssey-map.webp
 7c70a3b6b128df559a95a9f52eef7b33b004294f6b2838e0b32dcf2b32b3b35c  ./dist/odyssey.css
-e128adc4bf7dcc1fe4faa280a2db18c7a397b0bba83ff93ce30551aa21b0a1fe  ./dist/odyssey.js
+40e4a37b7a53b5a7a1d2c9aa9a39f4718afaf923089dafc9040e92c6019ec104  ./dist/odyssey.js
 6506cb029e749a6315227516ad7d3a53e9c31419ac287a41dfbaed7ec5911d55  ./dist/orbit.webp
 59776951b2a59212f935148042c41d1f067aa825e3489677bde77345b6f4e146  ./dist/orbitfall.webp
 786c5c36290584cfe26ac73d039b61581fcc614b21a41bfd5742b040ca629978  ./dist/orchard.webp
@@ -440,6 +441,8 @@ fb6b47dd450600c738928409a3f83bc7f060f91b9d3791c27757f140c8d05105  ./dist/scene-c
 0294ed56f507f85c2847149f9cf549f54a03e2f09e06e65020584bdc608c3864  ./dist/scene-crown.webp
 f674db308dea48618f33d1e58c1d5de2766a9724acd14503013068642c73b26e  ./dist/scene-crystalpath.webp
 757438bfc9114d5c7950c66147205beea44c7f8fe2af602ab34b12c809220c62  ./dist/scene-curl.webp
+7e4f184fa0b22aa0979d0bd6b5f545a7d52ded0b512a3c60c6022ea579d34849  ./dist/scene-detective-gallery.webp
+b6af060dd2d6c537b4b70768bb04a18be4d61c6fc04d933aeef60d850732c58b  ./dist/scene-detective-rail.webp
 6e8281130063fd341fc7081125d5b8d72865cd6b5ce001ee574283ccd1ae921d  ./dist/scene-dockyard.webp
 f6a2c3c96fafcde2cace40bcc784c9b8e40ae8327595a53d7eae499073e4d03d  ./dist/scene-domino.webp
 4ecf9fb516528abd2ac89aef5cf47a0eedce58fe5ea48c55b78e801dbccc3d11  ./dist/scene-echo.webp
@@ -459,6 +462,8 @@ ed58df4b111629a24aefb506ab518723bd2a1ba368d8b0c1c62c62ca83318325  ./dist/scene-m
 8698e572fedd14afe2ecb0ac8a131caa960cb33e2307c6ff10c8a78534fc243b  ./dist/scene-mine.webp
 7898dc1a1c946f56c8cc7a39a55c5f7297ccbe4eac86d9038c970beec78704d4  ./dist/scene-mirrorloom.webp
 38fb849dd769f859a00097b8170b44c51ce927974ac5407a025415711c8545bf  ./dist/scene-moonstone.webp
+0070e568afe06deda8d92dcf7b14253305ff47b761f601c8ae05b94cf22e4957  ./dist/scene-mosaic-cathedral.webp
+d2964d331c282686dd416471d3da76346d16b898d5e499b7866216b395e6b3c9  ./dist/scene-mosaic-workshop.webp
 51b3c8eab941bc1297e286e65f9d20538d76ec394a535da004a42e54baf52f59  ./dist/scene-museum.webp
 ddc3f47c498fa058e692229e274414c3ca85d4caee35eff0a8392421f2e8f9cd  ./dist/scene-nonogram.webp
 1263c6d952228a0253d0e571f80e685ec0c64ae8d35b07736257406150a46854  ./dist/scene-observatory.webp
@@ -889,6 +894,7 @@ e5e4e84527d4f03014ff72593074f573fbad3cdb8b2405f83092a84110125044  ./docs/v16/des
 2322ceb254979c4f5b08660ee4714c39eaa215c7d6553fc9ed9c351e18c17648  ./docs/v16/level-quality-wave3.md
 37489980c7ef9ee5c8f3daea3d38124b4e10603a8fa1c5f52727c31ed7140506  ./docs/v16/level-quality-wave4.md
 4d3a6c5d7fc9e07b095da9cf6b813f0c1f0d5a1373f10d2d5d884a1a6aa3e8c3  ./docs/v16/level-quality.md
+d1501748ec2954f5f1e80f7cf264bc56ff14e846e29f466d77c43cb6cc38ddd4  ./docs/v16/release-notes-depth.md
 be9dea9247fb1a4196e205bd5193f54710c27e2164cef05b0cf364b44755b7b5  ./docs/v16/release-notes-full.md
 df844eb44cc7c4db5984ac4cb86742bca568df6dc4dea8d133d16649b9b5f59a  ./docs/v16/release-notes-wave4.md
 7cbc65f7f7c3711881cd79b28cb5e249a27cc3390fde57110a70373d55b4a77a  ./docs/v16/release-notes.md
@@ -913,7 +919,7 @@ aa9f86984a86cea4d035bf2ece688655991b26292d0c64b1e6935acbe4ef1df5  ./package_v11.
 007905668dfe1267a9e32f2ccd085504431e0531005da7239b9f227c5cbba413  ./package_v13.py
 408fd876bce3a0f09e15f118e27a8b25cc5811d7d9780ecce09641c8bc6fb893  ./package_v14.py
 e8af7e9c44a8743c6eee79e37ac77ab3684cf6943a2c5fb534491b974db59fca  ./package_v15.py
-2375e4e9c407b1eba287cfde218c08c2fc87f5c9c7a9074af3b326b4d6f797f1  ./package_v16.py
+565e72d7b023d716ecfeae7a7a6a66ce6d408b24cef17be450a83af364566bda  ./package_v16.py
 af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.py
 692f0a66ff5c365dcbf4dd9a791a059db1328545540eb1295103cd2f5132d135  ./package_v7.py
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
@@ -922,6 +928,7 @@ af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.p
 f94392224bd39ddb7737e47706013427a2ddc82f6c41cf850b992c2c444b3004  ./qa/action-input-audit.cjs
 c9d7797e5096ddb949ac4205e4d3b75b1af321dace811fa270e83102bcfe7a6f  ./qa/advanced-raster.cjs
 3635170365a2a5589910d9d434ae82ae005995cc63140c6bcb0bbad17bcd8765  ./qa/audit-actions.cjs
+2bfebfa338a7981f4d9b06cbe27bb2c6b377bab1301dd79ffbf31ed2e624dacd  ./qa/browser-depth.cjs
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
 cb0bac478febbc13495ec52168ff623d5faa40af0a7066e3ffa1111a1d2e1d0e  ./qa/browser-frontier.cjs
 4c1c3ca4fe5b1e4ff0e5173c71607f26f8fb1510115d77af37129bf09177326c  ./qa/browser-moon.cjs
@@ -946,6 +953,8 @@ f3721c7e3c0619c6de2cde748f95c66e511e87b8cec293fe2c0d80db50867857  ./qa/build-mas
 e7c87a663d13f0d5755071da4e76cd688b601d8d81eedfad47caf804a457c13a  ./qa/build-tide-art.sh
 ebe32ed52911913a25a5184422c859915517097cb2235a83d1569f876d893d04  ./qa/build-voyage-art.sh
 57f574547c92025c941339c90c621a21790b5de81111bec23f91fb3d4b173875  ./qa/constellation-raster.cjs
+8588671027171e1d1e061d99cca1600e6fa5a92d1e048c8da2a2353aeb7dd235  ./qa/depth-raster.cjs
+25cf7f53b3a1282ea37bdcdfa6394f75d716f5d1a4f9b95fe329f9009b568bdb  ./qa/detective-witness-audit.cjs
 e3e62e64d461c770017066fb246510a5ad9b13563f0ea9e012bce441fc2dc07f  ./qa/dream-raster.cjs
 01fb21194ad41983ee77a3673d5ac358030d00327ff07ce49ddb3ab4d05936f7  ./qa/dream-soak.cjs
 d4e2cce8f818260224fa5c60412227c534c643fd3985ceb30d459eedeb267450  ./qa/forge-raster.cjs
@@ -959,10 +968,12 @@ eb36ba9343d29f4d6914811a36d62958f6a7689cbe1361a57339789ef65da760  ./qa/mastery-w
 952b246a1cba087e0faa03d9a8620c802697cb00ba9cefa0316dd7015613b15b  ./qa/mastery-witness.cjs
 1ac6bfcc4ae251ed22df4573555dbcff89f0e312c3f0ca553b5efd661be34af7  ./qa/moon-policy.cjs
 eb2c97fb75aa53e1244575934e66036ed3eb6ab971107b05d020b45f2ecf51fa  ./qa/moon-preview.cjs
+c7d5215e8a151da78a861919879875afaefada13e6bf5081ff3309e6fb8da1c7  ./qa/mosaic-hybrid-audit.cjs
 068b4d950de543d9be651a6f093b4af172ada4b23cde800b8138f1594a36759a  ./qa/promenade-raster.cjs
 33622b692e43b5bdade1e5ba75e43e150dbfa285dd5c61bd5dca774b30b3f8a0  ./qa/promenade-soak.cjs
 11f54187eabd4d0c9b6ecb06cd48da4172d5b59619f33bf9af4c081aeaffe04c  ./qa/quality-policy-wave4.cjs
 d797428b34f4657637a54478e712a8e5b6004d07c3d2c6872a919a563fd9a111  ./qa/quality-skill.cjs
+670e480e8d0f00ddd69941b73502bee86f03947497252fffe76120800162f6b8  ./qa/rail-duty-audit.cjs
 94eee3aef286b912bfb738aa7445d759c0c118a02333b9e18abe9cf280c127c8  ./qa/tide-policy.cjs
 12a24546b7a23cd3e602b5b4e7895caa704a0e47fcf4fde289296ab3e86024a4  ./qa/tide-preview.cjs
 3c25d5c43bcc994bbb91a102da2443315c27f0e9877537b719905c30be26e047  ./qa/voyage-policy.cjs
@@ -987,10 +998,10 @@ f17bc3f9e16a04398ecc0fbd11c9e516159aa35b58ce6b8106f32e95cbf619fb  ./test-league.
 61f4af82273f7555ce938037034e150e92f20ed80e44f8cb8e818be18a173f83  ./test-mastery-routes.cjs
 ed0fcd791a23875fbd479296cbd243c0267d080fd57f6b4b94d0253233118c53  ./test-moon-ui.cjs
 6cd39cfa53de48bd03f85b8e2f7c1a1a3ec9d753a6499dd18a3655c6ead59c54  ./test-moon.cjs
-242269a5b3dcf59c2623e244df9ccda5fe0201ab0c2723d9a827fde3a6630d9a  ./test-new-puzzles.cjs
+54bcd33df06dd5ba55d5a86df9b573199c7877f1767f0f39bad7c1a1e3aedd3e  ./test-new-puzzles.cjs
 851e47ff8a5fa3f4cbad80535b8fc3598c208a9f16b525b4005e91c6c6a42a3f  ./test-new-worlds.cjs
 b7fc7495a56a986bfdd813b629f5b55088a1d520ff5e353868c038bc1ad7be58  ./test-nova-arcade.cjs
-6755a151f8cba2414002608da5ba0cb83232e609c0546bc138debc4292ffff22  ./test-nova-logic-builder.cjs
+f8860a295c8c198b791ba3fe9a9980c0dd71770dc71e119b3e73f2627e884038  ./test-nova-logic-builder.cjs
 dd89a80b68b674cf922e67fb7aa9f9caf440192ed61c0e5c165ff3c931753372  ./test-nova-ocean.cjs
 696a8026c954e0f478b2408ec3c06f9de05f265e4faec94f64adf4429f5a4311  ./test-nova-rogue-craft.cjs
 35399f15bf8082ed27285c4b96f9396e5c34c212844a8fd3bbd957f6f7aba2cd  ./test-odyssey.cjs
@@ -999,7 +1010,7 @@ dd89a80b68b674cf922e67fb7aa9f9caf440192ed61c0e5c165ff3c931753372  ./test-nova-oc
 b7bbd34638cb29f275505529649d5a46ea29ba93a1be1fc2ec6ddd0a9d26c331  ./test-quality-fourth.cjs
 f04c02ab1db680d6cddbcba70852c0ba4bdc6f35d81f520849f4b74c31ed98d9  ./test-quality-strategy-fourth.cjs
 6cb58736b5709719e6f1413cd0ecbad584158c23caebb5fcb8e23cdfc357166f  ./test-quality-third.cjs
-534a48fdcc50f8ea7cec41e6860b04a68f521e64c529868720192bcbbc0fcae8  ./test-quality.cjs
+f72657ae7667b25212c046b2c699c65a4b7ef0c9b9e3ad0190ccb559602c06e8  ./test-quality.cjs
 30016810e45436d204fdb9cd7c3f201cbb2053045cd8c4ac44cc2320834b0814  ./test-render-smoke.cjs
 eaaf8f1dbcd11dac3a776ebdf5ce37cb704d92ac47b9ccbd714636490f6b0288  ./test-rhythm-audit.cjs
 d6b1873d02d00e8788af1b551d8b46f753e3cb1f6cbc984e78b58d859769f173  ./test-starcore-audit.cjs

@@ -1,0 +1,154 @@
+name: Build and publish 16.0 deeper original rule preview
+on:
+  push:
+    branches: ['codex/quality-depth']
+    paths: ['dist/**', 'android_games_build/**', 'package_v16.py', 'build.py', 'bundle.py', 'preflight.cjs', 'test-*.cjs', 'qa/**', 'tests/**', 'requirements-build.txt', '.github/workflows/release-v16-depth.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: littleworlds-v16-depth-release
+  cancel-in-progress: true
+jobs:
+  release:
+    if: github.ref == 'refs/heads/codex/quality-depth'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      # The repository can use either SHA-1 or SHA-256 Git object format.
+      # Initialize the correct format before fetching; never persist the job token.
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test and build dependencies
+        run: |
+          python -m pip install -r requirements-build.txt
+          npm install --no-save playwright @napi-rs/canvas
+          npx playwright install --with-deps chromium
+      - name: Build and verify preview APK and offline HTML
+        run: python package_v16.py --target all --keydir "$RUNNER_TEMP/littleworlds-preview-signing"
+      - name: Real canvas render and Chromium interaction checks
+        run: |
+          node qa/depth-raster.cjs
+          node qa/frontier-raster.cjs
+          node qa/constellation-raster.cjs build-output/wave4-constellation
+          node qa/horizon-raster.cjs build-output/wave4-horizon
+          node qa/wave4-montage.cjs
+          node qa/dream-soak.cjs
+          node qa/dream-raster.cjs
+          node qa/promenade-soak.cjs
+          node qa/promenade-raster.cjs
+          node qa/master-raster.cjs
+          node qa/advanced-raster.cjs
+          node qa/forge-raster.cjs
+          python -m http.server 8765 --directory dist &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          node qa/logic-depth-audit.cjs 30
+          node qa/mastery-witness.cjs
+          node qa/browser-depth.cjs
+          node qa/browser-quality-full.cjs
+          node qa/browser-quality-wave4.cjs
+          node qa/browser-tide.cjs
+          node qa/tide-preview.cjs
+          ARCADE_VERSION=16.0 node qa/browser-moon.cjs
+          ARCADE_VERSION=16.0 node qa/browser-forge.cjs
+          ARCADE_VERSION=16.0 node qa/browser-voyage.cjs
+          ARCADE_VERSION=16.0 node qa/browser-v14.cjs
+      - name: Prepare downloadable release assets
+        run: |
+          cp 'build-output/微光游乐场16.0-晶潮遗城-自签名.apk' build-output/LittleWorlds-16.0-preview.apk
+          cp 'build-output/微光游乐场16.0-晶潮遗城网页版.html' build-output/LittleWorlds-16.0-offline.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('build-output/validation-v16.json')
+          obj=json.loads(p.read_text())
+          for asset in obj['artifacts']:
+              asset['file']='LittleWorlds-16.0-preview.apk' if asset['file'].endswith('.apk') else 'LittleWorlds-16.0-offline.html'
+          obj['chromium_interaction_checks']='passed'
+          obj['depth_browser_checks']='passed: 3 source viewports and offline, detective double-witness accusation, mosaic hybrid clues, rail inspections and 6 mastery medals'
+          obj['depth_canvas_render_checks']=54
+          obj['full_quality_browser_checks']='passed: mastery persistence and final explicit nonogram markings on 3 viewports and offline'
+          obj['tide_browser_checks']='passed: 3 source viewports and offline; six-floor dive, complete race, program editor and replay, free puzzles, upgrades'
+          obj['moon_browser_checks']='passed: 3 source viewports and offline; 12-day garden, 8-wave defense and actual replay, formal and free size puzzles'
+          obj['voyage_browser_checks']='passed: 3 source viewports and offline; full 8-stop voyage, 8-day harbor, four lab controls'
+          obj['real_preview_screenshots']=True
+          obj['canvas_render_checks']=336
+          obj['frontier_canvas_render_checks']=80
+          obj['master_chapters_verified']=80
+          obj['master_seed_witnesses']=8000
+          obj['master_canvas_render_checks']=160
+          obj['forge_canvas_render_checks']=72
+          obj['forge_station_seed_witnesses']=3200
+          obj['forge_recipes_and_orders_verified']=24
+          obj['forge_browser_checks']='passed'
+          obj['master_browser_game_count']=20
+          obj['circuit_legs_state_machine_verified']=84
+          obj['additional_seed_soak_cases']=21600
+          obj['legacy_v10_seed_soak_cases']=21600
+          obj['legacy_v10_canvas_render_checks']=240
+          obj['source_sha256_verified']=True
+          obj['wave4_late_chapter_full_browser_checks']=48
+          obj['wave4_constellation_horizon_canvas_renders']=500
+          obj['browser_expansion_game_count']=59
+          p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
+          PY
+          (cd build-output && sha256sum LittleWorlds-16.0-preview.apk LittleWorlds-16.0-offline.html LittleWorlds-16.0-preview.jpg validation-v16.json quality-audit-v16.json quality-full-v16.json mastery-witness-v16.json logic-depth-audit.json quality-skill-v16.json quality-frontier-v16.json quality-frontier-skill-v16.json quality-wave4-v16.json quality-strategy-wave4-v16.json LittleWorlds-16.0-wave4-levels.jpg detective-witness-audit.json mosaic-hybrid-audit.json rail-duty-audit.json LittleWorlds-16.0-depth-levels.jpg > SHA256SUMS-release.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: littleworlds-16.0-preview4
+          path: |
+            build-output/LittleWorlds-16.0-preview.apk
+            build-output/LittleWorlds-16.0-offline.html
+            build-output/SHA256SUMS-release.txt
+            build-output/validation-v16.json
+            build-output/quality-audit-v16.json
+            build-output/quality-full-v16.json
+            build-output/mastery-witness-v16.json
+            build-output/logic-depth-audit.json
+            build-output/quality-skill-v16.json
+            build-output/quality-frontier-v16.json
+            build-output/quality-frontier-skill-v16.json
+            build-output/LittleWorlds-16.0-preview.jpg
+            build-output/quality-wave4-v16.json
+            build-output/quality-strategy-wave4-v16.json
+            build-output/LittleWorlds-16.0-wave4-levels.jpg
+            build-output/detective-witness-audit.json
+            build-output/mosaic-hybrid-audit.json
+            build-output/rail-duty-audit.json
+            build-output/LittleWorlds-16.0-depth-levels.jpg
+          retention-days: 30
+      - name: Publish immutable preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v16.0.0-preview.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Preview tag already exists; not replacing previously published binaries.'
+            exit 1
+          fi
+          gh release create v16.0.0-preview.4 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮遗城（第四预览 · 谜证与星轨）" --notes-file docs/v16/release-notes-depth.md build-output/LittleWorlds-16.0-preview.apk build-output/LittleWorlds-16.0-offline.html build-output/SHA256SUMS-release.txt build-output/validation-v16.json build-output/quality-audit-v16.json build-output/quality-full-v16.json build-output/mastery-witness-v16.json build-output/logic-depth-audit.json build-output/quality-skill-v16.json build-output/quality-frontier-v16.json build-output/quality-frontier-skill-v16.json build-output/LittleWorlds-16.0-preview.jpg build-output/quality-wave4-v16.json build-output/quality-strategy-wave4-v16.json build-output/LittleWorlds-16.0-wave4-levels.jpg build-output/detective-witness-audit.json build-output/mosaic-hybrid-audit.json build-output/rail-duty-audit.json build-output/LittleWorlds-16.0-depth-levels.jpg

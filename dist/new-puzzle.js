@@ -5,14 +5,14 @@ const SCEN=api=>api&&api.scenario&&Number.isInteger(+api.scenario.stage)?clamp(+
 const MODE=api=>api&&['casual','normal','expert'].includes(api.difficulty)?api.difficulty:'normal';
 function round(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function box(c,x,y,w,h,r,fill,stroke,sw=1.2){round(c,x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke()}}
-function txt(c,s,x,y,size=16,col='#e7ecf2',align='left',weight=500){c.font=weight+' '+size+'px system-ui,sans-serif';c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),x,y)}
+function txt(c,s,x,y,size=16,col='#e7ecf2',align='left',weight=500){c.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif';c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),x,y)}
 function circle(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}}
 function line(c,x,y,x2,y2,col,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke()}
 function poly(c,pts,fill,stroke){c.beginPath();c.moveTo(...pts[0]);for(let p of pts.slice(1))c.lineTo(...p);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}}
 function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function rng(seed){let s=(seed>>>0)||193;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function capture(k){if(typeof Image==='undefined')return null;let im=new Image();im.src=g.ARCADE_IMAGES&&g.ARCADE_IMAGES[k]||k+'.webp';return im}
-function background(c,im,a,b){let gg=c.createLinearGradient(0,0,450,680);gg.addColorStop(0,a);gg.addColorStop(1,b);c.fillStyle=gg;c.fillRect(0,0,W,H);if(im&&im.complete&&im.naturalWidth){let s=Math.max(W/im.naturalWidth,H/im.naturalHeight);c.save();c.globalAlpha=.12;c.drawImage(im,(W-s*im.naturalWidth)/2,(H-s*im.naturalHeight)/2,s*im.naturalWidth,s*im.naturalHeight);c.restore()}}
+function background(c,im,a,b,opacity=.12){let gg=c.createLinearGradient(0,0,450,680);gg.addColorStop(0,a);gg.addColorStop(1,b);c.fillStyle=gg;c.fillRect(0,0,W,H);if(im&&im.complete&&im.naturalWidth){let s=Math.max(W/im.naturalWidth,H/im.naturalHeight);c.save();c.globalAlpha=opacity;c.drawImage(im,(W-s*im.naturalWidth)/2,(H-s*im.naturalHeight)/2,s*im.naturalWidth,s*im.naturalHeight);c.restore()}}
 const button=(a,label,on=true,active=false)=>'<button class="ctrl'+(active?' selected':'')+'" data-action="'+a+'" '+(on?'':'disabled')+' style="min-width:0;padding:9px 7px;font-size:13px;flex:1">'+label+'</button>';
 const DET_CASES=[
  {name:'码头失窃',rooms:['货棚','渔台','灯塔','渡口','船坞','瞭塔'],names:['灰狐','白鲸','夜鸦','银雀','红鲤','墨鹿'],n:4,count:1,col:'#b8e4db'},
@@ -57,19 +57,80 @@ function genDeduction(n,names,rooms,r,mode){
  if(remaining.length!==1){for(let i=0;i<n-1&&remaining.length>1;i++){let j=target[i],q={kind:'direct',text:names[i]+' 留在 '+rooms[j],test:s=>s[i]===j};chosen.push(q);remaining=remaining.filter(q.test)}}
  for(let i=chosen.length-1;i>=0;i--){let rest=chosen.filter((_,j)=>j!==i);if(perm(n).filter(s=>rest.every(q=>q.test(s))).length===1)chosen=rest}
  chosen=shuffle(chosen,r);
- return {solution:target,clues:chosen,solutions:perm(n).filter(s=>chosen.every(q=>q.test(s))).length}
+ return {solution:target,clues:chosen,pool:cl,solutions:perm(n).filter(s=>chosen.every(q=>q.test(s))).length}
+}
+
+// Later investigations have a provable, non-redundant witness rule. Every witness
+// group contains exactly one false statement. The reliable evidence alone must
+// allow multiple assignments, and each witness group must be necessary.
+function witnessStatements(n,names,rooms){
+ let out=[],add=(text,test)=>out.push({text,test});
+ for(let i=0;i<n;i++){
+  let a=names[i];for(let j=0;j<n;j++){add(a+' 在 '+rooms[j],s=>s[i]===j);add(a+' 不在 '+rooms[j],s=>s[i]!==j)}
+  add(a+' 位于两端之一',s=>s[i]===0||s[i]===n-1);add(a+' 不在两端',s=>s[i]!==0&&s[i]!==n-1);
+  for(let j=0;j<n;j++)for(let k=j+1;k<n;k++){add(a+' 在 '+rooms[j]+' 或 '+rooms[k],s=>s[i]===j||s[i]===k);add(a+' 不在 '+rooms[j]+' 也不在 '+rooms[k],s=>s[i]!==j&&s[i]!==k)}
+  for(let j=i+1;j<n;j++){
+   let b=names[j];for(let [x,y] of [[i,j],[j,i]]){add(names[x]+' 在 '+names[y]+' 左侧',s=>s[x]<s[y]);add(names[x]+' 紧挨 '+names[y]+' 的左侧',s=>s[y]-s[x]===1)}
+   add(a+' 与 '+b+' 相邻',s=>Math.abs(s[i]-s[j])===1);add(a+' 与 '+b+' 不相邻',s=>Math.abs(s[i]-s[j])>1);
+   for(let d=2;d<n;d++){add(a+' 与 '+b+' 之间隔 '+(d-1)+' 间',s=>Math.abs(s[i]-s[j])===d);add(a+' 与 '+b+' 并非隔 '+(d-1)+' 间',s=>Math.abs(s[i]-s[j])!==d)}
+  }
+ }
+ return out;
+}
+function witnessCase(base,n,names,rooms,r,groupSizes){
+ if(!groupSizes.length)return {...base,groups:[],clues:base.clues.map(q=>({...q,group:-1}))};
+ const all=perm(n),target=base.solution,sh=shuffle(base.clues,r),removed=sh.slice(0,groupSizes.length),trusted=sh.slice(groupSizes.length);
+ const candidates=all.filter(s=>trusted.every(q=>q.test(s)));
+ if(candidates.length<=1||removed.length!==groupSizes.length||!trusted.length)return null;
+ const admit=(group,s)=>group.filter(q=>!q.test(s)).length===1;
+ const enough=groups=>groups.every((_,i)=>candidates.filter(s=>groups.every((g,j)=>j===i||admit(g,s))).length>1);
+ const pool=witnessStatements(n,names,rooms).filter(q=>!sh.some(x=>x.text===q.text));
+ // True and false testimony come from the very same statement vocabulary:
+ // no special prefix, wording, position or colour reveals a lie.
+ const ambiguous=q=>candidates.some(s=>q.test(s))&&candidates.some(s=>!q.test(s));
+ const pos=pool.filter(q=>q.test(target)&&ambiguous(q)),neg=pool.filter(q=>!q.test(target)&&ambiguous(q));
+ let groups=null;
+ for(let attempt=0;attempt<220&&!groups;attempt++){
+   let remaining=candidates,trial=[],used=new Set();
+   for(let [i,size] of groupSizes.entries()){
+     let positive=shuffle([...pos,...removed].filter(q=>!used.has(q.text)),r).slice(0,size-1);
+     const negatives=neg.filter(q=>!used.has(q.text));
+     if(positive.length!==size-1||!negatives.length)break;
+     let group=shuffle([...positive,negatives[Math.floor(r()*negatives.length)]],r),next=remaining.filter(s=>admit(group,s));
+     if(next.length>=remaining.length||next.length<1||i<groupSizes.length-1&&next.length<2||i===groupSizes.length-1&&next.length!==1)break;
+     group.forEach(q=>used.add(q.text));trial.push(group);remaining=next;
+   }
+   if(trial.length===groupSizes.length&&remaining.length===1&&enough(trial))groups=trial;
+ }
+ // Constructive fallback: use each indispensable removed clue and evidence
+ // already logically entailed/contradicted by the trusted statements. Each
+ // individual witness group is still essential to determine the case.
+ if(!groups){
+   let yes=shuffle(pool.filter(q=>candidates.every(s=>q.test(s))),r),no=shuffle(pool.filter(q=>candidates.every(s=>!q.test(s))),r);
+   if(yes.length<groupSizes.reduce((t,x)=>t+x-2,0)||no.length<groupSizes.length)return null;
+   groups=groupSizes.map((size,i)=>shuffle([removed[i],no.pop(),...yes.splice(0,size-2)],r));
+ }
+ if(candidates.filter(s=>groups.every(g=>admit(g,s))).length!==1||!enough(groups))return null;
+ let clueList=shuffle([...trusted.map(q=>({...q,group:-1})),...groups.flatMap((group,i)=>group.map(q=>({...q,group:i})))],r);
+ let falseIds=groups.map((_,i)=>clueList.findIndex(q=>q.group===i&&!q.test(target)));
+ return {solution:target,clues:clueList,groups:groupSizes.slice(),falseIds,solutions:1,reliableCandidates:candidates.length};
+}
+function buildInvestigation(n,names,rooms,r,mode,stage){
+ let sizes=stage<3?[]:stage===3?[2]:stage===4?[3]:stage===5?[mode==='casual'?3:4]:[mode==='expert'?4:3,mode==='casual'?3:4];
+ for(let i=0;i<28;i++){let p=witnessCase(genDeduction(n,names,rooms,r,mode),n,names,rooms,r,sizes);if(p)return p}
+ throw Error('Unable to construct unique witness investigation');
 }
 class Detective{
- constructor(api){this.api=api;this.mode=MODE(api);this.scenario=SCEN(api);this.score=0;this.num=0;this.solved=0;this.totalHints=0;this.totalWrong=0;this.ended=false;this.page=0;this.mark=false;this.time=0;this.flash=0;this.note='';this.seed=(Math.random()*4294967295)>>>0;this.rand=rng(this.seed);this.bg=capture('detective');this.nCases=this.scenario?DET_CASES[this.scenario-1].count:6;this.freeThemes=[...shuffle([0,1],this.rand),...shuffle([2,4],this.rand),...shuffle([3,5],this.rand)];this.state='case';this.startCase()}
- startCase(){this.num++;let base=this.scenario?this.scenario-1:this.freeThemes[(this.num-1)%6];this.theme=DET_CASES[base];this.n=this.theme.n;
+ constructor(api){this.api=api;this.mode=MODE(api);this.scenario=SCEN(api);this.score=0;this.num=0;this.solved=0;this.totalHints=0;this.totalWrong=0;this.ended=false;this.page=0;this.mark=false;this.time=0;this.flash=0;this.note='';this.seed=Number.isInteger(api.seed)?api.seed>>>0:this.scenario?(Math.imul(this.scenario,0x9e3779b9)^0x7b728d21)>>>0:(Math.random()*4294967295)>>>0;this.rand=rng(this.seed);this.bg=capture('detective');this.nCases=this.scenario?DET_CASES[this.scenario-1].count:6;this.freeThemes=[...shuffle([0,1],this.rand),...shuffle([2,4],this.rand),...shuffle([3,5],this.rand)];this.state='case';this.startCase()}
+ startCase(){this.num++;let base=this.scenario?this.scenario-1:this.freeThemes[(this.num-1)%6];this.theme=DET_CASES[base];this.n=this.theme.n;this.bg=capture(base===3?'scene-detective-rail':base>=2?'scene-detective-gallery':'detective');
   this.names=shuffle(this.theme.names,this.rand).slice(0,this.n);let offset=this.scenario?0:Math.floor(this.rand()*this.theme.rooms.length);this.rooms=Array.from({length:this.n},(_,i)=>this.theme.rooms[(offset+i)%this.theme.rooms.length]);
-  this.problem=genDeduction(this.n,this.names,this.rooms,this.rand,this.mode);
+  this.problem=buildInvestigation(this.n,this.names,this.rooms,this.rand,this.mode,base+1);this.accused=Array(this.problem.groups.length).fill(-1);this.evidenceFocus=0;
   this.assign=Array(this.n).fill(-1);this.cross=Array.from({length:this.n},()=>Array(this.n).fill(false));this.locked=new Set();
   this.mistakes=this.mode==='casual'?4:this.mode==='expert'?2:3;this.hints=this.mode==='casual'?3:this.mode==='expert'?1:2;
-  this.page=0;this.mark=false;this.state='case';this.sel=[0,0];this.note='每人对应一个位置，按左到右顺序推理';this.api.sfx('move')
+  this.page=0;this.mark=false;this.state='case';this.sel=[0,0];this.note=this.accused.length?'每组证词恰有一假 · 点证词标记嫌疑':'每人对应一个位置，按左到右顺序推理';this.api.sfx('move')
  }
  hud(){return [{label:'案件进度',value:this.solved+'/'+this.nCases,color:'#efc47b'},{label:'推理积分',value:this.score,color:'#a8ece5',pct:this.solved/this.nCases},{label:'可犯错误',value:this.mistakes,color:'#ffa79a'},{label:'调查援助',value:this.hints,color:'#f1ce97'}]}
- control(){if(this.state==='case')return button('mark',this.mark?'排除模式':'分配模式',true,this.mark)+button('hint','提示 '+this.hints,this.hints>0)+button('clear','清空标记')+button('submit','提交推理',this.assign.every(x=>x!==-1),true);
+ control(){if(this.state==='case')return button('mark',this.mark?'排除模式':'分配模式',true,this.mark)+button('hint','提示 '+this.hints,this.hints>0)+button('clear','清空标记')+button('submit','提交推理',this.assign.every(x=>x!==-1)&&this.accused.every(i=>i>=0),true);
   if(this.state==='between')return button('next','调查下一案',true,true)+(!this.scenario?button('finish','结算'):'' );
   return ''
  }
@@ -77,9 +138,10 @@ class Detective{
   if(this.state==='between'){if(a==='next')this.startCase();if(a==='finish'&&!this.scenario)this.finish(false);return}
   if(this.state!=='case')return;
   if(a==='mark'){this.mark=!this.mark;this.note=this.mark?'点击格子标记「× 不可能」':'点击格子确认「✓ 人物所在位置」';this.api.sfx('turn')}
-  else if(a==='hint')this.hint();else if(a==='clear'){for(let i=0;i<this.n;i++)if(!this.locked.has(i)){this.assign[i]=-1;this.cross[i].fill(false)}this.note='已清空未锁定的分配与排除标记';this.api.sfx('turn')}
-  else if(a==='submit')this.submit();else if(a==='prevpage'||a==='nextpage'){this.page=clamp(this.page+(a==='prevpage'?-1:1),0,Math.ceil(this.problem.clues.length/3)-1);this.api.sfx('move')}
+  else if(a==='hint')this.hint();else if(a==='clear'){for(let i=0;i<this.n;i++)if(!this.locked.has(i)){this.assign[i]=-1;this.cross[i].fill(false)}this.accused.fill(-1);this.note='已清空未锁定的分配、排除与证词标记';this.api.sfx('turn')}
+  else if(a==='submit')this.submit();else if(/^evidence[0-9]+$/.test(a))this.accuse(+a.slice(8));else if(a==='prevpage'||a==='nextpage'){this.page=clamp(this.page+(a==='prevpage'?-1:1),0,Math.ceil(this.problem.clues.length/3)-1);this.evidenceFocus=this.page*3;this.api.sfx('move')}
  }
+ accuse(j){if(this.ended||this.state!=='case'||!Number.isInteger(j))return false;let q=this.problem.clues[j];if(!q||q.group<0)return false;this.evidenceFocus=j;this.accused[q.group]=this.accused[q.group]===j?-1:j;this.note=this.accused[q.group]===j?'证人 '+String.fromCharCode(65+q.group)+'：怀疑证词 '+(j+1):'已撤回证词 '+(j+1)+' 的标记';this.api.sfx('turn');return true}
  pick(row,col){
   if(this.state!=='case'||row<0||row>=this.n||col<0||col>=this.n)return;
   this.sel=[row,col];if(this.locked.has(row))return this.api.toast('此证据已锁定');
@@ -90,35 +152,37 @@ class Detective{
   this.assign[row]=col;this.cross[row][col]=false;this.note=this.names[row]+' → '+this.rooms[col];this.api.sfx('move');
  }
  hint(){if(!this.hints)return;let row=this.assign.findIndex((a,i)=>a!==this.problem.solution[i]&&!this.locked.has(i));
-  if(row<0){this.api.toast('所有位置已经正确，提交即可。');return}
+  if(row<0){let group=this.accused.findIndex((v,i)=>v!==this.problem.falseIds?.[i]);if(group>=0){this.hints--;this.totalHints++;this.accused[group]=this.problem.falseIds[group];this.page=Math.floor(this.accused[group]/3);this.evidenceFocus=this.accused[group];this.note='调查证据：证词 '+(this.accused[group]+1)+' 为假';this.api.sfx('bank');return}this.api.toast('所有位置和证词已经正确，提交即可。');return}
   let col=this.problem.solution[row],other=this.assign.indexOf(col);if(other!==-1&&other!==row)this.assign[other]=-1;
   this.hints--;this.totalHints++;this.assign[row]=col;this.cross[row][col]=false;this.locked.add(row);
   this.note='调查证据：'+this.names[row]+' 确实在 '+this.rooms[col];this.api.sfx('bank')
  }
  submit(){if(this.state!=='case'||this.ended||this.assign.some(x=>x<0))return;
-  let wrong=this.assign.some((x,i)=>x!==this.problem.solution[i]);
+  if(this.accused.some(j=>j<0)){this.note='请先在每组证词中标记一项假证词';return false}
+  let wrong=this.assign.some((x,i)=>x!==this.problem.solution[i])||this.accused.some((j,i)=>j!==this.problem.falseIds[i]);
   if(wrong){this.mistakes--;this.totalWrong++;this.flash=.8;this.note='目前分配与至少一条证据冲突，请继续核对';this.api.sfx('hit');this.api.toast('推理尚不正确，剩余 '+this.mistakes+' 次错误');if(this.mistakes<=0)this.finish(false);return}
   let gain=this.n*100+60+(this.mode==='expert'?100:this.mode==='normal'?50:0)+15*this.hints+20*this.mistakes;
   this.score+=gain;this.solved++;this.api.sfx('win');this.note='证据链闭合！侦探推理正确 +'+gain;this.flash=.7;
   if(this.solved===this.nCases)this.finish(true);else this.state='between'
  }
- finish(win){if(this.ended)return;this.ended=true;this.state='ended';this.api.end(this.score,win?'证据链闭合':'案件结算',win?'所有目标案件均已正确推理。':'本轮调查结束，已完成案件的积分保留。',[['正确结案',this.solved+'/'+this.nCases],['使用援助',this.totalHints],['错误提交',this.totalWrong]],{campaignQualified:win&&this.solved===this.nCases})}
+ finish(win){if(this.ended)return;this.ended=true;this.state='ended';this.api.end(this.score,win?'证据链闭合':'案件结算',win?'所有目标案件的人员位置与假证词均已查明。':'本轮调查结束，已完成案件的积分保留。',[['正确结案',this.solved+'/'+this.nCases],['使用援助',this.totalHints],['错误提交',this.totalWrong]],{campaignQualified:win&&this.solved===this.nCases})}
  geom(){let step=Math.min(48,284/this.n),x=167+(284-this.n*step)/2,y=328;return {step,x,y}}
  pointer(type,x,y){if(type!=='down'||this.ended)return;if(this.state==='between'){if(x>=88&&x<=392&&y>=460&&y<=506)this.startCase();return}
   if(this.state!=='case')return;
   if(y>=89&&y<=121){if(x<84)this.action('prevpage');if(x>396)this.action('nextpage');return}
+  if(y>=135&&y<236&&x>=31&&x<=449){let j=Math.floor((y-135)/36);if(j<3&&y-135-j*36<29)this.accuse(this.page*3+j);return}
   if(y>=254&&y<=300&&x>16&&x<464){if(x<240)this.action('mark');else this.action('clear');return}
   let p=this.geom(),r=Math.floor((y-p.y)/p.step),col=Math.floor((x-p.x)/p.step);if(r>=0&&r<this.n&&col>=0&&col<this.n)this.pick(r,col)
  }
- key(k,d){if(!d||this.ended)return;if(k==='ArrowLeft')this.sel[1]=clamp(this.sel[1]-1,0,this.n-1);else if(k==='ArrowRight')this.sel[1]=clamp(this.sel[1]+1,0,this.n-1);else if(k==='ArrowUp')this.sel[0]=clamp(this.sel[0]-1,0,this.n-1);else if(k==='ArrowDown')this.sel[0]=clamp(this.sel[0]+1,0,this.n-1);else if(k==='Enter'||k===' '){if(this.state==='between')this.startCase();else this.pick(...this.sel)}else if(k==='m'||k==='M')this.action('mark');else if(k==='h'||k==='H')this.action('hint')}
+ key(k,d){if(!d||this.ended)return;if(k==='ArrowLeft')this.sel[1]=clamp(this.sel[1]-1,0,this.n-1);else if(k==='ArrowRight')this.sel[1]=clamp(this.sel[1]+1,0,this.n-1);else if(k==='ArrowUp')this.sel[0]=clamp(this.sel[0]-1,0,this.n-1);else if(k==='ArrowDown')this.sel[0]=clamp(this.sel[0]+1,0,this.n-1);else if(k==='Enter'||k===' '){if(this.state==='between')this.startCase();else this.pick(...this.sel)}else if(k==='m'||k==='M')this.action('mark');else if(k==='h'||k==='H')this.action('hint');else if(k==='PageUp')this.action('prevpage');else if(k==='PageDown')this.action('nextpage');else if(/^[1-3]$/.test(k))this.accuse(this.page*3+(+k-1))}
  update(dt){this.time+=dt;this.flash=Math.max(0,this.flash-dt)}
- draw(c){background(c,this.bg,'#151e27','#0d1726');let accent=this.theme.col;
-  box(c,18,14,444,61,12,'#132b38','#465e62');txt(c,'◈ '+this.theme.name,31,36,23,accent,'left',800);txt(c,'第 '+this.num+' 案 / '+this.nCases+' · 每条证据都是真实的',32,61,13,'#c4d4dc');
+ draw(c){background(c,this.bg,'#151e27','#0d1726',.31);let accent=this.theme.col;
+  box(c,18,14,444,61,12,'#132b38','#465e62');txt(c,this.theme.name,31,36,23,accent,'left',800);txt(c,'第 '+this.num+' 案 / '+this.nCases+(this.accused.length?' · 证人证词每组恰有一假':' · 每条证据都是真实的'),32,61,13,'#c4d4dc');
   box(c,18,86,444,163,15,'#1b2b3b','#606c69');
   box(c,26,92,52,30,8,'#263e4b','#708888');txt(c,'‹',52,106,24,'#f5e7c8','center',800);box(c,402,92,52,30,8,'#263e4b','#708888');txt(c,'›',428,106,24,'#f5e7c8','center',800);
   txt(c,'调查手册 · '+(this.page+1)+'/'+Math.ceil(this.problem.clues.length/3),241,106,17,accent,'center',800);
-  for(let j=0;j<3;j++){let k=this.page*3+j,q=this.problem.clues[k];if(!q)continue;let y=135+j*36;box(c,31,y,418,29,6,j%2?'#263645':'#233442');circle(c,47,y+14.5,10,'#334e54','#7ca39a');txt(c,k+1,47,y+15,12,'#dffff3','center',700);txt(c,q.text,63,y+15,15,'#f0f5f7')}
-  txt(c,'位置按左 → 右排序，证据链有且仅有一个解',240,240,11,'#a3b9c3','center');
+  for(let j=0;j<3;j++){let k=this.page*3+j,q=this.problem.clues[k];if(!q)continue;let y=135+j*36,w=q.group>=0,marked=w&&this.accused[q.group]===k,label=w?'证'+String.fromCharCode(65+q.group):'实';box(c,31,y,418,29,6,marked?'#684442':w?'#39394a':j%2?'#263645':'#233442',marked?'#ffbd87':w?'#8b799f':null);box(c,35,y+4,42,21,5,marked?'#b66a53':w?'#605075':'#334e54');txt(c,label+' '+(k+1),56,y+15,11,'#fff1d5','center',700);txt(c,q.text,83,y+15,Math.min(15,Math.floor(320/Math.max(q.text.length,1))),'#f0f5f7');if(w)txt(c,marked?'×':'?',437,y+15,15,marked?'#ffd7b2':'#cfbcf2','center',800)}
+  txt(c,this.accused.length?'实 = 可靠 · 证A/B = 每组一假 · 点击标错 '+this.accused.filter(i=>i>=0).length+'/'+this.accused.length:'位置按左 → 右排序，证据链有且仅有一个解',240,240,11,'#a3b9c3','center');
   box(c,18,261,444,38,9,'#203143','#536a74');txt(c,this.mark?'× 排除模式':'✓ 分配模式',127,280,17,this.mark?'#f9ba9f':accent,'center',700);line(c,240,269,240,292,'#829098');txt(c,'清空标记',351,280,16,'#cfdbe8','center',700)
   let p=this.geom(),step=p.step;for(let j=0;j<this.n;j++)txt(c,this.rooms[j],p.x+step*j+step/2,315,14,'#f0d7a3','center',700);
   for(let i=0;i<this.n;i++){let y=p.y+i*step;box(c,18,y+2,132,step-4,8,i%2?'#243441':'#1b2c3a');circle(c,35,y+step/2,9,this.locked.has(i)?'#a7d9b1':'#405668');txt(c,this.locked.has(i)?'锁':'·',35,y+step/2,10,'#18382d','center',800);txt(c,this.names[i],53,y+step/2,18,'#e7f1f2','left',700);

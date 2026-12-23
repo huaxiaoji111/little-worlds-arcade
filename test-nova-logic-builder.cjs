@@ -4,32 +4,15 @@ function fake(stage,mode){
  let result=null;
  return [{scenario:stage?{stage}:null,difficulty:mode,sfx(){},toast(){},end(score,title,copy,stats,qual){assert(!result,'repeated result');result={score,title,copy,stats,qual}}},()=>result];
 }
-function solveRoute(edges,t,last){
- const q=[[0,t.src,!t.via,[t.src]]],seen=new Set();
- while(q.length){let [c,l,via,path]=q.pop(),key=c+':'+l+':'+via;if(seen.has(key))continue;seen.add(key);
-  if(c===last){if(l===t.dest&&via)return path;continue}
-  for(let n of edges[c][l]){let v=via||(t.via&&t.via.col===c+1&&t.via.lane===n);q.push([c+1,n,!!v,[...path,n]])}
- }
- return null;
-}
-function railWin(game){
- let last=game.spec.cols-1,paths=game.trains.map(t=>solveRoute(game.edges,t,last));assert(paths.every(Boolean));
- let due=[],previous=0;for(let t of game.trains){let arrival=Math.max(last,previous+1);if(t.gate!==null&&arrival%2!==t.gate)arrival++;due.push(arrival-last+1);previous=arrival}assert(previous<=game.deadline,`schedule ${previous}>${game.deadline}`);
- for(let i=1;i<=previous;i++){
-  if(due[game.queued]===i)assert(game.dispatch());
-  for(let a of game.active)assert(game.setSwitch(a.col,a.lane,paths[a.id][a.col+1]));
-  assert(game.tick());
- }
- assert.equal(game.delivered,game.spec.num);
- assert.equal(game.incidents,0);
- assert.equal(game.turn,previous);
-}
+const {run:railWin}=require('./qa/rail-duty-audit.cjs');
 function independentCount(n,h,limit=2){
  // Independent line candidate generator via brute force, DFS row assignment
  // with exact incremental column candidate pruning.
  function runs(a){let o=[],k=0;for(let i=0;i<=n;i++){let b=i<n&&(a>>i&1);if(b)k++;else if(k){o.push(k);k=0}}return o.join(',')}
- let all=Array.from({length:1<<n},(_,i)=>runs(i)),row=h.row.map(a=>all.map((z,i)=>z===a.join(',')?i:-1).filter(v=>v>=0)),col=h.col.map(a=>all.map((z,i)=>z===a.join(',')?i:-1).filter(v=>v>=0));let count=0;
- function search(i,poss){if(i===n){count++;return}for(let m of row[i]){let p=poss.map((q,c)=>q.filter(y=>((y>>i)&1)===((m>>c)&1)));if(p.every(a=>a.length))search(i+1,p);if(count>=limit)return}}
+ let all=Array.from({length:1<<n},(_,i)=>runs(i)),half=Math.floor(n/2);
+ function match(m,c,split){if(c)return all[m]===c.join(',');if(!split)return true;let left=0,right=0;for(let k=0;k<n;k++)if(m>>k&1){if(k<half)left++;else right++}return left===split[0]&&right===split[1]}
+ let opts=(axis)=>h[axis].map((a,j)=>all.map((_,i)=>match(i,a,h[axis+'Split']?.[j])?i:-1).filter(v=>v>=0)),row=opts('row'),col=opts('col');let count=0,order=Array.from({length:n},(_,i)=>i).sort((a,b)=>row[a].length-row[b].length);
+ function search(i,poss){if(i===n){count++;return}let at=order[i];for(let m of row[at]){let p=poss.map((q,c)=>q.filter(y=>((y>>at)&1)===((m>>c)&1)));if(p.every(a=>a.length))search(i+1,p);if(count>=limit)return}}
  search(0,col);return count;
 }
 function mosaicWin(game){let n=game.n;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(game.puzzle.solution[y][x])game.pick(y,x);assert(game.submit());}
