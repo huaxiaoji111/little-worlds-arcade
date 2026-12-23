@@ -18,5 +18,14 @@ let text=B.encode(r,{getItem(){return null}}),restore=B.decode(text,M,P,O).recor
 A.equal(L.complete(restore,seq[0],seq[0].goal+100,true,today).coins,0);A.ok(ArcadeMilestones.find(x=>x.id==='league7').test(restore));
 let migration=JSON.parse(text);migration.edition=9;delete migration.record.league;restore=B.decode(JSON.stringify(migration),M,P,O).record;A.deepEqual(restore.league,{});
 A.ok(L.begin(restore,seq[0],today));A.equal(L.complete(restore,seq[0],seq[0].goal+500,false,today).coins,0);A.ok(!L.row(restore,seq[0].date).won);
+// Regression: the fixed December 21 daily's last filled index is already a given.
+ // All outstanding real fill inputs settle exactly on the final actionable cell.
+{
+ let a=build('nonogram',seq[0].stage,'normal',undefined,seq[0]),g=a.g,full=g.solution.flatMap((v,j)=>v?[j]:[]),route=full.filter(j=>!g.givens.has(j));
+ A.ok(g.givens.has(full.at(-1)),'fixture exercises a trailing locked cell');
+ A.ok(route.length>0);
+ route.forEach((j,i)=>{A.ok(!g.done,'must not tap after settlement');let p=Dream.pos(g.grid,j);g.pointer('down',p.x,p.y,1);g.pointer('up',p.x,p.y,1);A.equal(g.done,i===route.length-1)});
+ A.equal(a.result.length,1);A.equal(a.result[0][4].campaignQualified,true);A.ok(a.result[0][0]>=seq[0].goal);
+}
 let seen=new Set();for(let j=0;j<72;j++){let d=new Date(Date.UTC(2026,11,21+j)).toISOString().slice(0,10),c=L.challenge(d);seen.add(c.game+':'+c.stage);solve(build(c.game,c.stage,'normal',undefined,c))}A.equal(seen.size,72);
 console.log('PASS 72 deterministic daily game/stage pairs; seven-day archive, isolated records, one-time rewards, migration and backup');

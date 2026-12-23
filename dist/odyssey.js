@@ -74,11 +74,34 @@ function claimTrail(r,id){let t=trails(r).find(t=>t.id===id);if(!t||!t.done||t.c
 function init(r){
  const old=r.odyssey&&typeof r.odyssey==='object'?r.odyssey:{};
  let o={maps:{},weeks:old.weeks&&typeof old.weeks==='object'?old.weeks:{},opened:old.opened&&typeof old.opened==='object'?old.opened:{},totalAttempts:num(old.totalAttempts),trailClaims:Object.fromEntries(TRAILS.filter(t=>old.trailClaims?.[t.id]===true).map(t=>[t.id,true]))};
- for(const k of KEYS){let src=old.maps&&old.maps[k];o.maps[k]=Array.from({length:6},(_,i)=>{let s=src&&src[i]||{};return {stars:Math.min(3,num(s.stars)),best:num(s.best),tries:num(s.tries),clears:num(s.clears)}})}
+ for(const k of KEYS){let src=old.maps&&old.maps[k];o.maps[k]=Array.from({length:6},(_,i)=>{let s=src&&src[i]||{};return {stars:Math.min(3,num(s.stars)),best:num(s.best),tries:num(s.tries),clears:num(s.clears),...(g.QualityContracts?.keys.includes(k)&&g.QualityContracts.mask(s.contracts,num(s.stars))?{contracts:s.contracts}:{})}})}
  r.odyssey=o;return r
 }
+// Additional rule explanations match the enforced wave-five mechanics, not score inflation.
+const QUALITY_RULES={
+ nonogram:['固定起始线索','金环必须标空','金环增多','金环增多','金环与有限操作','所有空格必须标 ×（不显示位置）'],
+ domino:['库存组合','指定横／竖拼合','封闭连线与方向','更多封线','受限库存与方向','密集封线与操作预算'],
+ flood:['基础扩散','大图染色','指定最终墨色','指定终色、每色墨量有限','大图与独立墨量','终色、墨量和步数'],
+ crown:['固定王冠与禁格','增大棋盘','深色格王冠配额','每个编号区仅一冠','区划、深格、禁格','综合区域与操作限制'],
+ rotation:['土壤与水量','轮作与紧水量','部分干田耗水增加','干田禁浆果','轮作、休耕与限水','完整季节轮作与休耕'],
+ auction:['收藏与预算','类别覆盖','稀有拍品要求','稀有手续费与留存预算','分类配额、手续费','保留预算、全类别及稀有配额'],
+ clockwork:['工期窗口','设备与工期','停机检修格','更多停机窗口','工单先后依赖','检修与前后依赖'],
+ dockyard:['载重与货类','多船调度','易碎舱位限制','易碎舱位与载重','指定封签目的船','封签、易碎与总载重'],
+ archery:['基础瞄准','风向预判','星箭与木箭识别','按目标印记选箭','更复杂风场','目标印记与移动预判'],
+ shield:['方向防御','连续流星','盾色选择','按流星匹配盾色','混合盾色','密集多色防御'],
+ curl:['基础力度','摩擦与轨迹','蓝金冰壶','按目标赛道选壶','不同摩擦与风力','赛道、壶型及落点'],
+ aqueduct:['基础分水','蓄水与收成','作物最低配额','作物配额与留水','多类配额提升','满额多类作物及水储备'],
+ lander:['软着陆','下降控制','通过引导窗口','窄窗与软着陆','引导与留存燃油','窄窗、燃油余量与精确着陆'],
+ sling:['基础摆荡','释放窗口','指定通过方向','方向窗口','金环路线配额','窄金环与定向释放'],
+ rain:['颜色匹配','连续接露','三色订单','更多颜色配额','颜色配额与避雷','全订单及高密度落滴'],
+ beacon:['避光收集','路线规划','顺序珍珠','按编号取珠','预告光线与顺序','严密灯塔及编号收集'],
+ thread:['单针预判','动态光环','快慢光针','匹配光针封印','交替速度预判','复合快慢光针'],
+ orbitfall:['自由变轨','躲避碎石','相邻轨道与冷却','变轨节奏','预判冷却','高密度轨道与冷却'],
+ windrace:['平稳转向','侧风预判','收帆过指定航标','按航标调整帆','窄航门与收帆','混合帆型与风海'],
+ rescue:['对准伙伴落绳','移动伙伴','重型伙伴用粗绳','区分救援绳型','横移与绳速','重轻救援与风场']
+};
 function scenario(k,i){
- let w=Worlds[k],s=w&&w.stages[i-1];return s?{game:k,stage:i,name:s[0],goal:s[1],desc:s[2],rules:s[3]||{}}:null
+ let w=Worlds[k],s=w&&w.stages[i-1];return s?{game:k,stage:i,name:s[0],goal:s[1],desc:s[2]+(QUALITY_RULES[k]?' · '+QUALITY_RULES[k][i-1]:''),rules:s[3]||{}}:null
 }
 function unlocked(r,k,i){return !!scenario(k,i)&&(i===1||r.odyssey.maps[k][i-2].stars>0)}
 function stats(r,k){
@@ -109,7 +132,7 @@ function complete(r,k,sc,score,mode,date,base,qualification={}){
   const s=r.odyssey.maps[k][sc.stage-1],old=s.stars,passed=score>=sc.goal&&qualification.campaignQualified===true,earned=passed?({casual:1,normal:2,expert:3}[mode]||1):0;
   s.best=Math.max(s.best,num(score));s.stars=Math.max(old,earned);
   let id=k+':'+sc.stage,extra=s.stars-old;
-  if(passed){s.clears++;if(!w.clears.includes(id))w.clears.push(id);if(earned===3&&!w.gold.includes(id))w.gold.push(id);if(!old){add(28+sc.stage*8,18+sc.stage*5);out.finished.push('远征首通 · '+sc.name)}if(extra){add(extra*10,extra*6);out.finished.push('远征新星章 ×'+extra)}}
+  if(passed){if(g.QualityContracts){let medals=g.QualityContracts.award(s,k,sc.stage,qualification.contractState,true,mode);out.finished.push(...medals.map(m=>'专精徽章 · '+m))}s.clears++;if(!w.clears.includes(id))w.clears.push(id);if(earned===3&&!w.gold.includes(id))w.gold.push(id);if(!old){add(28+sc.stage*8,18+sc.stage*5);out.finished.push('远征首通 · '+sc.name)}if(extra){add(extra*10,extra*6);out.finished.push('远征新星章 ×'+extra)}}
   out.campaign={passed,earned,best:s.stars,stage:sc.stage,goal:sc.goal,score,bestScore:s.best,reason:passed?'':qualification.campaignQualified!==true?(qualification.reason||'尚未完成本关玩法目标；仅有足够分数不能通关'):'本次分数未达到要求'};
  }
  for(let t of weeklyTasks(r,date)){if(!t.done&&t.value>=t.target){w.claimed[t.id]=true;add(t.xp,t.coins);out.finished.push('周委托 · '+t.title)}}

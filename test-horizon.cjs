@@ -18,13 +18,13 @@ function observatory(g){for(let j of g.best.path){if(g.done)break;if(j<0)g.actio
 function habitat(g){for(let j=0;j<g.solution.length&&!g.done;j++)if(g.solution[j]>=0){g.action('a'+g.solution[j]);tap(g,g.pos(j))}g.action('submit')}
 function lander(g){tick(g,x=>{
  const dx=x.padX-x.x;let desired=HorizonLanderTarget(x,dx);let err=desired-x.vx;let axis=Math.abs(dx)<5&&Math.abs(x.vx)<7?0:Math.abs(err)>7?Math.sign(err):0;
- x.key('ArrowLeft',axis<0);x.key('ArrowRight',axis>0);x.key('ArrowDown',axis===0);let remain=x.floor-24-x.y,goal=Math.min(remain<25?16:88,Math.sqrt(Math.max(0,remain)*2*45)*.80);x.key(' ',x.vy>Math.max(9,goal));
+ x.key('ArrowLeft',axis<0);x.key('ArrowRight',axis>0);x.key('ArrowDown',axis===0);let remain=x.floor-24-x.y,goal=Math.min(!x.cleared&&Math.abs(dx)>x.gateW*.32?18:remain<25?16:88,Math.sqrt(Math.max(0,remain)*2*45)*.80);x.key(' ',x.vy>Math.max(9,goal));
  },7000,.025)}
 function HorizonLanderTarget(x,dx){const remain=x.floor-24-x.y;return Math.max(-85,Math.min(85,dx*1.35))}
-function sling(g){tick(g,x=>{if(!x.flight&&Math.abs(x.target-x.angle)<x.window*.55)x.action('release')},7000,.025)}
+function sling(g){tick(g,x=>{if(!x.flight){if(x.gold<x.goldNeed&&!x.route)x.action('route');if(x.ready&&Math.abs(x.target-x.angle)<x.window*.55)x.action('release')}},7000,.025)}
 function rain(g){tick(g,x=>{let d=x.drops.filter(d=>!d.done).sort((a,b)=>(521-a.y)/a.speed-(521-b.y)/b.speed)[0];if(d){let xx=d.color===-1?(d.x>240?75:405):d.x;if(d.color>=0)x.action('c'+d.color);tap(x,{x:xx,y:500},2)}},10000,.025)}
 function beacon(g){let queue=[],target=null;
- tick(g,x=>{if(x.cooldown>0)return;if(!x.pearls.size)target=x.exit;else if(target===null||!x.pearls.has(target))target=[...x.pearls].map(n=>({n,len:H.waterRoutes(x.w,x.walls,x.posNow).get(n).length})).sort((a,b)=>a.len-b.len)[0].n;
+ tick(g,x=>{if(x.cooldown>0)return;if(!x.pearls.size)target=x.exit;else if(x.ordered)target=x.pearlOrder.find(n=>x.pearls.has(n));else if(target===null||!x.pearls.has(target))target=[...x.pearls].map(n=>({n,len:H.waterRoutes(x.w,x.walls,x.posNow).get(n).length})).sort((a,b)=>a.len-b.len)[0].n;
   if(x.posNow===target)return;let path=H.waterRoutes(x.w,x.walls,x.posNow).get(target),d=path[0],next=H.adjacent(x.posNow,d,x.w);
   // Wait for the next square to become dark unless currently exposed; then take the shortest escape.
   if(!x.lit(next,x.time+.18)||x.lit(x.posNow)||x.shadow.has(next))x.action('d'+d);

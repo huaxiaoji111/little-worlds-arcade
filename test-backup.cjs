@@ -1,11 +1,11 @@
 global.window=global;
-const assert=require('node:assert/strict');require('./dist/catalog');require('./dist/progress');require('./dist/odyssey');require('./dist/backup');
+const assert=require('node:assert/strict');require('./dist/catalog');require('./dist/progress');require('./dist/quality-contracts');require('./dist/odyssey');require('./dist/backup');
 const P=ArcadeProgress,O=ArcadeOdyssey,M=ArcadeCatalog,B=ArcadeBackup;
 const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
 let r=O.init(P.init({garden:4,reef:550,favorites:['reef']},M));
-r.profile.xp=510;r.profile.coins=127;r.odyssey.maps.reef[0].stars=3;r.odyssey.maps.reef[0].best=550;
+r.profile.xp=510;r.profile.coins=127;r.odyssey.maps.reef[0].stars=3;r.odyssey.maps.reef[0].best=550;r.odyssey.maps.reef[0].contracts=2;
 storage.setItem('starcore-record-v1','{"score":800}');storage.setItem('little-worlds-sound','false');
-let exported=B.encode(r,storage),rest=B.decode(exported,M,P,O);assert.equal(rest.record.garden,4);assert.equal(rest.record.reef,550);assert.equal(rest.record.profile.xp,510);assert.equal(rest.record.profile.coins,127);assert.equal(rest.record.odyssey.maps.reef[0].stars,3);
+let exported=B.encode(r,storage),rest=B.decode(exported,M,P,O);assert.equal(rest.record.garden,4);assert.equal(rest.record.reef,550);assert.equal(rest.record.profile.xp,510);assert.equal(rest.record.profile.coins,127);assert.equal(rest.record.odyssey.maps.reef[0].stars,3);assert.equal(rest.record.odyssey.maps.reef[0].contracts,2);
 B.apply(rest,storage);assert.equal(JSON.parse(storage.getItem('little-worlds-v1')).reef,550);assert.equal(storage.getItem('starcore-record-v1'),'{"score":800}');
 assert.throws(()=>B.decode('garbage',M,P,O));assert.throws(()=>B.decode('{"__proto__":{}}',M,P,O));
 assert.throws(()=>B.decode('{"format":"LittleWorlds-save","version":1,"record":{}}',M,P,O));
