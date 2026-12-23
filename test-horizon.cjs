@@ -7,8 +7,8 @@ function run(k,i,mode,seed){let result=null,calls=0,sc=O.scenario(k,i+1);let g=n
 const tap=(g,p,id=1)=>{g.pointer('down',p.x,p.y,id);g.pointer('up',p.x,p.y,id)};
 const key=(g,k)=>{g.key(k,true);g.key(k,false)};
 const tick=(g,fn,n=12000,dt=.025)=>{for(let i=0;i<n&&!g.done;i++){fn(g,i);g.update(dt)}};
-function bridges(g){for(let j=0;j<g.edges.length&&!g.done;j++){let [a,b]=g.edges[j],p=g.pos(a),q=g.pos(b);for(let v=0;v<g.solution[j]&&!g.done;v++)tap(g,{x:(p.x+q.x)/2,y:(p.y+q.y)/2})}}
-function sudoku(g){A.equal(H.sudokuCount(g.given,g.w,g.bh,g.bw),1);for(let j=0;j<g.board.length&&!g.done;j++)if(!g.given[j]){tap(g,g.pos(j));key(g,String(g.solution[j]))}}
+function bridges(g){for(let j=0;j<g.edges.length&&!g.done;j++){let [a,b]=g.edges[j],p=g.pos(a),q=g.pos(b);for(let v=g.links[j];v<g.solution[j]&&!g.done;v++)tap(g,{x:(p.x+q.x)/2,y:(p.y+q.y)/2})}}
+function sudoku(g){A.equal(H.sudokuCount(g.given,g.w,g.bh,g.bw,2,g.cages),1);for(let j=0;j<g.board.length&&!g.done;j++)if(!g.given[j]){tap(g,g.pos(j));key(g,String(g.solution[j]))}}
 function slide(g){for(let d of g.solution){if(g.done)break;key(g,H.K[d])}}
 function maze(g){for(let d of g.solution){if(g.done)break;g.action('d'+d)}}
 function balance(g){for(let j=0;j<g.solution.length&&!g.done;j++){tap(g,g.gemPos(g.solution[j]));tap(g,g.slotPos(j))}}

@@ -8,12 +8,14 @@ const click=(g,x,y)=>g.pointer('down',x,y,1);
 const key=(g,k)=>g.key(k,true);
 const tick=(g,fn,cap=20000,dt=.025)=>{for(let k=0;k<cap&&!g.done;k++){fn(g);g.update(dt)}};
 function constellation(g){
- // Independent Euler traversal of the actual visible graph. Every pointer click is a legal board action.
- const pool=new Set(g.edges.map(e=>CP.edge(...e))),stack=[g.odd[0]??g.nodes[0]],path=[];
- while(stack.length){let a=stack.at(-1),b=g.edges.filter(e=>e.includes(a)&&pool.has(CP.edge(...e))).map(e=>e.find(n=>n!==a))[0];if(b===undefined)path.push(stack.pop());else{pool.delete(CP.edge(a,b));stack.push(b)}}
- A.equal(pool.size,0);path.reverse().forEach(n=>click(g,g.points[n].x,g.points[n].y));
+ // Plan from graph, direction markings and visible rune order only. Does not read layout generator's trail.
+ const starts=g.start!==null?[g.start]:g.odd.length?g.odd:g.nodes;
+ const E=g.edges.map(([a,b],j)=>({a,b,bit:1<<j,from:g.directed.get(CP.edge(a,b))})),full=(1<<E.length)-1;
+ let seen=new Set(),steps=0;function dfs(a,mask,rune){if(mask===full)return [a];let k=a+':'+mask+':'+rune;if(seen.has(k))return null;seen.add(k);steps++;
+  for(let e of E){if(mask&e.bit||e.a!==a&&e.b!==a||e.from!==undefined&&e.from!==a)continue;let b=e.a===a?e.b:e.a,idx=g.runes.indexOf(b);if(idx>rune)continue;let next=dfs(b,mask|e.bit,rune+Number(idx===rune));if(next)return [a,...next]}return null}
+ const path=starts.map(a=>dfs(a,0,0)).find(Boolean);A.ok(path,'visible directed Euler path');path.forEach(n=>click(g,g.points[n].x,g.points[n].y));return steps;
 }
-function lantern(g){let solution=CP.lightsSolve(g.board,g.w);A.ok(solution);solution.forEach(n=>{let p=g.pos(n);click(g,p.x,p.y)})}
+function lantern(g){let solution=CP.lightsSolve(g.board,g.w,g.diagonal,g.locked);A.ok(solution);solution.forEach(n=>{let p=g.pos(n);click(g,p.x,p.y)})}
 function cargo(g){for(let d of g.solution){if(g.done)break;key(g,['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'][d])}}
 function weave(g){for(let [t,j,d]of g.scramble.slice().reverse()){if(g.done)break;let s=320/g.w,x=t==='r'?(d===1?52:428):80+(j+.5)*s,y=t==='r'?258+(j+.5)*s:(d===1?240:594);click(g,x,y)}}
 function inn(g){while(!g.done){let room=g.guestPlan[g.turn],r=g.rooms[room];if(g.cleaning&&r.dirty)click(g,g.roomPos(room).x,g.roomPos(room).y);A.ok(g.open(r));A.equal(r.type,g.guest.type);click(g,g.roomPos(room).x,g.roomPos(room).y)}}
@@ -31,7 +33,7 @@ let total=0;for(const k of keys){let won=0;for(let i=0;i<6;i++)for(const mode of
 let free=0;for(let k of keys){for(let i=0;i<6;i++)for(let s=0;s<6;s++){let x=run(k,i,modes[s%3],12345+s*38719+i*9877);solve[k](x.g);check(x,k+' free seed '+s+' stage '+i);free++}}
 console.log('PASS '+free+' generated free-play/seed/difficulty cases');
 // Failures, control edge cases, cancellation and no repeat settlement.
-let f=run('lantern',5,'expert'),g=f.g;while(!g.done){let p=g.pos(0);click(g,p.x,p.y)}A.equal(f.result.ok,false);A.ok(f.result.score<f.sc.goal);
+let f=run('lantern',5,'expert'),g=f.g;while(!g.done){let p=g.pos([...Array(g.board.length).keys()].find(j=>!g.locked.has(j)));click(g,p.x,p.y)}A.equal(f.result.ok,false);A.ok(f.result.score<f.sc.goal);
 f=run('cargo',5,'expert');g=f.g;let d=g.solution[0];A.notEqual(d,undefined);while(!g.done){key(g,['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'][d]);if(!g.done)g.action('undo')}A.equal(f.result.ok,false);
 f=run('inn',5,'expert');g=f.g;while(!g.done)g.action('reject');A.equal(f.result.ok,false);
 f=run('aqueduct',5,'expert');g=f.g;while(!g.done)g.action('advance');A.equal(f.result.ok,false);

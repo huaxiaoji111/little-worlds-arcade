@@ -24,7 +24,7 @@ def main():
     for f in sorted((ROOT/'dist').rglob('*.js')):run('node','--check',f.relative_to(ROOT))
     run('node','preflight.cjs')
     tests=sorted(ROOT.glob('test-*.cjs'))+[ROOT/'qa/audit-actions.cjs',ROOT/'tests/crystal-balance.js']
-    report=OUT/'voyage-stress-v16.json';moon=OUT/'moon-stress-v16.json';tide=OUT/'tide-stress-v16.json';quality=OUT/'quality-audit-v16.json';skill=OUT/'quality-skill-v16.json';frontier=OUT/'quality-frontier-v16.json';frontier_skill=OUT/'quality-frontier-skill-v16.json';OUT.mkdir(exist_ok=True);os.environ['VOYAGE_REPORT']=str(report);os.environ['MOON_REPORT']=str(moon);os.environ['TIDE_REPORT']=str(tide);os.environ['QUALITY_REPORT']=str(quality);os.environ['SKILL_REPORT']=str(skill);os.environ['FRONTIER_QUALITY_REPORT']=str(frontier);os.environ['FRONTIER_SKILL_REPORT']=str(frontier_skill)
+    report=OUT/'voyage-stress-v16.json';moon=OUT/'moon-stress-v16.json';tide=OUT/'tide-stress-v16.json';quality=OUT/'quality-audit-v16.json';skill=OUT/'quality-skill-v16.json';frontier=OUT/'quality-frontier-v16.json';frontier_skill=OUT/'quality-frontier-skill-v16.json';OUT.mkdir(exist_ok=True);os.environ['VOYAGE_REPORT']=str(report);os.environ['MOON_REPORT']=str(moon);os.environ['TIDE_REPORT']=str(tide);os.environ['QUALITY_REPORT']=str(quality);os.environ['SKILL_REPORT']=str(skill);os.environ['FRONTIER_QUALITY_REPORT']=str(frontier);os.environ['FRONTIER_SKILL_REPORT']=str(frontier_skill);wave4=OUT/'quality-wave4-v16.json';wave4strategy=OUT/'quality-strategy-wave4-v16.json';os.environ['WAVE4_REPORT']=str(wave4);os.environ['WAVE4_STRATEGY_REPORT']=str(wave4strategy)
     for f in tests:
         extra=['all','--multi'] if f.name=='audit-actions.cjs' else ['20','200'] if f.name=='crystal-balance.js' else ['--assert'] if f.name=='test-nova-arcade.cjs' else ['--stress'] if f.name in ('test-horizon.cjs','test-dream.cjs','test-promenade.cjs','test-master.cjs','test-advanced.cjs','test-forge.cjs','test-voyage.cjs','test-moon.cjs','test-tide.cjs') else []
         run('node',f.relative_to(ROOT),*extra)
@@ -59,7 +59,9 @@ def main():
         x=json.loads(skill.read_text());result['skill_cohort_diagnostics']={'tests':x['tests'],'seeds_per_cell':x['seedsPerCell'],'games':list(x['games']),'note':x['note']}
     if frontier.is_file():result['old_worlds_rework']=json.loads(frontier.read_text())
     if frontier_skill.is_file():result['old_worlds_policy_diagnostics']=json.loads(frontier_skill.read_text())
-    result['new_runtime_art_assets']=55;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
+    if wave4.is_file():result['wave4_puzzle_diagnostics']=json.loads(wave4.read_text())
+    if wave4strategy.is_file():result['wave4_strategy_diagnostics']=json.loads(wave4strategy.read_text())
+    result['release_preview']='16.0.0-preview.2';result['new_runtime_art_assets']=55;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
     (OUT/'validation-v16.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()
