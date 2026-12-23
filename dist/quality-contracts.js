@@ -1,4 +1,4 @@
-/* Original optional mastery routes for 49 original arcade worlds.
+/* Original optional mastery routes for 84 original arcade worlds.
  * Every value is read from actual run counters. Contracts cannot replace a chapter's win condition.
  * Two separately earnable badges per chapter; first earning grants small growth rewards, not gameplay score.
  */
@@ -63,7 +63,43 @@ const configs={
  cometcourier:[min('精准星门','座',[4,6,8,10,12,14],v('precise')),min('门后护盾','%',[66,66,70,75,80,100],health('shield',[4,3,2]))],
  moonstone:[same('月石无损',[1,1,1,1,0,0],v('miss')),min('核心入环','次',[2,3,4,5,6,7],precision)],
  leafglider:[min('完美风羽','枚',[4,6,8,10,12,14],precision),max('风羽错失','枚',[1,1,1,1,0,0],x=>x.index-x.got)],
- sparkfest:[min('全星连锁','轮',[2,3,4,5,6,7],precision),same('庆典无损',[1,1,1,1,0,0],v('misses'))]
+ sparkfest:[min('全星连锁','轮',[2,3,4,5,6,7],precision),same('庆典无损',[1,1,1,1,0,0],v('misses'))],
+ // All remaining 35 worlds: goals depend on actual, independently observable gameplay outcomes.
+ prism:[same('独立折光',zero,v('usedHints')),max('精简旋镜','步',[3,4,4,4,3,3],v('moves'))],
+ cipher:[same('独立破译',zero,x=>typeof x.hintUsed==='boolean'?+x.hintUsed:null),max('节省猜测','次',[5,5,6,7,7,8],x=>x.attempts.length)],
+ post:[min('返航储备','格',[3,4,1,3,1,2],x=>x.fuel-x.reserve),min('邮路余步','步',[3,2,2,3,3,4],x=>x.limit-x.steps)],
+ mine:[min('升井余电','%',[65,65,65,60,60,60],x=>ratio(x.energy,x.max)),max('冷却钻头','℃',[50,48,45,42,38,35],v('heat'))],
+ coral:[min('生态提前','潮',[2,3,3,4,4,5],x=>x.limit-x.tide),max('净化藻类','%',[20,17,15,12,10,8],x=>x.v.algae)],
+ glide:[min('额外风环','枚',[1,1,2,2,3,3],x=>x.rings-x.need),min('高度保全','%',[72,75,78,80,84,90],x=>Math.floor(x.altitude))],
+ crane:[min('堆叠平均重叠','%',[65,66,67,68,70,72],x=>ratio(x.precision,x.placed)),same('无损吊装',[1,1,1,0,0,0],v('misses'))],
+ fish:[min('鱼塘余时','秒',[25,30,35,40,45,50],x=>Math.floor(x.clock)),same('不失鱼获',[1,1,1,0,0,0],v('lost'))],
+ photo:[min('珍惜底片','张',[2,2,2,3,3,4],v('film')),min('平均成片质量','%',[68,69,70,70,71,72],x=>x.snaps.length?Math.floor(x.snaps.reduce((a,b)=>a+b.quality,0)/x.snaps.length):null)],
+ amber:[min('领地净胜','分',[3,4,1,4,6,8],x=>{let [a,b]=x.points();return a-b}),min('领地占优','%',[58,60,51,60,60,65],x=>{let [a,b]=x.points();return ratio(a,a+b)})],
+ constella:[same('连续星轨',zero,v('rewinds')),same('遵循星序',zero,audit('rejected'))],
+ lantern:[same('独立翻灯',zero,x=>[4,2,0][x.diff]-x.hints),min('灯阵余步','步',[6,5,5,4,4,5],x=>x.budget-x.moves)],
+ cargo:[min('搬运余能','点',[3,3,4,4,4,5],x=>x.energyLimit-x.energy),min('林间余步','步',[16,16,17,18,20,21],x=>x.budget-x.moves)],
+ weave:[min('锦机余步','步',[4,4,5,5,6,7],x=>x.budget-x.moves),same('织纹不悔',zero,audit('revisions'))],
+ inn:[min('旅客满意','%',[80,85,85,90,95,100],x=>ratio(x.happy,x.served)),min('旅馆结余','币',[100,140,180,220,270,320],v('gold'))],
+ aqueduct:[min('额外收成','点',[4,6,7,7,8,10],x=>x.yield-x.goalYield),min('收成后蓄水','格',[4,4,4,3,4,4],v('water'))],
+ museum:[min('收藏资金','币',[8,9,10,11,12,14],v('cash')),min('展品超额评价','点',[10,15,20,25,30,40],x=>x.rating-x.goalRating)],
+ market:[min('额外贸易利润','币',[50,55,60,64,70,80],x=>x.wealth-x.startCash-x.goalProfit),max('腐损克制','件',[2,2,2,2,3,1],v('spoiled'))],
+ archery:[min('箭入靶心','次',[2,3,4,5,6,7],v('bull')),same('无损箭矢',[1,1,1,1,0,0],v('missed'))],
+ shield:[min('中央精准反弹','次',[6,8,10,12,15,18],precision),min('星核保全','%',[75,75,80,85,90,100],x=>ratio(x.hp,x.maxHP))],
+ echo:[same('无误复奏',zero,v('errors')),same('独立聆听',zero,x=>[4,2,1][x.diff]-x.replay)],
+ curl:[min('五分停壶','次',[2,2,3,3,4,4],x=>x.finished.filter(q=>q.points===5).length),min('冰道余壶','枚',[1,1,1,1,2,2],x=>x.limit-x.shots)],
+ bridges:[same('独立建桥',zero,x=>[5,3,1][x.diff]-x.hints),min('桥网余步','步',[7,8,9,10,11,12],x=>x.budget-x.moves)],
+ sudoku:[same('独立九宫',zero,x=>[5,3,1][x.diff]-x.hints),max('多余落笔','次',zero,x=>x.moves-x.given.filter(n=>n===0).length)],
+ slide:[min('拼匣余步','步',[16,18,20,22,24,26],x=>x.budget-x.moves),same('顺推不悔',zero,audit('revisions'))],
+ maze:[min('双月余步','步',[7,8,9,10,11,12],x=>x.limit-x.moves),same('双影不返',zero,audit('revisions'))],
+ balance:[max('多余配重','次',zero,x=>x.moves-x.d*2),same('力矩合法',zero,audit('rejected'))],
+ gridpower:[min('节约电网','币',[2,3,4,4,5,6],x=>x.budget-x.spent),max('返工线路','段',zero,x=>x.moves-x.selected.size)],
+ convoy:[min('额外远程','格',[1,2,3,3,4,4],x=>x.dist-x.need),min('双资结余','份',[3,5,4,6,2,8],x=>x.food+x.energy)],
+ observatory:[min('科研溢值','点',[3,3,4,5,5,7],x=>x.points-x.need),same('无拒观星',zero,audit('rejected'))],
+ habitat:[min('栖息溢值','点',[3,4,5,6,8,10],x=>x.scoreNow-x.need),max('搬迁克制','次',zero,x=>x.moves-x.placed)],
+ lander:[min('月台余燃','%',[60,65,65,70,70,70],x=>ratio(x.fuel,x.startFuel)),max('轻柔触地','速',[21,20,19,18,17,16],x=>Math.floor(Math.max(Math.abs(x.vx),Math.abs(x.vy))))],
+ sling:[same('无损跃岛',[1,1,1,1,0,0],v('misses')),min('摆荡余时','秒',[30,35,40,45,50,55],x=>Math.floor(x.limit-x.time))],
+ rain:[min('宝石长连','连',[4,6,8,10,12,14],v('bestCombo')),same('接露无失',[1,1,1,1,0,0],v('miss'))],
+ beacon:[min('潜行保全','%',[60,65,70,75,80,90],x=>ratio(x.hp,x.maxHP)),min('月珠余时','秒',[50,55,60,65,70,75],x=>Math.floor(x.timeLimit-x.time))]
 };
 function rules(key,s){return (configs[key]||[]).map((r,i)=>{let target=r.a?at(r.a,s):at([3,3,2,2,1,0],s);return {...r,id:i,target,text:r.label+' '+(r.dir==='min'?'≥':'≤')+target+r.unit}});}
 function inspect(key,s,state){return rules(key,s).map(r=>{let actual=null;if(state)try{actual=number(r.read(state))}catch{}return {id:r.id,label:r.label,target:r.target,dir:r.dir,unit:r.unit,text:r.text,actual,met:actual!==null&&(r.dir==='min'?actual>=r.target:actual<=r.target)}})}

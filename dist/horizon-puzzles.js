@@ -89,7 +89,7 @@ class Slide extends Game{
  move(n){if(this.done||!this.canSlide(n)){if(n>=0&&(this.fixed.has(n)||this.closed.has(n<this.blank?n+':'+this.blank:this.blank+':'+n)))this.feedback('锁定块或隔栏不可通过');return;}this.history.push(this.blank);this.raw(n);this.moves++;this.api.sfx?.('move');this.check()}
  check(){if(this.correct===this.board.length)validFinish(this,true,1,Math.max(0,950-this.moves*10),[['使用步数',this.moves]]);else if(this.moves>=this.budget)validFinish(this,false,this.correct/this.board.length,0,[['复原方块',this.correct]],'移动预算用尽')}
  controls(){return A.map((v,i)=>btn('d'+i,v,false,!this.canSlide(adjacent(this.blank,i,this.w)))).join('')+btn('undo','撤销',false,!this.history.length)}
- command(a){if(/^d[0-3]$/.test(a))this.move(adjacent(this.blank,+a[1],this.w));else if(a==='undo'&&this.history.length){this.raw(this.history.pop());this.moves++;this.check()}}
+ command(a){if(/^d[0-3]$/.test(a))this.move(adjacent(this.blank,+a[1],this.w));else if(a==='undo'&&this.history.length){this.revise();this.raw(this.history.pop());this.moves++;this.check()}}
  get size(){return 400/this.w}
  pos(n){return gridPos(n,this.w,40,163,this.size)}
  touch(t,x,y){if(t==='down'){let n=cellAt(x,y,this.w,this.w,40,163,this.size);if(n>=0)this.move(n)}}
@@ -125,7 +125,7 @@ class Maze extends Game{
  check(){if(this.left===this.goal1&&this.right===this.goal2&&(!this.runes.length||this.flags===3))validFinish(this,true,1,Math.max(0,1000-this.moves*18),[['同步移动',this.moves],['符印',this.runes.length?2:0]]);else if(this.moves>=this.limit)validFinish(this,false,.25+(this.left===this.goal1?.25:0)+(this.right===this.goal2?.25:0),0,[['剩余月门',2-Number(this.left===this.goal1)-Number(this.right===this.goal2)]],'月门移动预算用尽')}
 
  controls(){return A.map((v,i)=>btn('d'+i,v)).join('')+btn('undo','撤销',false,!this.history.length)}
- command(a){if(/^d[0-3]$/.test(a))this.move(+a[1]);else if(a==='undo'&&this.history.length){[this.left,this.right,this.phase,this.flags]=this.history.pop();this.moves++;this.check()}}
+ command(a){if(/^d[0-3]$/.test(a))this.move(+a[1]);else if(a==='undo'&&this.history.length){this.revise();[this.left,this.right,this.phase,this.flags]=this.history.pop();this.moves++;this.check()}}
  touch(t,x,y){if(t!=='down'||y<490||y>587)return;let dir=Math.floor((x-26)/107);if(dir>=0&&dir<4)this.move(dir)}
  input(k,d){if(d&&K.includes(k))this.move(K.indexOf(k))}
  stats(){return [stat('白月',this.left===this.goal1?'已到达':'旅途中'),stat('紫月',this.right===this.goal2?'已到达':'旅途中'),stat('剩余移动',this.limit-this.moves),...(this.runes.length?[stat('符印',((this.flags&1?1:0)+(this.flags&2?1:0))+'/2')]:[])]}
