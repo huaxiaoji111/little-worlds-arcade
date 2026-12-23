@@ -1,5 +1,5 @@
 'use strict';
-global.window=global;const A=require('node:assert/strict'),fs=require('node:fs');require('./dist/tide-core');require('./dist/tide-ui');const T=TideCity,{diveStep,raceStep}=require('./qa/tide-policy.cjs');
+global.window=global;require('./dist/quick-play');const A=require('node:assert/strict'),fs=require('node:fs');require('./dist/tide-core');require('./dist/tide-ui');const T=TideCity,{diveStep,raceStep}=require('./qa/tide-policy.cjs');
 let record=T.init({}),events={},saves=0;
 const body={innerHTML:'',scrollTop:0,addEventListener:(e,f)=>events[e]=f,querySelector(){return null}},banner={innerHTML:'',querySelectorAll(){return []}},dialog={open:false,showModal(){this.open=true},close(){this.open=false},addEventListener(){}};
 global.document={querySelector(s){return s==='#tide-dialog'?dialog:s==='#tide-body'?body:{}}};
@@ -19,6 +19,6 @@ click('tab','race');seed('race',1);click('start');while(r.active.race){let s=T.r
 click('tab','clock');click('chapter',1);let s=T.replay('clock',r.active.clock);
 for(let [i,q] of s.witness.entries()){action(['add',q.cmd]);for(let c=2;c<=q.count;c++)action(['count',i,c])}
 click('run');A.equal(r.active.clock,null);A.equal(r.chapters[0].stars,3);A.match(body.innerHTML,/程序执行回放/);click('next');click('dismiss');
-click('size',7);seed('clock',123);click('free');s=T.replay('clock',r.active.clock);A.equal(s.spec.n,7);action(['add','F']);action(['hint']);click('reset');click('cancel');A.equal(T.replay('clock',r.active.clock).hints,1);click('abandon');click('confirm');A.equal(r.active.clock,null);
+click('mode','expert');seed('clock',123);click('free');s=T.replay('clock',r.active.clock);A.equal(s.spec.n,7);action(['add','F']);action(['hint']);click('reset');click('cancel');A.equal(T.replay('clock',r.active.clock).hints,1);click('abandon');click('confirm');A.equal(r.active.clock,null);
 click('tab','base');A.match(body.innerHTML,/潜航升级/);A.ok(r.points>=5);click('upgrade','suit');A.equal(r.up.suit,1);A.ok(saves>200);
 console.log('PASS TideUI full dive, race, actual program buttons and trace, free challenge, confirmations and station upgrade; '+saves+' saved actions (DOM mock)');

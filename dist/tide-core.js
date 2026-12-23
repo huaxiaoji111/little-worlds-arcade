@@ -4,7 +4,7 @@
 const own=(o,k)=>Object.hasOwn(o,k),obj=x=>x&&typeof x==='object'&&!Array.isArray(x),clone=x=>JSON.parse(JSON.stringify(x)),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),int=(x,a,b,d=a)=>Number.isInteger(x)&&x>=a&&x<=b?x:d;
 function hash(x){let h=2166136261;for(let c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function rng(seed){let x=seed>>>0;return n=>{x=(x+0x6d2b79f5)>>>0;let a=x;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)%n}}
-const MODES={casual:{name:'悠游',hp:10,air:12,power:-1,rival:-1},normal:{name:'标准',hp:4,air:0,power:0,rival:0},expert:{name:'深潜',hp:5,air:-8,power:1,rival:1}};
+const MODES={casual:{name:'轻松',hp:10,air:12,power:-1,rival:-1},normal:{name:'标准',hp:4,air:0,power:0,rival:0},expert:{name:'专家',hp:5,air:-8,power:1,rival:1}};
 const REGIONS=[
  {id:'library',name:'珊瑚藏书城',art:'tide-zone0',desc:'浅海回廊 · 适合入门',perk:'标准规则',risk:0},
  {id:'bell',name:'琥珀钟塔',art:'tide-zone1',desc:'长鸣之城 · 充能更快',perk:'每两轮恢复技能电荷',risk:1},

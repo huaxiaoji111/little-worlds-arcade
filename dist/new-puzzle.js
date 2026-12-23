@@ -221,11 +221,11 @@ const cellKey=(x,y)=>x+','+y,inside=(x,y)=>x>=0&&x<7&&y>=0&&y<7,near=(x,y)=>[[x-
 class Tactics{
  constructor(api){this.api=api;this.mode=MODE(api);this.scenario=SCEN(api);this.bg=capture('tactics');this.score=0;this.clears=0;this.totalKills=0;this.totalRounds=0;this.ended=false;this.time=0;this.float=[];this.note='';this.mapIndex=this.scenario?this.scenario-1:0;this.routeLength=this.scenario?1:3;this.perks={vital:0,might:0,swift:0};this.state=this.scenario?'battle':'select';this.round=1;this.enemies=[];this.heroes=[];this.beacons=[];this.selected=0;this.crystal=null;this.map=MAPS[this.mapIndex];if(this.scenario)this.beginBattle(this.mapIndex)}
  startFree(){if(this.scenario||this.state!=='select')return;this.beginBattle(this.mapIndex)}
- makeHero(i){let p=HERO[i],bonus=this.mode==='casual'?3:this.mode==='expert'?-1:0,hp=p.hp+bonus+this.perks.vital*3;return{...p,id:p.id,x:0,y:[2,3,4][i],hp,maxHP:hp,atk:p.atk+this.perks.might,move:p.move+this.perks.swift,acted:false,moved:false,charges:this.mode==='casual'?3:2,shield:0,side:'ally'}}
+ makeHero(i){let p=HERO[i],bonus=this.mode==='casual'?3:this.mode==='expert'?-1:0,hp=p.hp+bonus+this.perks.vital*3;return{...p,id:p.id,x:0,y:[2,3,4][i],hp,maxHP:hp,atk:p.atk+this.perks.might,move:p.move+this.perks.swift,acted:false,moved:false,charges:this.mode==='casual'?3:2,shield:0,guard:false,side:'ally'}}
  makeFoe(s,id){let [name,x,y]=s,t=FOE[name],hp=t.hp+(this.mode==='casual'?-1:this.mode==='expert'?1:0),atk=t.atk+(this.mode==='expert'&&t.boss?1:0);return {...t,id:'e'+id,kind:name,x,y,hp,maxHP:hp,atk,side:'foe'}}
- beginBattle(index){this.mapIndex=(index+6)%6;this.map=MAPS[this.mapIndex];this.round=1;this.state='battle';this.walls=new Set(this.map.walls.map(([x,y])=>cellKey(x,y)));this.cover=new Set(this.map.cover.map(([x,y])=>cellKey(x,y)));this.hazards=new Set((this.map.hazard||[]).map(([x,y])=>cellKey(x,y)));this.beacons=(this.map.beacons||[]).map(([x,y])=>({x,y,active:false}));this.exit=this.map.exit?{x:this.map.exit[0],y:this.map.exit[1]}:null;this.crystal=this.map.crystal?{x:this.map.crystal[0],y:this.map.crystal[1],hp:this.mode==='expert'?13:17,maxHP:this.mode==='expert'?13:17,side:'crystal',id:'crystal'}:null;
+ beginBattle(index){this.mapIndex=(index+6)%6;this.map=MAPS[this.mapIndex];this.bg=capture(this.mapIndex>=2?'scene-tactics-bridge':'tactics');this.round=1;this.state='battle';this.walls=new Set(this.map.walls.map(([x,y])=>cellKey(x,y)));this.cover=new Set(this.map.cover.map(([x,y])=>cellKey(x,y)));this.hazards=new Set((this.map.hazard||[]).map(([x,y])=>cellKey(x,y)));this.beacons=(this.map.beacons||[]).map(([x,y])=>({x,y,active:false}));this.exit=this.map.exit?{x:this.map.exit[0],y:this.map.exit[1]}:null;this.crystal=this.map.crystal?{x:this.map.crystal[0],y:this.map.crystal[1],hp:this.mode==='expert'?13:17,maxHP:this.mode==='expert'?13:17,side:'crystal',id:'crystal'}:null;
   this.heroes=HERO.map((_,i)=>this.makeHero(i));if(this.crystal)this.heroes[1].y=1;
-  this.enemies=this.map.foes.map((s,i)=>this.makeFoe(s,i));this.selected=0;this.skill=false;this.note='选择队员，移动与攻击都各有一次机会';this.float=[];this.battleKills=0;this.reinforce=(this.map.reinforce||[]).slice();this.battleDamage=0;this.api.sfx('start')
+  this.enemies=this.map.foes.map((s,i)=>this.makeFoe(s,i));this.selected=0;this.skill=false;this.note='选择队员，移动与攻击都各有一次机会';this.float=[];this.battleKills=0;this.reinforce=(this.map.reinforce||[]).slice();this.battleDamage=0;this.guardHits=0;this.api.sfx('start')
  }
  alive(list){return list.filter(a=>a.hp>0)}
  living(){return [...this.alive(this.heroes),...this.alive(this.enemies),...(this.crystal&&this.crystal.hp>0?[this.crystal]:[])]}
@@ -258,6 +258,10 @@ class Tactics{
   u.acted=true;u.charges--;this.skill=false;let heal=Math.min(5,b.maxHP-b.hp);b.hp+=heal;this.float.push({x:b.x,y:b.y,life:1.05,text:'+'+heal,col:'#a6f5cf'});this.api.sfx('bank');this.note=u.name+' 治愈 '+b.name;return true
  }
  selectNext(){for(let j=1;j<=this.heroes.length;j++){let i=(this.selected+j)%this.heroes.length;if(this.heroes[i].hp>0){this.select(i);return}}}
+ // Guard commits the remaining action and movement. One reaction per round,
+ // resolves before an enemy strikes, and still respects line of sight/cover.
+ guard(){let u=this.active();if(this.mapIndex<2||this.state!=='battle'||this.ended||!u||u.hp<=0||u.acted)return false;u.guard=true;u.acted=true;u.moved=true;this.skill=false;this.note=u.name+' 架势：先制截击进入射程的敌人';this.api.sfx('turn');return true}
+ react(e){if(e.hp<=0)return;for(let h of this.alive(this.heroes)){if(!h.guard||!this.canHit(h,e))continue;h.guard=false;this.damage(h,e,Math.max(1,Math.ceil(h.atk*.75)));this.guardHits++;this.note=h.name+' 截击生效';if(e.hp<=0)break}}
  enemyAct(e){if(e.hp<=0)return;let targets=this.alive(this.heroes);if(this.crystal&&this.crystal.hp>0)targets=[this.crystal,...targets];if(!targets.length)return;
   const priority=(p,t)=>Math.max(0,dist(p,t)-e.range)*12+dist(p,t)*.8+(t.side==='crystal'?-5:0)+(t.side==='ally'?t.hp/t.maxHP*.8:0);
   let immediate=targets.filter(t=>this.canHit(e,t)).sort((a,b)=>priority(e,a)-priority(e,b));
@@ -269,16 +273,16 @@ class Tactics{
    else{for(let p of full){if(p.d>e.move)continue;let cost=Math.min(...targets.map(t=>priority(p,t)))-.25*p.d;if(cost<bestScore){bestScore=cost;best=p}}if(best){e.x=best.x;e.y=best.y}}
    immediate=targets.filter(t=>this.canHit(e,t)).sort((a,b)=>priority(e,a)-priority(e,b))
   }
-  if(immediate.length)this.damage(e,immediate[0],e.atk)
+  this.react(e);if(e.hp>0&&immediate.length)this.damage(e,immediate[0],e.atk)
  }
  endTurn(){if(this.state!=='battle'||this.ended)return;this.skill=false;this.totalRounds++;
-  for(let e of this.enemies){if(this.state!=='battle')return;this.enemyAct(e);if(this.alive(this.heroes).length===0||this.crystal&&this.crystal.hp<=0){this.finish(false);return}}
+  for(let e of this.enemies){if(this.state!=='battle')return;this.enemyAct(e);if(this.check())return;if(this.alive(this.heroes).length===0||this.crystal&&this.crystal.hp<=0){this.finish(false);return}}
   // The red tiles telegraph impact throughout round 3, 6, ...; damage occurs only after enemy movement.
   if(this.hazards.size&&this.round%3===0){for(let a of this.living()){if(this.hazards.has(cellKey(a.x,a.y)))this.damage({x:a.x,y:a.y},a,2,true)}}
   for(let s of this.reinforce.slice()){if(s[3]===this.round){let [,x,y]=s;if(this.blocked(x,y,null)){let p=Array.from({length:49},(_,i)=>[i%7,Math.floor(i/7)]).filter(([xx,yy])=>!this.blocked(xx,yy,null)).sort((a,b)=>(Math.abs(x-a[0])+Math.abs(y-a[1]))-(Math.abs(x-b[0])+Math.abs(y-b[1])))[0];if(p)[x,y]=p}if(!this.blocked(x,y,null)){this.enemies.push(this.makeFoe([s[0],x,y],this.enemies.length));this.note='增援从边缘进入'}this.reinforce.splice(this.reinforce.indexOf(s),1)}}
   if(this.map.obj==='defend'&&this.round>=this.map.turnLimit&&this.crystal.hp>0&&this.alive(this.heroes).length){this.win();return}
   if(this.check())return;
-  if(this.round>=this.map.turnLimit){this.finish(false);return}this.round++;for(let h of this.heroes){h.moved=false;h.acted=false}if(!this.active()||this.active().hp<=0)this.selectNext();this.note='第 '+this.round+' 轮 · 队员行动力已刷新';this.api.sfx('turn')
+  if(this.round>=this.map.turnLimit){this.finish(false);return}this.round++;for(let h of this.heroes){h.moved=false;h.acted=false;h.guard=false}if(!this.active()||this.active().hp<=0)this.selectNext();this.note='第 '+this.round+' 轮 · 队员行动力已刷新';this.api.sfx('turn')
  }
  check(){if(this.state!=='battle'||this.ended)return true;if(!this.alive(this.heroes).length||this.crystal&&this.crystal.hp<=0){this.finish(false);return true}
   let killed=this.alive(this.enemies).length===0,completed=this.beacons.every(b=>b.active),win=false;
@@ -287,15 +291,15 @@ class Tactics{
   if(win){this.win();return true}return false
  }
  win(){if(this.state!=='battle'||this.ended)return;this.clears++;let reward=460+this.mapIndex*130+this.alive(this.heroes).length*70+Math.max(0,this.map.turnLimit-this.round)*16+(this.mode==='expert'?120:this.mode==='casual'?0:60);if(this.crystal)reward+=this.crystal.hp*10;this.score+=reward;this.api.sfx('win');this.note='胜利！目标奖励 '+reward;this.skill=false;if(this.clears>=this.routeLength)this.finish(true);else this.state='upgrade'}
- finish(win){if(this.ended)return;this.ended=true;this.state='ended';this.api.end(this.score,win?'远征告捷':'棋旅结算',win?'全部目标达成，星穹远征结束。':'战役结束，本轮战果仍可获得成长奖励。',[['完成战役',this.clears+'/'+this.routeLength],['击退敌军',this.totalKills],['行动轮数',this.totalRounds]],{campaignQualified:win&&this.clears>=this.routeLength})}
+ finish(win){if(this.ended)return;this.ended=true;this.state='ended';this.api.end(this.score,win?'远征告捷':'棋旅结算',win?'全部目标达成，星穹远征结束。':'战役结束，本轮战果仍可获得成长奖励。',[['完成战役',this.clears+'/'+this.routeLength],['击退敌军',this.totalKills],['行动轮数',this.totalRounds],['先制截击',this.guardHits]],{campaignQualified:win&&this.clears>=this.routeLength})}
  upgrade(k){if(this.state!=='upgrade')return;if(this.perks[k]===undefined)return;this.perks[k]++;this.api.sfx('bank');this.beginBattle(this.mapIndex+1)}
  hud(){return [{label:'战役',value:Math.min(this.clears+1,this.routeLength)+'/'+this.routeLength,color:'#ead397'},{label:'回合',value:''+this.round+'/'+this.map.turnLimit,color:'#b6d3f4'},{label:'总分',value:this.score,color:'#f6d39c'},{label:'队员',value:this.alive(this.heroes).length+'/3',color:'#99eed8'}]}
  control(){if(this.state==='select')return button('prev','‹ 地图')+button('next','地图 ›')+button('begin','开始远征',true,true);if(this.state==='upgrade')return button('vital','强化生命')+button('might','强化伤害')+button('swift','强化移动')+button('finish','结算');
-  if(this.state!=='battle')return '';let u=this.active();return button('nextHero','切换队员')+button('skill',u?u.skill+' '+u.charges:'技能',u&&!u.acted&&u.charges>0,this.skill)+button('endturn','结束回合',true,true)
+  if(this.state!=='battle')return '';let u=this.active();return button('nextHero','切换队员')+button('skill',u?u.skill+' '+u.charges:'技能',u&&!u.acted&&u.charges>0,this.skill)+(this.mapIndex>=2?button('guard',u?.guard?'警戒中':'警戒截击',u&&!u.acted,!!u?.guard):'')+button('endturn','结束回合',true,true)
  }
  action(a){if(this.ended)return;if(this.state==='select'){if(a==='prev'||a==='next'){this.mapIndex=(this.mapIndex+(a==='prev'?5:1))%6;this.map=MAPS[this.mapIndex];this.api.sfx('move')}if(a==='begin')this.startFree();return}
   if(this.state==='upgrade'){if(a==='finish')this.finish(false);else this.upgrade(a);return}
-  if(a==='nextHero')this.selectNext();if(a==='skill')this.useSkill();if(a==='endturn')this.endTurn()
+  if(a==='nextHero')this.selectNext();if(a==='skill')this.useSkill();if(a==='guard')this.guard();if(a==='endturn')this.endTurn()
  }
  pointer(type,x,y){if(type!=='down'||this.ended)return;
   if(this.state==='select'){if(x>=28&&x<=452&&y>=115&&y<520){let i=Math.floor((y-115)/69);if(i>=0&&i<6&&(y-115)%69<60){this.mapIndex=i;this.map=MAPS[i];this.api.sfx('move')}}else if(x>=55&&x<=425&&y>=553&&y<=611)this.startFree();return}
@@ -305,9 +309,9 @@ class Tactics{
   if(b&&b.side==='foe'){if(!this.attack(u,b,this.skill))this.api.toast(u.acted?'本轮攻击已使用':'目标超出射程或被石墙挡住');return}
   if(b&&b.side==='crystal'){this.api.toast('晶塔需要保护，无法进入');return}if(!b&&!this.move(u,bx,by))this.api.toast(u.moved?'本轮移动已使用':'无法抵达此格')
  }
- key(k,d){if(!d||this.ended)return;if(k==='Enter'||k===' '){if(this.state==='select')this.startFree();else if(this.state==='battle')this.endTurn();return}if(k==='Tab'||k==='n'||k==='N')this.action('nextHero');if(k==='s'||k==='S')this.action('skill');if(this.state==='select'&&(k==='ArrowLeft'||k==='ArrowRight'))this.action(k==='ArrowLeft'?'prev':'next')}
+ key(k,d){if(!d||this.ended)return;if(k==='Enter'||k===' '){if(this.state==='select')this.startFree();else if(this.state==='battle')this.endTurn();return}if(k==='Tab'||k==='n'||k==='N')this.action('nextHero');if(k==='s'||k==='S')this.action('skill');if(k==='g'||k==='G')this.action('guard');if(this.state==='select'&&(k==='ArrowLeft'||k==='ArrowRight'))this.action(k==='ArrowLeft'?'prev':'next')}
  update(dt){this.time+=dt;for(let f of this.float)f.life-=dt;this.float=this.float.filter(f=>f.life>0)}
- draw(c){background(c,this.bg,'#13222f','#111d31');box(c,18,14,444,93,15,'#172e42','#6b8295');txt(c,'✦ '+this.map.name,32,37,24,'#f4d49a','left',800);txt(c,this.map.goal,33,64,15,'#e5eef5');let obj=this.map.obj==='defend'?'晶塔 HP '+(this.crystal?this.crystal.hp:'—')+' · 坚守 5 轮':this.beacons.length?'信标 '+this.beacons.filter(b=>b.active).length+'/'+this.beacons.length:'剩余敌军 '+this.alive(this.enemies).length;
+ draw(c){background(c,this.bg,'#13222f','#111d31');box(c,18,14,444,93,15,'#172e42','#6b8295');txt(c,this.map.name,32,37,24,'#f4d49a','left',800);txt(c,this.map.goal,33,64,15,'#e5eef5');let obj=this.map.obj==='defend'?'晶塔 HP '+(this.crystal?this.crystal.hp:'—')+' · 坚守 5 轮':this.beacons.length?'信标 '+this.beacons.filter(b=>b.active).length+'/'+this.beacons.length:'剩余敌军 '+this.alive(this.enemies).length;
   txt(c,obj+'    ·    '+(this.state==='battle'?'我方行动':'星穹棋旅'),33,89,13,'#b5d6df');
   if(this.state==='select'){for(let i=0;i<6;i++){let m=MAPS[i],yy=115+i*69,sel=i===this.mapIndex;box(c,28,yy,424,60,10,sel?'#344d5b':'#223548',sel?'#eccc8c':'#5b788d',sel?2:1);txt(c,String(i+1).padStart(2,'0'),47,yy+18,16,'#a5cfdd','center',700);txt(c,m.name,72,yy+18,20,sel?'#f5d797':'#d5e8ed','left',700);txt(c,m.goal,72,yy+43,13,'#aebfcd');if(sel)txt(c,'✓',425,yy+21,20,'#f6d997','center',800)}
    box(c,55,553,370,58,12,'#8b7750','#f5d99d',2);txt(c,'开始三战远征',240,575,23,'#fff3d2','center',800);txt(c,'自由模式 · 胜利后选强化，三张地图连战',240,630,15,'#bed0d9','center');return
@@ -326,12 +330,12 @@ class Tactics{
   for(let b of this.beacons){let x=60+b.x*60,y=153+b.y*60;circle(c,x,y,19,b.active?'#426e54':'#715c3d',b.active?'#acf5ba':'#f4d195');txt(c,b.active?'✓':'✦',x,y,23,b.active?'#b7ffce':'#ffebbb','center',800)}
   if(this.exit){let x=60+this.exit.x*60,y=153+this.exit.y*60;box(c,x-18,y-18,36,36,7,'#4e6453','#ace8ab');txt(c,'撤',x,y,20,'#c0fbd0','center',700)}
   if(this.crystal&&this.crystal.hp>0){let a=this.crystal,x=60+a.x*60,y=153+a.y*60;poly(c,[[x,y-20],[x+17,y],[x,y+20],[x-17,y]],'#a5e1f1','#e4ffff');txt(c,a.hp,x,y+1,13,'#172d3c','center',800)}
-  for(let a of [...this.heroes,...this.enemies]){let x=60+a.x*60,y=153+a.y*60;if(a.hp<=0){continue}let isHero=a.side==='ally',selected=a===s,targetable=a.side==='foe'&&s&&!s.acted&&this.canHit(s,a,s.range+(this.skill&&s.id==='ranger'?1:0));circle(c,x,y-2,22,isHero?'#29495d':'#4a3142',selected?'#f9dfa4':targetable?'#ffae8b':a.col);if(selected||targetable){c.save();c.lineWidth=2.5;c.strokeStyle=selected?'#f9dfa4':'#ffae8b';c.beginPath();c.arc(x,y-2,24,0,Math.PI*2);c.stroke();c.restore()}txt(c,a.icon,x,y-3,24,a.col,'center',850);
+  for(let a of [...this.heroes,...this.enemies]){let x=60+a.x*60,y=153+a.y*60;if(a.hp<=0){continue}if(a.guard){circle(c,x,y,26,'#e5b55c','#fce5b6',2)}let isHero=a.side==='ally',selected=a===s,targetable=a.side==='foe'&&s&&!s.acted&&this.canHit(s,a,s.range+(this.skill&&s.id==='ranger'?1:0));circle(c,x,y-2,22,isHero?'#29495d':'#4a3142',selected?'#f9dfa4':targetable?'#ffae8b':a.col);if(selected||targetable){c.save();c.lineWidth=2.5;c.strokeStyle=selected?'#f9dfa4':'#ffae8b';c.beginPath();c.arc(x,y-2,24,0,Math.PI*2);c.stroke();c.restore()}txt(c,a.icon,x,y-3,24,a.col,'center',800);
    box(c,x-21,y+20,42,5,2,'#142339');box(c,x-21,y+20,42*a.hp/a.maxHP,5,2,isHero?'#8ae6b4':'#ff9a95');txt(c,a.hp,x+18,y-18,11,'#fff4dc','center',800);if(isHero){let info=(a.moved?'':'移')+(a.acted?'':'攻');txt(c,info||'—',x,y+12,10,'#b6eff1','center',800);if(a.shield)txt(c,'◈'+a.shield,x-17,y-18,10,'#e8e4a2','center',700)}
   }
   for(let f of this.float){txt(c,f.text,60+f.x*60,153+f.y*60-(1.05-f.life)*38,20,f.col,'center',800)}
   box(c,18,553,444,103,14,'#1e3348','#617a91');if(s&&s.hp>0){txt(c,s.name+'  '+s.hp+'/'+s.maxHP+' HP  ·  攻 '+s.atk+' / 距 '+s.range,32,576,19,s.col,'left',800);txt(c,'移动 '+(s.moved?'已用':'可用')+'   攻击 '+(s.acted?'已用':'可用')+'   技能 '+s.charges+' 次',32,601,14,'#d6e6ec');txt(c,this.skill?s.desc:this.note,32,627,14,this.skill?'#f4d8a0':'#b3d2db')}else txt(c,this.note,31,590,17,'#e8d2bd');
-  txt(c,'石墙阻挡  ·  掩体减远伤  ·  青格可移动 / 红圈可攻击',240,669,11,'#a3b9ca','center');
+  txt(c,this.mapIndex>=2?'警戒：消耗攻/移 · 敌方行动时先制截击':'石墙阻挡  ·  掩体减远伤  ·  青格可移动 / 红圈可攻击',240,669,11,'#a3b9ca','center');
  }
 }
 g.ArcadeNew=Object.assign(g.ArcadeNew||{},{detective:Detective,tactics:Tactics});

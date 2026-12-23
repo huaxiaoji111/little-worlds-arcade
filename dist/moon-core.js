@@ -4,7 +4,7 @@
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),int=(x,a,b,d=a)=>Number.isInteger(x)&&x>=a&&x<=b?x:d,own=(o,k)=>Object.hasOwn(o,k),obj=x=>x&&typeof x==='object'&&!Array.isArray(x),clone=x=>JSON.parse(JSON.stringify(x));
 function hash(x){let h=2166136261;for(let c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function rng(seed){let x=seed>>>0;return n=>{x=(x+0x6d2b79f5)>>>0;let a=x;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)%n}}
-const MODES={casual:{name:'悠闲',bonus:4,mul:.8},normal:{name:'标准',bonus:0,mul:1},expert:{name:'月曜',bonus:-2,mul:1.22}},REGIONS=[
+const MODES={casual:{name:'轻松',bonus:4,mul:.8},normal:{name:'标准',bonus:0,mul:1},expert:{name:'专家',bonus:-2,mul:1.22}},REGIONS=[
  {id:'marsh',name:'萤露沼庭',art:'moon-zone0',desc:'水脉充沛，适合湿地群落',water:8,rock:2,rain:2,goal:0},
  {id:'orchard',name:'蜜珀林苑',art:'moon-zone1',desc:'晴日绵长，生长较快',water:4,rock:3,rain:0,goal:1},
  {id:'frost',name:'霜镜花圃',art:'moon-zone2',desc:'薄霜频至，预留堆肥',water:5,rock:4,rain:1,goal:2},
