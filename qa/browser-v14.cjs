@@ -14,7 +14,7 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
  const url=process.env.ARCADE_URL||'http://127.0.0.1:8765/';
  const errors=[],badRequests=[];
  try{
-  for(const viewport of [{width:390,height:844},{width:360,height:640},{width:1280,height:900}]){
+  for(const viewport of [{width:390,height:844},{width:360,height:640},{width:1280,height:900}].filter(v=>!process.env.QA_WIDTH||v.width===Number(process.env.QA_WIDTH))){
    let page=await browser.newPage({viewport,hasTouch:viewport.width<600,isMobile:viewport.width<600});
    page.on('pageerror',e=>errors.push(e.message));page.on('response',res=>{if(res.status()>=400)badRequests.push(res.status()+' '+res.url())});
    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));await page.goto(url);await page.locator('#cards .card').first().waitFor();
@@ -47,11 +47,15 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
    }
    // New 11.0 campaign via the recommended continuation button and real pointer coordinates.
    await page.locator('#continue-odyssey').click();assert.ok((await page.locator('#scenario-bar').textContent()).includes('远征 1/6'));
+   // The smoke loop above selected expert for all 59 engines, and the application intentionally remembers it.
+   // Explicitly select the difficulty used by the independent witness rather than assuming a default.
+   assert.equal(await page.locator('[data-difficulty="expert"]').getAttribute('aria-pressed'),'true');
+   await page.locator('[data-difficulty="normal"]').click();assert.equal(await page.locator('[data-difficulty="normal"]').getAttribute('aria-pressed'),'true');
    await page.locator('#overlayButtons button').first().click();
    const lights=await page.evaluate(()=>{let g=new ArcadeNew.luminaries({difficulty:'normal',scenario:ArcadeOdyssey.scenario('luminaries',1),sfx(){},end(){}});return g.solution.map(j=>Dream.pos(g.grid,j))});
    const lb=await page.locator('#canvas').boundingBox(),ls=Math.min(lb.width/480,lb.height/680);
    for(let p of lights){let x=lb.x+(lb.width-480*ls)/2+p.x*ls,y=lb.y+(lb.height-680*ls)/2+p.y*ls;if(viewport.width<600)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y)}
-   await page.locator('.campaign-result').waitFor();assert.equal(await page.locator('.campaign-result.fail').count(),0);
+   await page.locator('.campaign-result').waitFor({timeout:8000}).catch(async e=>{console.error('Continuation state',await page.locator('#gameTitle').textContent(),await page.locator('#gameSub').textContent(),await page.locator('#hud').textContent());throw e});assert.equal(await page.locator('.campaign-result.fail').count(),0);
    await page.locator('#back').click();await page.locator('#close-odyssey').click();
    assert.ok((await page.locator('#continue-odyssey').textContent()).includes('2/6'));
    // Open a real campaign, confirm the chapter/goal, start immediately (no free chapter picker).
@@ -59,7 +63,7 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
    await page.locator('[data-odyssey-tab="worlds"]').click();await page.locator('#map-filter').selectOption('new');assert.equal(await page.locator('.world-card[data-world]').count(),12);await page.locator('#map-filter').selectOption('nova9');assert.equal(await page.locator('.world-card[data-world]').count(),13);await page.locator('#map-filter').selectOption('nova8');assert.equal(await page.locator('.world-card[data-world]').count(),12);await page.locator('#map-filter').selectOption('nova10');assert.ok(await page.locator('[data-world="nonogram"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage.includes('nonogram.webp')),'world art not applied');
    await page.locator('[data-odyssey-tab="relics"]').click();await page.locator('#relic-filter').selectOption('new');assert.equal(await page.locator('.relic-section').count(),12);assert.equal(await page.locator('.relic-card').count(),36);assert.ok(await page.locator('.relic-card .relic-art').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('.webp')),'relic art not applied');
    await page.locator('[data-odyssey-tab="worlds"]').click();await page.locator('[data-world="nonogram"]').click();assert.equal(await page.locator('[data-scenario]').count(),6);assert.equal(await page.locator('[data-scenario]:disabled').count(),5);
-   await page.locator('[data-odyssey-tab="trails"]').click();await page.locator('[data-trail-run="nonogram:1"]').click();assert.ok((await page.locator('#scenario-bar').textContent()).includes('远征 1/6'));await page.locator('#overlayButtons button').first().click();assert.equal(await page.locator('[data-action="begin"]').count(),0);
+   await page.locator('[data-odyssey-tab="trails"]').click();await page.locator('[data-trail-run="nonogram:1"]').click();assert.ok((await page.locator('#scenario-bar').textContent()).includes('远征 1/6'));await page.locator('[data-difficulty="normal"]').click();await page.locator('#overlayButtons button').first().click();assert.equal(await page.locator('[data-action="begin"]').count(),0);
    // Calculate deterministic campaign coordinates in an independent instance; use only real screen taps to play.
    const route=await page.evaluate(()=>{const g=new ArcadeNew.nonogram({difficulty:'normal',scenario:ArcadeOdyssey.scenario('nonogram',1),sfx(){},end(){}});return g.solution.flatMap((v,j)=>v&&!g.givens.has(j)?[Dream.pos(g.grid,j)]:[])});
    const bounds=await page.locator('#canvas').boundingBox();const scale=Math.min(bounds.width/480,bounds.height/680);
@@ -112,7 +116,7 @@ const targets=['nonogram','domino','flood','crown','rotation','auction','clockwo
    await page.close();console.log('PASS browser source '+viewport.width+'×'+viewport.height+' (59 original engines, 20 master engines, real campaign/master/tour clearance, unlock/save/reload, no overflow)');
   }
   const output=fs.readdirSync('build-output').find(n=>n.includes(process.env.ARCADE_VERSION||'15.0')&&n.endsWith('网页版.html'));
-  if(output){let page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>route.request().url().startsWith('file:')||route.request().url().startsWith('data:')?route.continue():route.abort());await page.goto(pathToFileURL(path.resolve('build-output',output)).href);assert.equal(await page.locator('#cards .card').count(),84);assert.ok(await page.locator('#cards .cover').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('data:image/webp;base64,')),'offline cover not applied');await page.locator('[data-game="nonogram"]').click();await page.locator('#overlayButtons button').first().click();assert.equal(await page.locator('[data-action="begin"]').count(),0);await page.waitForTimeout(250);assert.ok(await page.locator('#hud .stat').count()>=3);await page.close();console.log('PASS offline file:// bundle with network blocked')}
+  if(output&&(!process.env.QA_WIDTH||process.env.QA_WIDTH==='390')){let page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>route.request().url().startsWith('file:')||route.request().url().startsWith('data:')?route.continue():route.abort());await page.goto(pathToFileURL(path.resolve('build-output',output)).href);assert.equal(await page.locator('#cards .card').count(),84);assert.ok(await page.locator('#cards .cover').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('data:image/webp;base64,')),'offline cover not applied');await page.locator('[data-game="nonogram"]').click();await page.locator('#overlayButtons button').first().click();assert.equal(await page.locator('[data-action="begin"]').count(),0);await page.waitForTimeout(250);assert.ok(await page.locator('#hud .stat').count()>=3);await page.close();console.log('PASS offline file:// bundle with network blocked')}
   assert.deepEqual(errors,[]);assert.deepEqual(badRequests,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
