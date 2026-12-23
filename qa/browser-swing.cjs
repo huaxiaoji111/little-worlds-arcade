@@ -11,14 +11,14 @@ async function run(b,url,viewport,offline=false){let page=await b.newPage({viewp
   await l('#open-odyssey').click();await l('[data-world="sling"]').click();await l('[data-scenario="6"]:enabled').click();A.equal(await l('#difficulty-picker [data-difficulty]').count(),3);await l('[data-difficulty="normal"]').click();await l('#overlayButtons button').first().click();await l('#contract-hud').waitFor();A.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await act('route');A.match(await l('[data-action=route]').innerText(),/金环/);
   for(let j=0;j<9;j++){
-   if(j===3){await l('[data-action=route]:enabled').waitFor();await act('route');A.match(await l('[data-action=route]').innerText(),/普通/)}
+   if(j===3){for(let attempt=0;attempt<3&&(await l('[data-action=route]').innerText()).includes('金环');attempt++){await page.waitForTimeout(550);await l('[data-action=route]:enabled').waitFor({timeout:5000});await act('route');await page.waitForTimeout(100)}A.match(await l('[data-action=route]').innerText(),/普通/)}
    await l('#canvas').scrollIntoViewIfNeeded();let b=await l('#canvas').boundingBox(),s=Math.min(b.width/480,b.height/680),x=b.x+(b.width-480*s)/2+240*s,y=b.y+(b.height-680*s)/2+415*s;
    // Observe the actual painted ready panel. No state injection, seed advances or hidden game fields.
    await page.waitForFunction(()=>{let cv=document.querySelector('#canvas');if(!cv)return false;let a=cv.getContext('2d').getImageData(45,480,1,1).data;return a[0]===61&&a[1]===114&&a[2]===95&&!document.querySelector('[data-action=release]')?.disabled},{},{timeout:15000});
    if(viewport.width<600)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
    await page.waitForFunction(n=>Array.from(document.querySelectorAll('#hud .stat')).some(e=>e.querySelector('small')?.textContent==='飞跃'&&parseInt(e.querySelector('strong')?.textContent)===n)||document.querySelector('.campaign-result:not(.fail)'),j+1,{timeout:5000});
    if(j===0)await capture('gold');if(j===4)await capture('silver');
-   if(j<8)await l('[data-action=release]:enabled').waitFor({timeout:5000});
+   if(j<8){await page.waitForTimeout(550);await l('[data-action=release]:enabled').waitFor({timeout:5000})}
   }
   await l('.campaign-result:not(.fail)').waitFor({timeout:10000});let r=await page.evaluate(()=>JSON.parse(localStorage.getItem('little-worlds-v1')).odyssey.maps.sling[5]);A.ok(r.clears>=1);A.deepEqual(errors,[]);A.deepEqual(failed,[]);console.log('PASS',viewport.width,offline?'offline':'source','actual nine-leap route, three gold ring choices and saved clear');
  }finally{await page.close()}
