@@ -1,3 +1,4 @@
+a161ba8b61cef97958942ea84ba20616b7d4fb91b9b42f6e497589805977d468  ./.github/workflows/preview9-ui-followup.yml
 621501893a4533d9205971b82cfd594c04fa3f8b04a4d1eaa825bd0ae397421a  ./.github/workflows/release-gate-preview9.yml
 d753d306809076580152059622cb50ff4a87c4d214de51ebec01754bbfc79d3d  ./.github/workflows/release-v14.yml
 344a788d7a4029f6e352b5b8467e4499a1955f1fc92a574203a5e64bbfca5933  ./.github/workflows/release-v15.yml
@@ -314,8 +315,8 @@ ebf3069cecb1604b94e7159c4d68d6cd1ae9e19eb779948a8f7d6625ce7ccfbe  ./dist/forge-p
 c9fe605874684236b8f47b1f8e63ee5e03577499559bd7273cdda0b524815f82  ./dist/forge-quench.webp
 0a211b9951b40f44fb6a9245dac91f0181028622ee02c12d9d94b40fcc697e18  ./dist/forge-render.js
 71852821bc0f0d201a33e3227dd804ab0028f3fc4aacb8749753779a3ad86964  ./dist/forge-stations.js
-43a2f418cc9fe13a8c739adcbf66796ce66583537102d49da218add929f51242  ./dist/forge-ui.js
-eebf2bca8da6b38959d2bae137e7174e3c738f1d93310ad6bb845460241befc4  ./dist/forge.css
+15a94e3ba2e1d6d130a335d1e92ba6ff4ecd407443a73767c3de27aa050afc3c  ./dist/forge-ui.js
+cb9276c9cf82aaf9408253e8a351e4a6c0b0acb3805043286666f29bc1d24966  ./dist/forge.css
 427b73021616562b4816e4f8ca47c5b5c298b36a68c7a8b4deae4d20eabb4fdd  ./dist/forge.webp
 e90e71722425b663703911b1d0cf7a9bf7f6d198d1bd6ea9d263f686b1461f79  ./dist/frontier-action.js
 b7e9a07002c626ea22848e279d94dc63f05fd1814586138a310d28881c91bd83  ./dist/frontier-core.js
@@ -983,7 +984,7 @@ a58e9684a10e8cf488c7c0bcd486e9349c9e5d545afc9552fa514fbf01a03ddb  ./qa/browser-m
 0cf4de6f84f39fdaaa208e956d457d9fabf3adcc37b49a86986ca88655ca84b7  ./qa/browser-plan-preflight.cjs
 0e9ccd6db52ecddef04d4f8480f00c0fb3b3329a5abcd741b547f3e9fe7798c8  ./qa/browser-quality-full.cjs
 7da3a5e53ef6016830bad25f571f29bc66d854ea3cfee50d1ee778b0727bae6a  ./qa/browser-quality-wave4.cjs
-d04a6f4f794ff142ab3087cd06390669969fc1b51a3a93b641525c6dbb07e629  ./qa/browser-replay.cjs
+2035e14bdf49abb2536cf4f8c3ff3a467fbd0664994ab597f3999498125326bb  ./qa/browser-replay.cjs
 c2cb9b4ef8cc00ac74a97538bacd097aeac3a541c6ac317950648513595342db  ./qa/browser-tide.cjs
 b3dba0c488247cae91eaa7e4f7a982ddd11d8fa4544c85f39e01162d56c21f5b  ./qa/browser-v10.cjs
 d13b1bc2b94a8f5bb6a64a747937b93e321b42807df6a3abf548cf5731928b0a  ./qa/browser-v11.cjs
