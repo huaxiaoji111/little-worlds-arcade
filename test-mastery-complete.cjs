@@ -16,15 +16,15 @@ function skill(k,s,mode){
  let x=(k==='lander'?H:C).run(k,s-1,mode),g=x.g,used=0;
  const act=()=>g.key('f',true),tick=(f,dt=.02)=>{for(let n=0;n<22000&&!g.done;n++){f();g.update(dt)}};
  if(k==='archery'){
-  tick(()=>{if(!g.shot){if(g.arrowType!==g.target.seal)g.action('arrow');if(g.focus&&!used){act();A.ok(g.surveyed);A.equal(g.focusUses,1);act();A.equal(g.focusUses,1);used++}let p=g.targetAt(g.time+1);g.pointer('down',p.x,p.y,1);g.action('fire')}});
+  tick(()=>{if(!g.shot&&g.wardOpen(g.time+1)){if(g.arrowType!==g.target.seal)g.action('arrow');if(g.focus&&!used){act();A.ok(g.surveyed);A.equal(g.focusUses,1);act();A.equal(g.focusUses,1);used++}let p=g.targetAt(g.time+1);g.pointer('down',p.x,p.y,1);g.action('fire')}});
   A.equal(g.bull,g.need);A.equal(g.precisionHits,g.bull);
  }else if(k==='shield'){
   tick(()=>{let m=g.meteors.filter(m=>!m.processed).sort((a,b)=>(a.r-CA.RS)/a.v-(b.r-CA.RS)/b.v)[0];if(!m)return;if(m.kind!==g.polarity)g.action('phase');let a=m.a;if(g.focus&&!used&&(m.r-CA.RS)/m.v<.12){act();A.ok(g.guardPulse>0);A.equal(g.activeWidth,g.width*1.55);act();A.equal(g.focusUses,1);used++;a+=g.width*1.20}else if(g.guardPulse>0&&g.blocked===2)a+=g.width*1.20;g.pointer('down',CA.CENTER.x+Math.cos(a)*80,CA.CENTER.y+Math.sin(a)*80,1)});
   A.equal(g.missed,0);A.equal(g.precisionHits,g.need-1); // one off-center reflect is possible only with widened arc
  }else if(k==='curl'){
-  tick(()=>{if(!g.stone){if(g.stoneType!==g.laneType)g.action('stone');let t2=2*Math.hypot(g.target.x-CA.CSTART.x,g.target.y-CA.CSTART.y)/g.friction;g.pointer('down',g.target.x-g.wind*t2*.28,g.target.y,1);
-    if(g.focus&&!used){let p=g.power,n=Math.round((p/.86-p)/10);for(let i=0;i<n;i++)g.action('more');A.ok(g.power>p);g.action('launch');let speed=Math.hypot(g.stone.vx,g.stone.vy);act();A.ok(Math.abs(Math.hypot(g.stone.vx,g.stone.vy)/speed-.86)<1e-9);act();A.equal(g.focusUses,1);used++}else g.action('launch')
-  }},.025);
+  let plan=null;tick(()=>{if(!g.stone){if(g.stoneType!==g.laneType)g.action('stone');plan=C.curlPlan(g,!!g.focus&&!used);let before=g.focusUses;
+   C.curlLaunch(g,plan);if(plan.brake){A.equal(g.focusUses,before+1);let after=Math.hypot(g.stone.vx,g.stone.vy);A.ok(Math.abs(after/g.power-.86)<1e-9);act();A.equal(g.focusUses,before+1);used++}
+  }C.curlSweep(g,plan.style)},.025);
   A.ok(g.scorePoints>=g.goalPoints);
  }else{
   let update=g.update.bind(g);g.update=dt=>{if(!used&&Math.abs(g.vx)>=6&&g.fuel>=g.reserve+.8&&g.y<400){let v=g.vx,f=g.fuel,px=g.x,py=g.y;act();A.equal(g.sideJet,0);A.ok(Math.abs(g.vx-v*.4)<1e-9);A.ok(Math.abs(g.fuel-(f-.8))<1e-9);A.equal(g.x,px);A.equal(g.y,py);act();A.equal(g.sideJetUsed,1);used++}update(dt)};
