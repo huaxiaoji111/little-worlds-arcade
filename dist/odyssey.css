@@ -4,3 +4,8 @@
 @media(max-width:360px){.world-card b{font-size:13px}.stage-card{grid-template-columns:30px 1fr;gap:6px}.stage-number{width:30px;height:30px}.stage-card button{grid-column:2;min-height:34px}.odyssey-tabs button{font-size:12px}.relic-text small{font-size:9px}}
 
 .campaign-result small{display:block;line-height:1.5}.card-foot .score b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.quality-contract-strip{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:3px 8px;margin:0 auto 3px;max-width:100%;font-size:11px;line-height:1.4;color:var(--ink,#e1eaf4)}
+.quality-contract-strip[hidden]{display:none}
+.quality-contract-strip span{padding:2px 7px;border:1px solid #c0ceda45;border-radius:7px;background:#182c42a8;color:#c6dbed}
+.quality-contract-strip span.met{background:#173b32;color:#c5f8d4;border-color:#92d3b070}
+.quality-medal{color:#e9c790!important}

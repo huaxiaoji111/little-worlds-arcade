@@ -19,7 +19,7 @@ function decode(text,meta,P,O){
  for(const k of keys){
   if(k!=='garden')r2[k]=safeInt(r[k]);const s=isObj(r.stats[k])?r.stats[k]:{},b=isObj(s.bestModes)?s.bestModes:{};
   r2.stats[k]={played:safeInt(s.played),completed:safeInt(s.completed),mastery:safeInt(s.mastery),medalFloor:Math.min(3,safeInt(s.medalFloor)),bestModes:{casual:safeInt(b.casual),normal:safeInt(b.normal),expert:safeInt(b.expert)},difficulty:own(P.MODES,s.difficulty)?s.difficulty:'normal',valid:safeInt(s.valid),last:daykey(s.last)?s.last:''};
-  let m=Array.isArray(r.odyssey.maps[k])?r.odyssey.maps[k]:[];r2.odyssey.maps[k]=Array.from({length:6},(_,i)=>{let t=isObj(m[i])?m[i]:{};return {stars:Math.min(3,safeInt(t.stars)),best:safeInt(t.best),tries:safeInt(t.tries),clears:safeInt(t.clears)}})
+  let m=Array.isArray(r.odyssey.maps[k])?r.odyssey.maps[k]:[];r2.odyssey.maps[k]=Array.from({length:6},(_,i)=>{let t=isObj(m[i])?m[i]:{};return {stars:Math.min(3,safeInt(t.stars)),best:safeInt(t.best),tries:safeInt(t.tries),clears:safeInt(t.clears),...(g.QualityContracts?.keys.includes(k)&&g.QualityContracts.mask(t.contracts,safeInt(t.stars))?{contracts:t.contracts}:{})}})
  }
  if(isObj(r.daily))for(const k of Object.keys(r.daily).filter(daykey).sort().slice(-3650))if(r.daily[k]===true)r2.daily[k]=true;
  const q=r.profile,logs=isObj(q.dayLogs)?q.dayLogs:{},dayLogs={};

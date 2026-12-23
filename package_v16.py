@@ -54,14 +54,14 @@ def main():
     if moon.is_file():result['moon_stress']=json.loads(moon.read_text())
     if tide.is_file():result['tide_stress']=json.loads(tide.read_text())
     if quality.is_file():
-        audit=json.loads(quality.read_text());result['quality_audit']={k:audit[k] for k in ('scope','deepRework','practiceReplay','inspected','configs')}
+        audit=json.loads(quality.read_text());result['quality_audit']={k:audit[k] for k in ('scope','deepRework','masteryContracts','reviewQueue','practiceReplay','inspected','configs','humanPlaytest')}
     if skill.is_file():
         x=json.loads(skill.read_text());result['skill_cohort_diagnostics']={'tests':x['tests'],'seeds_per_cell':x['seedsPerCell'],'games':list(x['games']),'note':x['note']}
     if frontier.is_file():result['old_worlds_rework']=json.loads(frontier.read_text())
     if frontier_skill.is_file():result['old_worlds_policy_diagnostics']=json.loads(frontier_skill.read_text())
     if wave4.is_file():result['wave4_puzzle_diagnostics']=json.loads(wave4.read_text())
     if wave4strategy.is_file():result['wave4_strategy_diagnostics']=json.loads(wave4strategy.read_text())
-    result['release_preview']='16.0.0-preview.2';result['new_runtime_art_assets']=55;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
+    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']='16.0.0-preview.3';result['new_runtime_art_assets_this_wave']=0;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
     (OUT/'validation-v16.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()
