@@ -12,3 +12,12 @@
 
 .stage-mode-history{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.stage-mode-chip{font-size:11px;padding:3px 7px;border:1px solid #8495af50;border-radius:8px;color:#a5b5c4;background:#152438bf;white-space:nowrap}.stage-mode-chip.achieved.casual{background:#234d46;color:#ccffdb;border-color:#9ce4bd77}.stage-mode-chip.achieved.normal{background:#29425b;color:#cbe8ff;border-color:#9dc5f777}.stage-mode-chip.achieved.expert{background:#51422b;color:#ffdfa0;border-color:#d9b96a99}.world-mode-summary{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.world-mode-summary span{background:#142336b8;color:#e2eaf9;border:1px solid #9cc1f14b;border-radius:9px;padding:5px 8px;font-size:12px}
 .campaign-result{background-image:linear-gradient(90deg,#162d3df8,#142635db),var(--campaign-lodge-art);background-size:cover;background-position:center}.campaign-result.fail{background-image:linear-gradient(90deg,#392532f5,#282536e8),var(--campaign-lodge-art)}.campaign-mode-result{background:#263e50b8;color:#d6f4ff;border:1px solid #a1d3ff50;border-radius:8px;font-weight:750;font-size:12px;padding:6px;margin-top:6px}
+
+/* 16.0 — earned mastery objectives and hall progression */
+.mastery-hall-progress{margin:12px 0 9px;padding-top:10px;border-top:1px solid rgba(222,230,255,.25)}
+.mastery-hall-progress .ep-line{color:#ffe8aa}
+.mastery-hall-progress small{display:block;margin-top:5px;font-size:11px;color:#f1ebdc;line-height:1.45}
+.chapter-masteries{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chapter-masteries:empty{display:none}
+.chapter-masteries span{padding:3px 7px;border:1px solid rgba(174,205,237,.23);border-radius:7px;color:var(--text);font-size:11px;line-height:1.45}
+.chapter-masteries span.achieved{border-color:#bfa461;background:#554318;color:#fff0bb}

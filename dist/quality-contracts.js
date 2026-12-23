@@ -1,6 +1,6 @@
-/* Original optional mastery routes for the 25 original arcade worlds.
+/* Original optional mastery routes for 49 original arcade worlds.
  * Every value is read from actual run counters. Contracts cannot replace a chapter's win condition.
- * Two separately earnable badges per chapter; no score bonus or currency inflation.
+ * Two separately earnable badges per chapter; first earning grants small growth rewards, not gameplay score.
  */
 (function(g){
 'use strict';
@@ -10,6 +10,8 @@ const stage=(s)=>Math.max(1,Math.min(6,Number(s)||1)), at=(a,s)=>a[stage(s)-1],
 const min=(label,unit,a,read)=>({label,unit,dir:'min',a,read});
 const max=(label,unit,a,read)=>({label,unit,dir:'max',a,read});
 const v=(key)=>x=>x[key];
+const audit=k=>x=>x.masteryAudit?.[k],same=(label,a,read)=>max(label,'次',a,read),zero=[0,0,0,0,0,0],
+ spare=x=>x.limit-x.moves,health=(key,maxima)=>x=>ratio(x[key],maxima[x.diff]),precision=v('precisionHits');
 const configs={
  starcore:[min('战术巡防','项',[1,1,2,2,3,3],v('contracts')), min('星核护航','%',[65,65,70,70,75,75],x=>ratio(x.hp,x.maxHp))],
  alchemy:[min('药谱研修','种',[3,4,5,6,7,8],v('recipes')),min('委托专家','项',[1,1,1,1,1,1],v('commissions'))],
@@ -35,7 +37,33 @@ const configs={
  orbit:[max('低损绕星','次',[1,1,1,0,0,1],v('collisions')),min('返航油量','%',[10,15,20,25,30,35],x=>Math.floor(x.fuel))],
  forge:[min('熔能击球','次',[1,1,2,2,3,3],v('strikes')),max('严守球门','球',[1,1,1,1,1,0],v('rGoals'))],
  ruins:[min('命灯储备','%',[45,50,55,60,65,70],x=>ratio(x.hp,x.cfg.hp)),min('归门余步','%',[15,15,20,20,25,25],x=>ratio(x.turnLimit-x.turns,x.turnLimit))],
- gardenlife:[min('农场结余','G',[20,30,40,50,60,70],v('cash')),min('抢收提前','天',[1,1,2,2,3,3],x=>x.limit-x.day)]
+ gardenlife:[min('农场结余','G',[20,30,40,50,60,70],v('cash')),min('抢收提前','天',[1,1,2,2,3,3],x=>x.limit-x.day)],
+ // 10.0 worlds: operational constraints and two independently awardable routes.
+ nonogram:[same('独立织图',zero,x=>[5,3,1][x.diff]-x.hints),max('节省笔触','步',[10,17,28,27,40,66],v('moves'))],
+ domino:[max('一次配对','步',[0,0,0,0,0,0],x=>x.moves-x.n/2),same('合法拼合',zero,audit('rejected'))],
+ flood:[min('余墨步数','步',[1,1,1,2,2,3],spare),same('落墨不悔',zero,audit('revisions'))],
+ crown:[same('独立封冠',zero,x=>[5,3,1][x.diff]-x.hints),max('一次落冠','步',zero,x=>x.moves-(x.n-x.fixed.length))],
+ rotation:[min('保育地力','点',[6,6,8,8,12,13],x=>x.soil.reduce((a,b)=>a+b,0)),same('从容收获',zero,x=>x.masteryAudit.rejected+x.masteryAudit.revisions)],
+ auction:[min('额外结余','币',[8,10,12,14,16,18],x=>x.money-x.reserve),min('收藏溢值','点',[2,3,3,4,4,4],x=>x.points-x.target)],
+ clockwork:[max('一次编排','步',zero,x=>x.moves-x.n),same('合法排程',zero,audit('rejected'))],
+ dockyard:[max('一次装船','步',zero,x=>x.moves-x.n),same('合规配载',zero,audit('rejected'))],
+ thread:[same('无损穿针',[1,1,1,1,0,0],v('misses')),min('金心光针','次',[2,3,4,5,6,7],precision)],
+ orbitfall:[min('护盾保全','%',[60,65,70,75,80,85],health('hp',[6,5,4])),min('轨道余时','秒',[18,23,28,32,36,42],x=>Math.max(0,Math.floor(x.maxTime-x.time)))],
+ windrace:[min('船体保全','%',[60,65,70,75,80,85],health('hp',[6,5,4])),min('竞渡余时','秒',[20,25,29,33,38,42],x=>Math.max(0,Math.floor(x.maxTime-x.time)))],
+ rescue:[min('救援绳索','%',[65,70,75,80,85,90],health('health',[6,5,4])),min('救援余时','秒',[22,25,28,32,38,42],x=>Math.max(0,Math.floor(x.maxTime-x.time)))],
+ // 11.0 worlds: plan a route, maintain reserve and use actual precision events.
+ luminaries:[min('节能余步','步',[8,8,9,9,10,10],spare),same('翻灯不悔',zero,audit('revisions'))],
+ crystalpath:[max('巡渠折返','步',[4,3,3,2,1,0],x=>x.moves-(x.open.size-1)),same('阀序无误',zero,audit('rejected'))],
+ inksum:[max('精准落墨','步',[10,18,14,18,18,22],v('moves')),same('墨印不悔',zero,audit('revisions'))],
+ mirrorloom:[min('镜面余步','步',[12,12,13,13,14,15],spare),same('旋镜不悔',zero,audit('revisions'))],
+ parcels:[min('邮栈余步','步',[5,6,6,7,8,9],spare),same('运包不悔',zero,audit('revisions'))],
+ tideforge:[min('精炼余步','步',[1,1,2,2,3,3],spare),same('配方不悔',zero,audit('revisions'))],
+ orchard:[max('落篮返工','步',zero,x=>x.moves-x.n),same('合法果篮',zero,audit('rejected'))],
+ banquet:[max('一次上菜','步',zero,x=>x.moves-x.n),same('宾客无拒',zero,audit('rejected'))],
+ cometcourier:[min('精准星门','座',[4,6,8,10,12,14],v('precise')),min('门后护盾','%',[66,66,70,75,80,100],health('shield',[4,3,2]))],
+ moonstone:[same('月石无损',[1,1,1,1,0,0],v('miss')),min('核心入环','次',[2,3,4,5,6,7],precision)],
+ leafglider:[min('完美风羽','枚',[4,6,8,10,12,14],precision),max('风羽错失','枚',[1,1,1,1,0,0],x=>x.index-x.got)],
+ sparkfest:[min('全星连锁','轮',[2,3,4,5,6,7],precision),same('庆典无损',[1,1,1,1,0,0],v('misses'))]
 };
 function rules(key,s){return (configs[key]||[]).map((r,i)=>{let target=r.a?at(r.a,s):at([3,3,2,2,1,0],s);return {...r,id:i,target,text:r.label+' '+(r.dir==='min'?'≥':'≤')+target+r.unit}});}
 function inspect(key,s,state){return rules(key,s).map(r=>{let actual=null;if(state)try{actual=number(r.read(state))}catch{}return {id:r.id,label:r.label,target:r.target,dir:r.dir,unit:r.unit,text:r.text,actual,met:actual!==null&&(r.dir==='min'?actual>=r.target:actual<=r.target)}})}
