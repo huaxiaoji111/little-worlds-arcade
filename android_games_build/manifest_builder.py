@@ -70,7 +70,7 @@ def string_pool(strings):
                  p('I'*len(offsets),*offsets)+data)
 
 def version_for(package):
-    return (16014, '16.0-preview.14') if package.endswith('.preview') else (16, '16.0')
+    return (16015, '16.0-preview.15') if package.endswith('.preview') else (16, '16.0')
 
 def build_manifest(package, label, icon=None):
     version_code, version_name = version_for(package)
