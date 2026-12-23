@@ -10,3 +10,8 @@ body:before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;
 @keyframes auroraDrift{from{transform:translate3d(-2%,1%,0) rotate(-2deg) scale(1)}to{transform:translate3d(2%,-2%,0) rotate(3deg) scale(1.08)}}
 .card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#fff0 35%,#fff2 49%,#fff0 62%);transform:translateX(-120%);transition:transform .7s ease;z-index:0}.card:hover:after{transform:translateX(120%)}
 .card-content{position:relative;z-index:1}.logo{box-shadow:0 0 0 1px #fbcf8622,0 0 22px #fbcf8620}
+/* RC7 input/performance guardrails */
+.ctrl,.panel button,.favorite,.card-hit{min-height:44px;min-width:44px}
+@media (pointer:coarse){.ctrl{padding:12px 14px}.card-hit{inset:0}.tile{min-width:40px;min-height:40px}}
+@media (max-width:520px){#controls{flex-wrap:wrap}.hinttext{flex-basis:100%;order:-1}.ctrl{flex:1}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.001ms!important}}
