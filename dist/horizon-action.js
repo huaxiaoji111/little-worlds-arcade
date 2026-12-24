@@ -87,26 +87,69 @@ class Sling extends Game{
 const COLORS=['#82d9ff','#f5bcf5','#ffcf7f'],NAMES=['蓝露','紫露','金露'];
 class Rain extends Game{
  constructor(api){super(api,'rain');this.loadSprites('rain-frog','jewel-drop');this.boot()}
- setup(i){this.need=6+i*2;this.total=this.need+Math.ceil(this.need/4)+4;this.hit=0;this.miss=0;this.allowed=this.total-this.need+1;this.events=seq(this.total).map(j=>({id:j,at:.5+j*(1.14-i*.02-this.diff*.02),x:55+Math.floor(this.random()*370),color:j>1&&j%5===4?-1:Math.floor(this.random()*3),speed:132+i*10+this.diff*7}));this.quota=[0,0,0].map((_,k)=>i>=2?Math.min(i>=4?3:2,this.events.filter(d=>d.color===k).length):0);this.colorsGot=[0,0,0];this.spawned=0;this.drops=[];this.x=240;this.targetX=240;this.color=0;this.moveId=null;this.limit=80;this.combo=0;this.bestCombo=0;this.help='移动接露篮 · 按颜色切换 · 同色宝石得分 · 雷滴避开'+(i>=2?' · 每色最低订单见状态栏':'');
+ setup(i){
+  this.need=6+i*2;this.total=this.need+Math.ceil(this.need/4)+4;this.hit=0;this.miss=0;this.allowed=this.total-this.need+1;
+  // Preserve every original seed, primary position, color, timing and quota.
+  const base=seq(this.total).map(j=>({id:j,at:.5+j*(1.14-i*.02-this.diff*.02),x:55+Math.floor(this.random()*370),color:j>1&&j%5===4?-1:Math.floor(this.random()*3),speed:132+i*10+this.diff*7}));
+  const supply=[0,1,2].map(k=>base.filter(d=>d.color===k).length);
+  this.quota=supply.map(n=>i>=2?Math.min(i>=4?3:2,n):0);
+  const spare=supply.map((n,k)=>n-this.quota[k]);this.events=[];this.forkCount=0;
+  let lastFork=-3;
+  for(let d of base){
+   const fork=i>=2&&d.color>=0&&d.id>=1&&d.id-lastFork>=3&&spare[d.color]>0&&this.forkCount<i+1;
+   this.events.push({...d,slot:d.id,branch:0,fork});
+   // Only branch surplus drops: by catching every logical non-thunder slot,
+   // any mix of choices can still fulfill all three color orders.
+   if(fork){
+    spare[d.color]--;this.forkCount++;lastFork=d.id;
+    this.events.push({...d,id:this.total+d.id,slot:d.id,branch:1,fork:true,x:d.x+(d.x<=240?165:-165),color:(d.color+1+(d.id%2))%3});
+   }
+  }
+  this.colorsGot=[0,0,0];this.spawned=0;this.drops=[];this.x=240;this.targetX=240;this.color=0;this.moveId=null;this.limit=80;this.combo=0;this.bestCombo=0;this.flower=0;this.forksCaught=0;
+  this.help='移动接露篮 · 1/2/3 切色 · 同色接住 · 雷滴避开'+(i>=2?' · 连线的双露只接一颗，金环花露奖励25分（总分上限不变）；先完成订单':'');
  }
- tick(dt){if(this.keys.ArrowLeft)this.targetX-=480*dt;if(this.keys.ArrowRight)this.targetX+=480*dt;this.targetX=clamp(this.targetX,42,438);this.x+=clamp(this.targetX-this.x,-465*dt,465*dt);
+ tick(dt){
+  if(this.keys.ArrowLeft)this.targetX-=480*dt;if(this.keys.ArrowRight)this.targetX+=480*dt;
+  this.targetX=clamp(this.targetX,42,438);this.x+=clamp(this.targetX-this.x,-465*dt,465*dt);
   while(this.spawned<this.events.length&&this.time>=this.events[this.spawned].at){let e=this.events[this.spawned++];this.drops.push({...e,y:152})}
-  for(let d of this.drops){d.y+=d.speed*dt;if(d.y>=521&&!d.done){d.done=true;let caught=Math.abs(d.x-this.x)<45;
-    if(caught&&d.color===this.color){this.hit++;this.colorsGot[d.color]++;this.combo++;this.bestCombo=Math.max(this.bestCombo,this.combo);this.burst(d.x,521,COLORS[d.color],12);this.api.sfx?.('collect')}
-    else if(d.color!==-1||caught){this.miss+=d.color===-1?2:1;this.combo=0;if(caught)this.feedback(d.color===-1?'避开雷滴！':'颜色不匹配','hit')}
-  }}
-  this.drops=this.drops.filter(d=>!d.done);
-  if(this.hit>=this.need&&this.colorsGot.every((n,k)=>n>=this.quota[k]))this.finish(true,1,Math.max(0,890-this.miss*80+this.bestCombo*10),[['接露',this.hit],['最佳连击',this.bestCombo],['失误',this.miss]]);
+  for(let d of this.drops)d.y+=d.speed*dt;
+  const due=new Map();
+  for(let d of this.drops)if(d.y>=521){if(!due.has(d.slot))due.set(d.slot,[]);due.get(d.slot).push(d)}
+  for(let choices of due.values()){
+   // Resolve a paired arrival as ONE logical slot. The unchosen twin is
+   // never a miss, another hit, another color credit or another combo.
+   let chosen=choices.find(d=>d.color===this.color&&Math.abs(d.x-this.x)<45);
+   if(chosen){
+    this.hit++;this.colorsGot[chosen.color]++;this.combo++;this.bestCombo=Math.max(this.bestCombo,this.combo);
+    if(chosen.fork)this.forksCaught++;
+    if(chosen.branch===1){this.flower++;this.feedback('花露奖励 +25 · 总分上限不变')}
+    this.burst(chosen.x,521,COLORS[chosen.color],12);this.api.sfx?.('collect');
+   }else{
+    let caught=choices.find(d=>Math.abs(d.x-this.x)<45),thunder=choices[0].color===-1;
+    if(!thunder||caught){this.miss+=thunder?2:1;this.combo=0;if(caught)this.feedback(thunder?'避开雷滴！':'颜色不匹配','hit')}
+   }
+  }
+  this.drops=this.drops.filter(d=>!due.has(d.slot));
+  if(this.hit>=this.need&&this.colorsGot.every((n,k)=>n>=this.quota[k]))this.finish(true,1,Math.max(0,890-this.miss*80+this.bestCombo*10+this.flower*25),[['接露',this.hit],['最佳连击',this.bestCombo],['失误',this.miss],...(this.forkCount?[['花露',this.flower]]:[])]);
   else if(this.miss>=this.allowed||this.spawned===this.events.length&&!this.drops.length||this.time>this.limit)this.finish(false,this.hit/this.need,0,[['接露',this.hit]],'接露目标未达成');
  }
- controls(){return NAMES.map((v,j)=>btn('c'+j,v,this.color===j)).join('')+btn('left','←')+btn('right','→')}
+ controls(){return NAMES.map((v,j)=>btn('c'+j,(j+1)+' '+v,this.color===j)).join('')+btn('left','←')+btn('right','→')}
  command(a){if(/^c[0-2]$/.test(a))this.color=+a[1];else if(a==='left')this.targetX=clamp(this.targetX-70,42,438);else if(a==='right')this.targetX=clamp(this.targetX+70,42,438)}
- touch(t,x,y,id){if(t==='down'){this.moveId=id;this.targetX=clamp(x,42,438)}else if(t==='move'&&this.moveId===id)this.targetX=clamp(x,42,438);else if((t==='up'||t==='cancel')&&this.moveId===id)this.moveId=null}
+ touch(t,x,y,id){if(t==='down'&&this.moveId===null){this.moveId=id;this.targetX=clamp(x,42,438)}else if(t==='move'&&this.moveId===id)this.targetX=clamp(x,42,438);else if((t==='up'||t==='cancel')&&this.moveId===id)this.moveId=null}
  input(k,d){if(K.includes(k))this.keys[k]=d;else if(d&&/^[1-3]$/.test(k))this.color=+k-1}
- stats(){return [stat('宝石',this.hit+'/'+this.need,this.hit/this.need,this.accent),stat('容错',Math.max(0,this.allowed-this.miss)),stat('连击',this.combo),stat('订单',this.quota.map((q,k)=>this.colorsGot[k]+'/'+q).join(' · '))]}
- paint(c){pane(c,this.accent);label(c,'彩露 '+this.hit+'/'+this.need,'连击 ×'+this.combo,this.accent);bar(c,29,136,422,8,this.hit/this.need,this.accent);rect(c,27,151,426,383,13,'#29344866','#7b8db3');
-  for(let d of this.drops){let col=d.color<0?'#262a41':COLORS[d.color];line(c,d.x,d.y-24,d.x,d.y-8,col+'aa',2);if(d.color<0){poly(c,[[d.x-6,d.y-14],[d.x+10,d.y-14],[d.x+1,d.y-1],[d.x+10,d.y-1],[d.x-8,d.y+16],[d.x-3,d.y+2],[d.x-12,d.y+2]],'#f5e9a2','#7f4c8c',1.5)}else{this.sprite(c,'jewel-drop',d.x,d.y,41,43);dot(c,d.x,d.y,13,col+'83',col,2);poly(c,[[d.x,d.y-9],[d.x+6,d.y],[d.x,d.y+9],[d.x-6,d.y]],col)}}
-  this.sprite(c,'rain-frog',this.x,554,88,87);rect(c,this.x-45,510,90,16,8,COLORS[this.color],'#f9f0f5',2);txt(c,'◀ '+NAMES[this.color]+' ▶',this.x,519,12,'#1a2641','center',800);txt(c,this.level>=2?'订单 '+this.quota.map((q,k)=>NAMES[k]+this.colorsGot[k]+'/'+q).join(' · '):'触碰或拖动移动篮子 · 按颜色按钮切换',240,588,13,'#d9e6f9','center');
+ stats(){return [stat('宝石',this.hit+'/'+this.need,this.hit/this.need,this.accent),stat('容错',Math.max(0,this.allowed-this.miss)),stat('连击',this.combo),stat(this.forkCount?'花露':'最佳',this.forkCount?this.flower:this.bestCombo)]}
+ paint(c){
+  pane(c,this.accent);label(c,'彩露 '+this.hit+'/'+this.need,this.forkCount?'花露 ×'+this.flower:'连击 ×'+this.combo,this.accent);
+  bar(c,29,136,422,8,this.hit/this.need,this.accent);rect(c,27,151,426,383,13,'#29344866','#7b8db3');
+  c.save();c.beginPath();c.rect(28,152,424,369);c.clip();
+  for(let d of this.drops)if(d.fork&&!d.branch){let twin=this.drops.find(q=>q.slot===d.slot&&q.branch===1);if(twin){c.save();c.setLineDash([5,6]);line(c,d.x,d.y,twin.x,twin.y,'#ffe9a7bb',1.7);c.restore();txt(c,'二选一',(d.x+twin.x)/2,d.y-9,12,'#fff0bc','center',700)}}
+  for(let d of this.drops){let col=d.color<0?'#262a41':COLORS[d.color];line(c,d.x,d.y-24,d.x,d.y-8,col+'aa',2);
+   if(d.color<0){poly(c,[[d.x-6,d.y-14],[d.x+10,d.y-14],[d.x+1,d.y-1],[d.x+10,d.y-1],[d.x-8,d.y+16],[d.x-3,d.y+2],[d.x-12,d.y+2]],'#f5e9a2','#7f4c8c',1.5)}
+   else{this.sprite(c,'jewel-drop',d.x,d.y,41,43);dot(c,d.x,d.y,13,col,col,2);if(d.branch)dot(c,d.x,d.y,20,null,'#ffe19c',2);txt(c,String(d.color+1),d.x,d.y+4,14,'#14263c','center',900)}
+  }
+  c.restore();this.sprite(c,'rain-frog',this.x,554,88,87);rect(c,this.x-45,510,90,16,8,COLORS[this.color],'#f9f0f5',2);txt(c,(this.color+1)+' '+NAMES[this.color],this.x,519,12,'#1a2641','center',800);
+  if(this.forkCount){for(let k=0;k<3;k++){let x=35+k*140,ok=this.colorsGot[k]>=this.quota[k];rect(c,x,575,130,20,6,'#112538aa',ok?'#b5e6c6':COLORS[k]);txt(c,(k+1)+' '+NAMES[k]+' '+Math.min(this.colorsGot[k],this.quota[k])+'/'+this.quota[k]+(ok?' ✓':''),x+65,585,12,COLORS[k],'center',700)}}
+  else txt(c,this.level>=2?'订单 '+this.quota.map((q,k)=>NAMES[k]+this.colorsGot[k]+'/'+q).join(' · '):'触碰或拖动移动篮子 · 按颜色按钮切换',240,588,13,'#d9e6f9','center');
  }
 }
 function waterRoutes(n,walls,start){let q=[start],routes=new Map([[start,[]]]);for(let a of q)for(let d of seq(4)){let b=adjacent(a,d,n);if(b>=0&&!walls.has(b)&&!routes.has(b)){routes.set(b,[...routes.get(a),d]);q.push(b)}}return routes}
