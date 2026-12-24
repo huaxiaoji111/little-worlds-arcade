@@ -64,3 +64,6 @@ beacon-stamps-v16.json
 beacon-control-v16.json
 LittleWorlds-16.0-beacon-scenes.jpg
 LittleWorlds-16.0-beacon-browser.jpg
+rescue-hold-v16.json
+LittleWorlds-16.0-rescue-scenes.jpg
+LittleWorlds-16.0-rescue-browser.jpg
