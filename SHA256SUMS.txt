@@ -12,7 +12,7 @@ ef485afefb4d3ecf40ec94c22a5403369eec7755682fc658996950780ffa0b76  ./.github/work
 e9c80b92374ee887e783f2e155a0db64c87887e7855fa33b8a3a12a170302336  ./.github/workflows/release-v16-logistics.yml
 7a5ddd959252907dad380260f2683e415d2ba0fc1788987dbf2b98701e5814a2  ./.github/workflows/release-v16-mastery.yml
 c3f927364cc5fe9bd5d57ccec0cb1663d367f98fd997172635491e9264780419  ./.github/workflows/release-v16-momentum.yml
-030c2d0882155effe524c569e0ecb9841feb4d4e85067d24fac057b75ea6bcd0  ./.github/workflows/release-v16-rain.yml
+677056c243e8031e4e33039598ff2c541f0c6ad5c6fedd8c3e108aa35fd60130  ./.github/workflows/release-v16-rain.yml
 2f41eb71a611c86f22c87a6e4170fd582822fc996b41eb69c7ac1f00750e0620  ./.github/workflows/release-v16-replay.yml
 54fa4e7f88729a58c5ae198a528d155f017958921ab61e1e06c39166697d6d89  ./.github/workflows/release-v16-skill.yml
 e3a2ee660d5d6343edfda6bcea1dac1a1212e0b1659a240f661245330237959a  ./.github/workflows/release-v16-swing.yml
@@ -1040,7 +1040,7 @@ aa9f86984a86cea4d035bf2ece688655991b26292d0c64b1e6935acbe4ef1df5  ./package_v11.
 007905668dfe1267a9e32f2ccd085504431e0531005da7239b9f227c5cbba413  ./package_v13.py
 408fd876bce3a0f09e15f118e27a8b25cc5811d7d9780ecce09641c8bc6fb893  ./package_v14.py
 e8af7e9c44a8743c6eee79e37ac77ab3684cf6943a2c5fb534491b974db59fca  ./package_v15.py
-6ded2b4297f57b14e591e12c403e580c2ba0dc161d51bbd0617d12f94fc8c277  ./package_v16.py
+9c8a2bc5dd627e3ce3c62fb95add5e44c782670e856b6de796e961410b7fd02b  ./package_v16.py
 af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.py
 692f0a66ff5c365dcbf4dd9a791a059db1328545540eb1295103cd2f5132d135  ./package_v7.py
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
@@ -1127,6 +1127,8 @@ e62f4e3491d3cc2f0d01daf14cfaefab8f18925aa4fb74f98983c15261f5320a  ./qa/quick-pla
 9ebc2af3820a5c64b542aa509d7811f37444b6186ff12da8fe0d70814d3426be  ./qa/rain-choices.cjs
 a6b8452cfc700d94d268c11b9dbb482e06038ed6918e566aa3cd7a56a177fe42  ./qa/rain-control.cjs
 0328a7d6fb26009cdc4d33567bd879a8f9a3ca5714692fe8f0ffddc3db1e6592  ./qa/rain-raster.cjs
+c80dd4af84f2ab29909f2bfc8cf0278a529a9b37c1bb83b1827fec56bc11adac  ./qa/release-assets-v16.txt
+dfe4105de732a17ae0874a902832e5f3ec78dfa303b7fb9d3ba66b91d4acd264  ./qa/release-assets.py
 29554f04abe4dc655d7c1e1fb754e14215152552c46c70d5de5d381c2c855116  ./qa/release-version-audit.py
 cc7bf031f51f16c4b3939248af14cd36e8398b365b2582c45a41271ea2f9e32e  ./qa/skill-control.cjs
 4f392a90d031acf2de3f5617963e7525a922ac9f08a57ad533d8d1ad9494e364  ./qa/skill-mastery.cjs
