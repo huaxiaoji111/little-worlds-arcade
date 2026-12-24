@@ -2,6 +2,7 @@
 """Run the complete 16.0 regression suite and build verified local release artifacts."""
 from pathlib import Path
 import argparse, hashlib, json, re, subprocess, sys, tempfile, base64, os
+from android_games_build.release_version import OFFICIAL_PACKAGE, PREVIEW_PACKAGE, PREVIEW_TAG, version_for
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'build-output'
 NAME='微光游乐场16.0-晶潮遗城'
@@ -21,6 +22,7 @@ def main():
         key=args.keydir/'arcade-signing-key.pem'; cert=args.keydir/'arcade-certificate.der'
         if args.target=='web' or not key.is_file() or not cert.is_file() or sha(cert)!=sha(TOOLS/'release-public-certificate.der'):
             parser.error('--official requires the existing original release signing identity, not a generated key')
+    run(sys.executable,'qa/release-version-audit.py')
     for f in sorted((ROOT/'dist').rglob('*.js')):run('node','--check',f.relative_to(ROOT))
     run('node','preflight.cjs')
     tests=sorted(ROOT.glob('test-*.cjs'))+[ROOT/'qa/audit-actions.cjs',ROOT/'tests/crystal-balance.js']
@@ -45,6 +47,8 @@ def main():
     run('node','qa/skill-control.cjs')
     run('node','qa/swing-mastery.cjs')
     run('node','qa/swing-control.cjs')
+    run('node','qa/lander-mastery.cjs')
+    run('node','qa/lander-control.cjs')
     run(sys.executable,'build.py',args.target,'--keydir',args.keydir.resolve(),*([] if args.official else ['--preview']))
     result={'version':'16.0','tests_passed':len(tests),'artifacts':[],'official':args.official}
     if args.target in ('web','all'):
@@ -59,7 +63,8 @@ def main():
     if args.target in ('apk','all'):
         apk=OUT/(NAME+'-自签名.apk'); info=json.loads(run(sys.executable,TOOLS/'verify_apk.py',apk,capture=True))
         sig=json.loads(run(sys.executable,TOOLS/'apk_sign.py','verify',apk,capture=True))
-        assert sig['ok'] and (info['version_code'],info['version_name'],info['package'])==((16,'16.0','com.nxarcade.littleworlds') if args.official else (16015,'16.0-preview.15','com.nxarcade.littleworlds.preview'))
+        expected_package=OFFICIAL_PACKAGE if args.official else PREVIEW_PACKAGE
+        assert sig['ok'] and (info['version_code'],info['version_name'],info['package'])==(*version_for(expected_package),expected_package)
         assert info['sha256']==sig['apk_sha256']==sha(apk)
         if args.official:
             assert sig['certificate_sha256']==[sha(TOOLS/'release-public-certificate.der')]
@@ -76,7 +81,7 @@ def main():
     if frontier_skill.is_file():result['old_worlds_policy_diagnostics']=json.loads(frontier_skill.read_text())
     if wave4.is_file():result['wave4_puzzle_diagnostics']=json.loads(wave4.read_text())
     if wave4strategy.is_file():result['wave4_strategy_diagnostics']=json.loads(wave4strategy.read_text())
-    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']='16.0.0-preview.15';result['new_runtime_art_assets_this_wave']=8;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
+    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']=PREVIEW_TAG.removeprefix('v');result['new_runtime_art_assets_this_wave']=0;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
     depth={}
     for name,fields in [('detective-witness-audit',('runs','cases','witnessGroups','moreThanTenCandidates')),('mosaic-hybrid-audit',('total','essentialProofs','uniquePatterns')),('rail-duty-audit',('runs','trains','mandatoryStops'))]:
         a=json.loads((OUT/(name+'.json')).read_text());depth[name]={k:a[k] for k in fields}
@@ -85,6 +90,7 @@ def main():
     result['quality_flow']={'core_reworks_this_wave':['tactics','gardenlife','cards'],'cumulative_core_reworks':68,'difficulty_options':['casual','normal','expert'],'automatic_routes':75,'quick_play_audit':json.loads((OUT/'quick-play-audit.json').read_text()),'strategy_audit':json.loads((OUT/'flow-strategy-audit.json').read_text()),'replay_audit':json.loads((OUT/'flow-replay-audit.json').read_text()),'new_runtime_art_assets':4,'human_playtest':'not performed'}
     result['quality_momentum']={'core_reworks_this_wave':['jump','sail','air','orbit','forge','reef','train','bakery'],'cumulative_core_reworks':76,'difficulty_options':['casual','normal','expert'],'new_runtime_art_assets':8,'policy_audit':json.loads((OUT/'momentum-strategy-audit.json').read_text()),'routes':json.loads((OUT/'momentum-route-audit.json').read_text()),'human_playtest':'not performed'}
     result['quality_finish']={'core_reworks_this_wave':['starcore','alchemy','garden','defense','pinball','camp','crystal','rhythm'],'cumulative_core_reworks':84,'campaign_chapter_scope':504,'difficulty_options':['casual','normal','expert'],'new_runtime_art_assets':8,'mechanic_audit':json.loads((OUT/'finish-mechanics-audit.json').read_text()),'scope':'All 84 catalog games covered by the cumulative mechanics-rework audit; human difficulty and fun are not certified.'}
+    result['quality_landing']={'mastery_routes':json.loads((OUT/'lander-mastery-v16.json').read_text()),'synthetic_control':json.loads((OUT/'lander-control-v16.json').read_text()),'new_runtime_art_assets':0,'scope':'Optional vertical-only approach control, neutral-brake forecast and signed lateral HUD; actual gate, velocity, fuel and all three difficulties preserved. No physical Android or human testing.'}
     result['quality_swing']={'timing_routes':json.loads((OUT/'swing-mastery-v16.json').read_text()),'synthetic_control':json.loads((OUT/'swing-control-v16.json').read_text()),'new_runtime_art_assets':8,'scope':'Directional precision, bounded early input buffer and late grace; exact route and score accounting; no human or physical Android testing.'}
     result['quality_skill_balance']={'mastery_routes':json.loads((OUT/'skill-mastery-v16.json').read_text()),'control_diagnostics':json.loads((OUT/'skill-control-v16.json').read_text()),'new_runtime_art_assets':8,'scope':'Crane finite stabilization, precise alignment replenishment, slower sweep and fairer socket; photo one-time three-subject quality portfolio. Synthetic controller and public controls, not human or physical-device testing.'}
     result['quality_synergy']={'mechanics':json.loads((OUT/'synergy-policy-v16.json').read_text()),'new_runtime_art_assets':11,'scope':'Five gameplay reworks: paired auction, shared power grid, cold-chain cargo, sequential flood altars and echo rest beats. No human or physical Android tests.'}
