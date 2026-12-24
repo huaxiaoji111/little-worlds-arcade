@@ -158,7 +158,7 @@ class Beacon extends Game{
  setup(i){this.w=[5,5,6,6,6,7][i];const n=this.w*this.w;this.posNow=0;this.exit=n-1;let wallCount=[3,4,5,7,8,10][i];this.walls=new Set(shuffle(seq(n).filter(x=>x!==0&&x!==this.exit),this.random).slice(0,wallCount));let paths=waterRoutes(this.w,this.walls,0);
   if(!paths.has(this.exit)||paths.size<n*.62){this.walls.clear();paths=waterRoutes(this.w,this.walls,0)}
   this.pearls=new Set(shuffle([...paths.keys()].filter(x=>x!==0&&x!==this.exit),this.random).slice(0,2+Math.floor((i+1)/2)));this.need=this.pearls.size;this.pearlOrder=[...this.pearls];this.ordered=i>=2;this.worded=i>=4;this.shadow=new Set([0,this.exit,...this.pearls]);for(let j=0;j<n;j++)if(j%4===1&&!this.walls.has(j))this.shadow.add(j);
-  this.hp=[6,5,4][this.diff];this.maxHP=this.hp;this.exposure=0;this.phaseTime=.90-i*.045-this.diff*.045;this.double=i>=3;this.cooldown=0;this.steps=0;this.timeLimit=90+i*9;this.swipe=null;this.stamps=new Set();this.stamped=0;this.stampTarget=null;this.stampTime=0;this.stampStart=0;this.stampNeed=.32;
+  this.hp=[6,5,4][this.diff];this.maxHP=this.hp;this.exposure=0;this.phaseTime=.90-i*.045-this.diff*.045;this.double=i>=3;this.cooldown=0;this.steps=0;this.timeLimit=90+i*9;this.swipe=null;this.stamps=new Set();this.stamped=0;this.stampTarget=null;this.stampTime=0;this.stampStart=0;this.stampNeed=.32;this.stampUIState=null;
   // Optional landmarks are chosen from the existing accessible non-shadow
   // terrain. Do not consume the original procedural RNG or modify the path.
   if(i>=2){
@@ -179,9 +179,13 @@ class Beacon extends Game{
   return Infinity;
  }
  get stampReady(){return this.stamps.has(this.posNow)&&this.stampTarget===null&&this.darkWindow(this.posNow)>this.stampNeed+1e-6}
- stamp(){if(this.stampReady){this.stampTarget=this.posNow;this.stampTime=0;this.stampStart=this.time}}
+ // Refresh timed controls at their actual state transition, not on the
+ // normal quarter-second UI polling interval. Physics and scoring are unchanged.
+ get stampControl(){return this.stampTarget!==null?'holding':this.stampReady?'ready':this.stamps.has(this.posNow)?'wait':'none'}
+ syncStampUI(){let state=this.stampControl;if(this.stampUIState!==state){this.stampUIState=state;this.api.refreshGameplay?.()}}
+ stamp(){if(this.stampReady){this.stampTarget=this.posNow;this.stampTime=0;this.stampStart=this.time;this.syncStampUI()}}
 
- move(d){if(this.cooldown>0)return;let b=adjacent(this.posNow,d,this.w);if(b<0||this.walls.has(b))return;this.stampTarget=null;this.stampTime=0;this.posNow=b;this.cooldown=.16;this.steps++;if(this.pearls.has(b)&&(!this.ordered||b===this.pearlOrder.find(n=>this.pearls.has(n)))){this.pearls.delete(b);this.burst(this.pos(b).x,this.pos(b).y,'#fff1bb',16);this.api.sfx?.('collect')}else this.api.sfx?.('move');if(b===this.exit&&!this.pearls.size)this.finish(true,1,Math.max(0,600+this.hp*58-this.steps*3+this.stamped*35),[['月珠',this.need],['剩余隐蔽',this.hp],['航行步数',this.steps],...(this.level>=2?[['浮灯拓印',this.stamped]]:[])])}
+ move(d){if(this.cooldown>0)return;let b=adjacent(this.posNow,d,this.w);if(b<0||this.walls.has(b))return;this.stampTarget=null;this.stampTime=0;this.posNow=b;this.cooldown=.16;this.steps++;if(this.pearls.has(b)&&(!this.ordered||b===this.pearlOrder.find(n=>this.pearls.has(n)))){this.pearls.delete(b);this.burst(this.pos(b).x,this.pos(b).y,'#fff1bb',16);this.api.sfx?.('collect')}else this.api.sfx?.('move');if(b===this.exit&&!this.pearls.size)this.finish(true,1,Math.max(0,600+this.hp*58-this.steps*3+this.stamped*35),[['月珠',this.need],['剩余隐蔽',this.hp],['航行步数',this.steps],...(this.level>=2?[['浮灯拓印',this.stamped]]:[])]);this.syncStampUI()}
  tick(dt){
   if(this.stampTarget!==null){
    // Settle against the exact completion time, not a delayed frame end.
@@ -191,6 +195,7 @@ class Beacon extends Game{
   }
   this.cooldown=Math.max(0,this.cooldown-dt);if(this.lit(this.posNow))this.exposure+=dt/[1.25,1.05,.88][this.diff];else this.exposure=Math.max(0,this.exposure-dt*1.35);if(this.exposure>=1){this.exposure=0;this.hp--;this.feedback('被探照灯发现！','hit');if(!this.hp)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'隐蔽值耗尽')}if(this.time>this.timeLimit)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'雾港关闭，航时耗尽');
   for(let d of seq(4))if(this.keys[K[d]]&&!this.done&&this.cooldown<=0){this.move(d);break}
+  if(this.level>=2&&!this.done)this.syncStampUI();
  }
  controls(){return A.map((v,i)=>btn('d'+i,v)).join('')+(this.level>=2?btn('stamp',this.stampTarget!==null?'拓印中…':this.stamps.has(this.posNow)&&!this.stampReady?'等暗窗':'拓印 +35',this.stampTarget!==null,!this.stampReady):'')}
  command(a){if(/^d[0-3]$/.test(a))this.move(+a[1]);else if(a==='stamp')this.stamp()}

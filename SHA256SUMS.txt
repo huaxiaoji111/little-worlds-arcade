@@ -243,7 +243,7 @@ c9e4eed825fb72d4c7312b77e021789ac1c7ff275c4bf8f41930442c13da06a7  ./cards-shop-a
 cd53f64f245a3f7130f0a1a0df652be026017c4e3ad79e83f8fd4b9ce783f148  ./dist/air.webp
 3e8b663bb107178ed05cc8b8429b84bf8fc7980ead3c20f099e6893e1dbe1b51  ./dist/alchemy.webp
 d0b6a0b6975c97f469fbde37b52196b20a5064e52333d3943051a34de3372692  ./dist/amber.webp
-0880e4877d3c1677d88f80001ecd57231ead2f6fbf28ed9634081b00093748db  ./dist/app.js
+20e97c3e108fbd1673ee64943a973b57096f4045f43c4611f259d9f12437eaca  ./dist/app.js
 54eba286300b3a25f9cacac887e57c360d58896d61672adf3ce6a1ff18cc0890  ./dist/aqueduct.webp
 2f2e74558fc4d6c30daee2483f6c92c896f6d0d8c76ea47adc42c90f6092c7bc  ./dist/archery.webp
 387a672425501010071234a5719439148ad2de40110199c5f96c197f503a04b8  ./dist/atlas-lab.js
@@ -340,7 +340,7 @@ ac98f143bde8ab22b682ed99aad881e44d27b8954f66abc9335ea26353e4cd23  ./dist/glide.w
 3d65bd7d6312466bbcca274ab3d2d867ec2d38bd75f42ef70fc0b8538b5c40e6  ./dist/gridpower.webp
 232cb3638df81c54cb46222d359bdd04633257fba7a78187f8bccf2cd4fc8bbd  ./dist/habitat.webp
 c67642f4817bb28ac478f34189a2fd8673ca27016b598772656e69bd9b064123  ./dist/harbor-core.js
-887fb29c0513f9042a5a06b656919566fc026d3bc2b8f2dc6f3d9e4e47f1dae0  ./dist/horizon-action.js
+6d97a347255d197de75784dd9f5e9cc5fa71eb21b29c33b4a1e3760980bdd7fd  ./dist/horizon-action.js
 34e1ded14cb1e242a6637215f633c95da5fcd0296066c90088992035ade2b3e6  ./dist/horizon-map.webp
 d87e6a73365392f96c8a0e786eb1b23b180194957d149ed6ba84bbd25579f6fc  ./dist/horizon-puzzles.js
 33f80be0718f4c8ab85f161f4f35983d271f3af0cdae7897dc79200bc7a00a42  ./dist/horizon-strategy.js
@@ -1004,7 +1004,7 @@ e5e4e84527d4f03014ff72593074f573fbad3cdb8b2405f83092a84110125044  ./docs/v16/des
 37489980c7ef9ee5c8f3daea3d38124b4e10603a8fa1c5f52727c31ed7140506  ./docs/v16/level-quality-wave4.md
 4d3a6c5d7fc9e07b095da9cf6b813f0c1f0d5a1373f10d2d5d884a1a6aa3e8c3  ./docs/v16/level-quality.md
 a6b59d35c0f6dcfc70f916000838d9c78c15a5abc2a1302d467422c6adaad2bf  ./docs/v16/release-notes-balance.md
-f20eb76892ecad0dacb5af73b0a2046787f7d6c5e8b77ab603bf177af6a7c66c  ./docs/v16/release-notes-beacon.md
+4b15f29e85551faa38a1ef61962af39fd0a63eed7057c85b59afa4ed8801ecbf  ./docs/v16/release-notes-beacon.md
 3ff9f9686b47bbb2cbab0c05fc297f3f70f76af35054e4a41b49d29bf0d691d3  ./docs/v16/release-notes-complete.md
 d1501748ec2954f5f1e80f7cf264bc56ff14e846e29f466d77c43cb6cc38ddd4  ./docs/v16/release-notes-depth.md
 a902ea008cfbdc9a1ff5300be350cea1dd7fe630c06c132a7747aa19d09cfe58  ./docs/v16/release-notes-finish.md
@@ -1055,9 +1055,9 @@ db3e0f392a565ccf8390d69c991802988089d2950cf96a87e96c49b28b7fa999  ./qa/balance-c
 d3214ff11d79546b6074a509614fe3dd027a0bffcb48fabce1f258a7b1e43646  ./qa/balance-raster.cjs
 24e09f5ec7abcdff603b02f68d6aa174c9dd873baa5dc74e73155f0667459f4e  ./qa/beacon-control.cjs
 b65ba53eb1aaec5bb01821df1e4e50c682d74892d01109111596b1686448efa7  ./qa/beacon-raster.cjs
-c1d54733ce8d59cb30464d4b05e8fdc48b295a5c134e7b31d5ea5be80bf9a1f5  ./qa/beacon-stamps.cjs
+238d5565d3367ed789f7d6af71260bb2ff64047279fbc0d053077654e0900c28  ./qa/beacon-stamps.cjs
 19adcb959af40192ba78fe58e1fc232f7559dccce9efa39a96b5d972b2be9c9d  ./qa/browser-balance-twelve.cjs
-a504a765c2e55d0fca0531b7c94a3ae579549e1e89c8aea17f0b2e155614f05a  ./qa/browser-beacon.cjs
+e6d822838fdc1602969c6025b8037b9e7250db2cd1710d77634444c0494ff967  ./qa/browser-beacon.cjs
 2bfebfa338a7981f4d9b06cbe27bb2c6b377bab1301dd79ffbf31ed2e624dacd  ./qa/browser-depth.cjs
 b3eebe7f747f08c71c130342e4110c12252c4cbc1aa5361b3431b7ebf7a5dc60  ./qa/browser-finish.cjs
 e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-flow.cjs

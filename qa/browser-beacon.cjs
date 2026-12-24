@@ -28,7 +28,7 @@ async function run(b,url,viewport,offline=false){
    if(g.posNow===target){
     if(g.stamps.has(target)&&g.darkWindow(target)>.43&&await l('#controls [data-action=stamp]').isEnabled()){
      let before=g.stamped;await action('stamp');g.action('stamp');A.match(await l('#controls [data-action=stamp]').textContent(),/拓印中/);
-     await advance(150);A.equal(g.stamped,before);
+     await advance(150);A.equal(g.stamped,before);A.match(await l('#controls [data-action=stamp]').textContent(),/拓印中/);A.ok(await l('#controls [data-action=stamp]').isDisabled());
      if(shot&&stamps===0)await page.screenshot({path:dir+'/stamp.png',animations:'disabled'});
      await advance(250);A.equal(g.stamped,before+1);A.doesNotMatch(await l('#controls [data-action=stamp]').textContent(),/拓印中/);stamps++;
     }else await advance(100);
