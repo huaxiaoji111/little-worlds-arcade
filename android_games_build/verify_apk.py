@@ -145,7 +145,7 @@ def parse_manifest(d):
     return roots[0]
 
 def version_for(package):
-    return (16013, "16.0-preview.13") if package.endswith(".preview") else (16, "16.0")
+    return (16014, "16.0-preview.14") if package.endswith(".preview") else (16, "16.0")
 
 def validate_manifest(d):
     root=parse_manifest(d)

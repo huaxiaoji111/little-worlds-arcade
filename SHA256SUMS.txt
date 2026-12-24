@@ -12,11 +12,12 @@ e9c80b92374ee887e783f2e155a0db64c87887e7855fa33b8a3a12a170302336  ./.github/work
 7a5ddd959252907dad380260f2683e415d2ba0fc1788987dbf2b98701e5814a2  ./.github/workflows/release-v16-mastery.yml
 c3f927364cc5fe9bd5d57ccec0cb1663d367f98fd997172635491e9264780419  ./.github/workflows/release-v16-momentum.yml
 2f41eb71a611c86f22c87a6e4170fd582822fc996b41eb69c7ac1f00750e0620  ./.github/workflows/release-v16-replay.yml
+54fa4e7f88729a58c5ae198a528d155f017958921ab61e1e06c39166697d6d89  ./.github/workflows/release-v16-skill.yml
 ac555f60343e373e636d39951752104e4d822e161f898a1852cfe2203500f758  ./.github/workflows/release-v16-synergy.yml
 c4fd491dc5802d0c641a7eb45ff1d9f04b9162b34380871eee919f922ee80bc4  ./.github/workflows/release-v16-wave4.yml
 7e9e02e11c62e47b17c2c83ff2cd93b4008c2cabb1b5bc8d58e2fc4c0cef90d0  ./.github/workflows/release-v16.yml
 73c418195176f06f0d09c28487562e4b848a59550455952e7cf764db5ec021d3  ./.gitignore
-7fe684d7b444c4e2717c3808a64cdfdad8bd8bafdb2b5123c34e68a8811ff96b  ./README.md
+ef7c1a5e9eed1cdc4176d3588f8b037792300970eb5f4580e904121d568d6147  ./README.md
 81c89c58948fb330713d6e8715cebc42ef65d58eb875e91c42b8982984462786  ./android_games_build/apk_sign.py
 be7408235d81f2ec8218671431946701c477e01a27552c349609f81be6686a22  ./android_games_build/assemble.py
 f223f45abf0b0cff01fbcc10829116455a1c7f2e9e7861f20e126dce2da165f7  ./android_games_build/classes.dex
@@ -30,9 +31,9 @@ c650f8810a839143f32a50a75af195bb415177f2b4301336ba6c8067aea3b706  ./android_game
 6f5165529b26c7d43d29fa903bb6d66a406e7eca38dc1fc5ef0a42e567425b24  ./android_games_build/littleworlds_v7_manifest.xml
 c577b4bd9e6392a7cbcc719b8ccb4c558d0425a3e464a17a62b74b93a7ad38d1  ./android_games_build/littleworlds_v8_manifest.xml
 60635eb4772e920bb3687f060144afb61fa46248fb36d2505807542a1bb58583  ./android_games_build/littleworlds_v9_manifest.xml
-16a8853271a1b8cf22f5d54b9da0c76d0c7bde1ad6ef08346c9f02fd59107668  ./android_games_build/manifest_builder.py
+5be8c3c623ce6b615089bd69f0ce162e316b3fda243c4535c00923f1a9b78351  ./android_games_build/manifest_builder.py
 fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3  ./android_games_build/release-public-certificate.der
-f96045cc6befd0106481d47e436ee90df7990054b10b5c2ecf1d786256854292  ./android_games_build/verify_apk.py
+bd9e1caa16eab26cb8ca6c9e93a0b1000a878612a04d566f8966b902d83c3314  ./android_games_build/verify_apk.py
 8c97c9699dd0899149ee097e24dd9f7f4c83e29dabd0087fd2ed6ad3a9160cd0  ./artwork-originals/air.png
 722e7dbe8430a3b115743c4dbceb5ef07a4a2ac00d428efe91e49d30b0f8d06e  ./artwork-originals/alchemy.png
 41e1e51c8e8b15ad5378757588451715d8e3fb43e6738d5bc4cbeb5c51486506  ./artwork-originals/amber.png
@@ -322,8 +323,8 @@ c9fe605874684236b8f47b1f8e63ee5e03577499559bd7273cdda0b524815f82  ./dist/forge-q
 15a94e3ba2e1d6d130a335d1e92ba6ff4ecd407443a73767c3de27aa050afc3c  ./dist/forge-ui.js
 cb9276c9cf82aaf9408253e8a351e4a6c0b0acb3805043286666f29bc1d24966  ./dist/forge.css
 427b73021616562b4816e4f8ca47c5b5c298b36a68c7a8b4deae4d20eabb4fdd  ./dist/forge.webp
-e90e71722425b663703911b1d0cf7a9bf7f6d198d1bd6ea9d263f686b1461f79  ./dist/frontier-action.js
-32163ec21b1fe4ad84b6193aa46cd44e02b9a18fd5e3bcb2f9c9ec4f1f8aef6a  ./dist/frontier-core.js
+a07a4a2b48baa297fb6c00d58b8287135139b3177f640f4f90f94bd5463001f1  ./dist/frontier-action.js
+7287ed4ae09ee120b69631d7607995cc57b8a723282e77a46bd9e9bdb3a4400d  ./dist/frontier-core.js
 e79dfed8d9dc7a436721e8931be0c225307a30ce9f484afc37247d25fbc63c8a  ./dist/frontier-map.webp
 7cf74b4e977e7a22f7e0e26d442363eb87d79cc55c77b838ac385a2681740fbb  ./dist/frontier-puzzles.js
 f55191c4a7001a91074ccb05604fb1216cee1b8f701a78f2306cd75f19553863  ./dist/frontier-strategy.js
@@ -472,6 +473,8 @@ c374e43abd6649d08f3fbeb0329a6c26bf5c2649c78cee76ee18ead3ecf69b43  ./dist/scene-c
 3620fb33d13985af3a8413b4e161048bbe1326798d2def075d4ab4385e6dd8ad  ./dist/scene-convoy.webp
 b1e6494962ba38a5c5c77db77aedd8a3e63ce18b8456d9ebd96ae3201219d9e8  ./dist/scene-coral-mastery.webp
 beca16745de6287dea02028ccf620a6139585814fe2eceb21a280f26705ae946  ./dist/scene-coral.webp
+6bb856ec8ff7db64c21c276e6c7a1529d612994c0871cfbe8a8f04e092ada863  ./dist/scene-crane-skill-a.webp
+e128b6b18148db3bfa017a6179863e559f9d0498b94c867196e0fcb20a744cc3  ./dist/scene-crane-skill-b.webp
 fb6b47dd450600c738928409a3f83bc7f060f91b9d3791c27757f140c8d05105  ./dist/scene-crane.webp
 0294ed56f507f85c2847149f9cf549f54a03e2f09e06e65020584bdc608c3864  ./dist/scene-crown.webp
 53864e8c548eca3b5f2e0b4018c1d4b378e9c237269d706f5e95271da544474a  ./dist/scene-crystal-atelier.webp
@@ -530,6 +533,8 @@ bbdcb0fa214eec45f86008a78e03132c39a3ca7dd90a255bde3db4dfbdbdfc04  ./dist/scene-o
 67e7373da0e88dae5038ef7c3792e0f55c159f3ae8e40a2b5100090840ca240c  ./dist/scene-orbitfall.webp
 87e1e0d08333dac0964344b6ce3f7be69048dbf98f8f768cc852a653621bed06  ./dist/scene-orchard.webp
 3532f752583746509774b5721cfc577fb965e0c63ac39533ec2c4a64a9e0da6a  ./dist/scene-parcels.webp
+2bd21ed279e20cc067a63f635f49d3a4a1a998cc151d67f8ca3fd843e48220c5  ./dist/scene-photo-skill-a.webp
+1a8bb769460b34c7e40175f7e793b4bbd8bc226914d76e006e38ca2ea99f737c  ./dist/scene-photo-skill-b.webp
 c50755f05d742ebbddfd99b0b6cabddc3e0dcef386808ff1e9ce8d7ab92fd788  ./dist/scene-photo.webp
 4d1c816928fe2a2530c5e38dfb7df55ac5f9eff6553cb6a23a71d1619d8f9475  ./dist/scene-pinball-orbit.webp
 77abcbbc8fa5011bbbd674673b657a0745fe232a5a2a2a1f568e642347ada7b3  ./dist/scene-post-mastery.webp
@@ -766,6 +771,10 @@ b7799f5603c4186910eebb45572320adfdb608fd261c39b3776a2392f265e6fd  ./dist/sprite-
 e29a1f959e3d28bf005b9779dddd5561cf8d8a5c6ee89ecc4df97c07d6a4600c  ./dist/sprite-room-key.webp
 ab0f9f801169f46e65c80f58979925ff1881e7d354dc11f159c894547a79f35a  ./dist/sprite-rover.webp
 cce74bf8e6bf8505ed069609b801c4156dfc7e20d06aca3fb815b4be573bee0c  ./dist/sprite-royal-crown.webp
+39ec8d6a67e8fef65ce578a6c9d879d43d4a48131918644c18d5e257efe2ae69  ./dist/sprite-skill-camera.webp
+8a90123e949ced1c8ac1b6406524ab18b5e497357b027d32be4bd1f775c395cd  ./dist/sprite-skill-film.webp
+0c8b17e072cafe74029008fc49572ec1ca33d1fa1a9227d144f1f3ac044edff6  ./dist/sprite-skill-heavy-crate.webp
+21197a533d073ae9a35f6360247cca341b0b8acc283ba305e220ac0313ec613a  ./dist/sprite-skill-stabilizer.webp
 705504c6b968d388fd8072343e509d06f99279058e23f1276644901fd95d3648  ./dist/sprite-slide-tile.webp
 b72b3ba7f3266716969155981071b8899ba76217e8a1d6990ca23762d85a4fed  ./dist/sprite-snow-parcel.webp
 3b4a507d4878a88b10299a023777d15cd385c8b38153d10c2e0b728f4de9c161  ./dist/sprite-snow-raccoon.webp
@@ -991,6 +1000,7 @@ fd0392b5e453aae0e1d2f53bf4bbce626325cbf92072b1d35b28269feb09f998  ./docs/v16/rel
 1aa75d9a817f9392c7c84073ba97d393f8bb2a9565b2932a31fe6c071097143f  ./docs/v16/release-notes-mastery.md
 cf95ce084318fba8230909a4f63dca8fa950eafeb12b053cfa9c10209a5468bb  ./docs/v16/release-notes-momentum.md
 181561dba5112c1b223ccd7298812e12ec48257721cbe6b4676ed7a86a1996df  ./docs/v16/release-notes-replay.md
+0a8baf46d25cfa0cdee1557c6bac0d0c7d8af537c92325a6d41b939aaa4681e5  ./docs/v16/release-notes-skill.md
 aca488e29f0c595545b5e4caba39b8d29fec95a0d1342167afadc941cba3c092  ./docs/v16/release-notes-synergy.md
 df844eb44cc7c4db5984ac4cb86742bca568df6dc4dea8d133d16649b9b5f59a  ./docs/v16/release-notes-wave4.md
 7cbc65f7f7c3711881cd79b28cb5e249a27cc3390fde57110a70373d55b4a77a  ./docs/v16/release-notes.md
@@ -1015,7 +1025,7 @@ aa9f86984a86cea4d035bf2ece688655991b26292d0c64b1e6935acbe4ef1df5  ./package_v11.
 007905668dfe1267a9e32f2ccd085504431e0531005da7239b9f227c5cbba413  ./package_v13.py
 408fd876bce3a0f09e15f118e27a8b25cc5811d7d9780ecce09641c8bc6fb893  ./package_v14.py
 e8af7e9c44a8743c6eee79e37ac77ab3684cf6943a2c5fb534491b974db59fca  ./package_v15.py
-542fa26ca16fd08e1300f271749a34aa2ae34f3aefc3e1cb631064170c8db727  ./package_v16.py
+b0dedc778915e29bd8d1f1a4e49fef44cdc67db3a92b843a2088b2c58bbe536d  ./package_v16.py
 af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.py
 692f0a66ff5c365dcbf4dd9a791a059db1328545540eb1295103cd2f5132d135  ./package_v7.py
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
@@ -1041,6 +1051,7 @@ a58e9684a10e8cf488c7c0bcd486e9349c9e5d545afc9552fa514fbf01a03ddb  ./qa/browser-m
 0e9ccd6db52ecddef04d4f8480f00c0fb3b3329a5abcd741b547f3e9fe7798c8  ./qa/browser-quality-full.cjs
 7da3a5e53ef6016830bad25f571f29bc66d854ea3cfee50d1ee778b0727bae6a  ./qa/browser-quality-wave4.cjs
 2035e14bdf49abb2536cf4f8c3ff3a467fbd0664994ab597f3999498125326bb  ./qa/browser-replay.cjs
+121fe382c7588e8faf54f07f1030dffdad15419e5c06eac83ebc3e74c7dcb04d  ./qa/browser-skill.cjs
 0202c65c06b86d33b5cfa1d4d73e5603f96895dd76e6ccb4422ba70012978be1  ./qa/browser-synergy.cjs
 c2cb9b4ef8cc00ac74a97538bacd097aeac3a541c6ac317950648513595342db  ./qa/browser-tide.cjs
 b3dba0c488247cae91eaa7e4f7a982ddd11d8fa4544c85f39e01162d56c21f5b  ./qa/browser-v10.cjs
@@ -1092,6 +1103,9 @@ ccb097f8bcde5355d1a738c8d67b5ce25d4b447887c2427afb16bc220389ffb5  ./qa/patron-po
 d797428b34f4657637a54478e712a8e5b6004d07c3d2c6872a919a563fd9a111  ./qa/quality-skill.cjs
 e62f4e3491d3cc2f0d01daf14cfaefab8f18925aa4fb74f98983c15261f5320a  ./qa/quick-play-audit.cjs
 670e480e8d0f00ddd69941b73502bee86f03947497252fffe76120800162f6b8  ./qa/rail-duty-audit.cjs
+cc7bf031f51f16c4b3939248af14cd36e8398b365b2582c45a41271ea2f9e32e  ./qa/skill-control.cjs
+4f392a90d031acf2de3f5617963e7525a922ac9f08a57ad533d8d1ad9494e364  ./qa/skill-mastery.cjs
+ccdce9e1a9fb90321ed203967320afff87e90581e0ceb2a0540f3f29e0885996  ./qa/skill-raster.cjs
 6cd41042e55b721b8f5ed8df9bad2c866ca56e17f16eed9293d5f682066ad14e  ./qa/synergy-invariant-fuzz.cjs
 9756c2d416bddafc04b769ce9413f431b3655cb3e6040449c57c92e2ff44639d  ./qa/synergy-policy.cjs
 3b5bf541c6e119bced41b10bedbc927ea60fe856a8429a8c09ce9a5f7a8216c1  ./qa/synergy-raster.cjs
