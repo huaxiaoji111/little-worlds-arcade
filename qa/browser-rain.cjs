@@ -15,31 +15,44 @@ async function run(b,url,viewport,offline=false){
  }
  try{
   if(offline)await page.route('**/*',r=>/^(file:|data:)/.test(r.request().url())?r.continue():r.abort());
+  // Install before navigation so even the app's first animation request uses
+  // the same clock; installing after boot can leave one native frame pending.
+  await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});
   await page.goto(url);await l('#cards .card').first().waitFor();await page.evaluate(()=>{let r=JSON.parse(localStorage.getItem('little-worlds-v1'));for(let i=0;i<5;i++)r.odyssey.maps.rain[i].stars=2;localStorage.setItem('little-worlds-v1',JSON.stringify(r))});await page.reload();
   await l('#open-odyssey').click();await l('[data-world="rain"]').click();await l('[data-scenario="6"]:enabled').click();A.equal(await l('#difficulty-picker [data-difficulty]').count(),3);await l('[data-difficulty="expert"]').click();
   // Use the Playwright virtual clock to control time deterministically. Every
   // gameplay action remains a real click/touch on the rendered browser UI,
   // never an in-page game-state write or direct call to the game model.
-  await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+  const now=await page.evaluate(()=>Date.now());await page.clock.pauseAt(new Date(now+1000));
   await l('#overlayButtons button').first().click({force:true});await page.clock.runFor(32);A.equal(await number('宝石'),'0/16');
   let lay=await layout();A.ok(lay.document<=lay.width+1&&lay.overflow.length===0&&lay.controls,JSON.stringify(lay));
   const model=H.run('rain',5,'expert').g,slots=model.events.filter(d=>d.branch===0);let clock=32,hit=0,flower=0,pairs=0;
+  const advance=async ms=>{A.ok(ms>=clock,'clock never reverses');if(ms>clock)await page.clock.runFor(ms-clock);clock=ms};
   for(let p of slots){
    if(await l('.campaign-result').count())break;
    let d=model.events.find(d=>d.slot===p.slot&&d.branch===1)||p;
-   if(d.color>=0)await action('c'+d.color);await aim(d.color===-1?(d.x>240?75:405):d.x);
+   if(d.color>=0)await action('c'+d.color);let target=d.color===-1?(d.x>240?75:405):d.x;await aim(target);
+   if(p.slot===0){
+    // Independent visible-canvas check: verify actual pointer motion and color
+    // on desktop as well as touch, before the first drop settles.
+    await advance(600);const aligned=await page.evaluate(({target,color})=>{let c=document.querySelector('#canvas').getContext('2d'),rgb=[[130,217,255],[245,188,245],[255,207,127]][color],data=c.getImageData(0,511,480,15).data,positions=[];for(let y=0;y<15;y++)for(let x=0;x<480;x++){let n=(y*480+x)*4;if(Math.abs(data[n]-rgb[0])<4&&Math.abs(data[n+1]-rgb[1])<4&&Math.abs(data[n+2]-rgb[2])<4)positions.push(x)}return {count:positions.length,center:positions.length?(Math.min(...positions)+Math.max(...positions))/2:null,target}}, {target,color:d.color});
+    A.ok(aligned.count>80&&Math.abs(aligned.center-target)<20,'first visible basket position '+JSON.stringify(aligned));
+   }
    const landing=Math.round((d.at+369/d.speed)*1000),before=landing-250;
-   if(d.branch&&pairs===0&&shot&&before>clock){await page.clock.runFor(before-clock);clock=before;await page.screenshot({path:dir+'/pair.png',animations:'disabled'});}
+   if(d.branch&&pairs===0&&shot&&before>clock){await advance(before);await page.screenshot({path:dir+'/pair.png',animations:'disabled'});}
    // Allow HUD's 120ms update after settlement; still over 800ms before
    // the next slot, so a full cross-field move is physically achievable.
-   let next=landing+165;await page.clock.runFor(next-clock);clock=next;
+   let next=landing+165;await advance(next);
+   // HUD is refreshed independently of physics; wait briefly for its actual
+   // settlement, without accepting a miss or changing the tested route.
+   if(d.color>=0)for(let n=0;n<5&&!(await l('.campaign-result').count())&&await number('宝石')===hit+'/16'&&Number(await number('容错'))===model.allowed;n++)await advance(clock+24);
    if(d.color>=0){hit++;if(d.branch){flower++;pairs++}}
    if(await l('.campaign-result').count())break;
-   A.equal(await number('宝石'),hit+'/16','slot '+p.slot);A.equal(await number('花露'),String(flower));A.equal(await number('连击'),String(hit));A.ok(Number(await number('容错'))===model.allowed);
+   A.equal(await number('宝石'),hit+'/16','slot '+p.slot+' at '+clock+'ms; tolerance '+await number('容错'));A.equal(await number('花露'),String(flower));A.equal(await number('连击'),String(hit));A.ok(Number(await number('容错'))===model.allowed);
    if(d.branch&&pairs===1&&shot)await page.screenshot({path:dir+'/flower.png',animations:'disabled'});
   }
   await l('.campaign-result:not(.fail)').waitFor({timeout:5000});A.ok(flower>=1);A.equal(hit,16);
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('little-worlds-v1')).odyssey.maps.rain[5]);A.ok(saved.stars>=1);A.deepEqual(errors,[]);A.deepEqual(failed,[]);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('little-worlds-v1')).odyssey.maps.rain[5]);A.equal(saved.stars,3);A.equal(saved.clears,1);A.equal(saved.best,2200);A.equal(saved.contracts,3);A.deepEqual(errors,[]);A.deepEqual(failed,[]);
   if(shot){A.ok(fs.existsSync(dir+'/pair.png')&&fs.existsSync(dir+'/flower.png'));await page.screenshot({path:dir+'/result.png',animations:'disabled'})}
   await page.reload();await page.clock.resume();await l('#cards .card').first().waitFor();A.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('little-worlds-v1')).odyssey.maps.rain[5].stars),saved.stars);
   console.log('PASS',viewport.width,offline?'network-blocked offline':'source','real rendered touch/click pair choices; saved',saved.stars,'stars',flower,'flower choices');
