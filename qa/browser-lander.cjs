@@ -13,7 +13,7 @@ async function run(b,url,viewport,offline=false){
   // Steering is based entirely on the live, visible HUD (including the new
   // signed offset), via the same buttons available to touch players.
   let old='',moves=0,first=await state();A.ok(first&&Number.isFinite(first.dx)&&first.height>0);
-  A.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&Array.from(document.querySelectorAll('#hud .stat strong')).every(e=>e.getBoundingClientRect().right<=e.parentElement.getBoundingClientRect().right+1)));
+  const layout=await page.evaluate(()=>({width:innerWidth,document:document.documentElement.scrollWidth,overflow:Array.from(document.querySelectorAll('#hud .stat')).flatMap(e=>{const bounds=e.getBoundingClientRect(),strong=e.querySelector('strong'),range=document.createRange();range.selectNodeContents(strong);const r=range.getBoundingClientRect();return r.right>bounds.right+1||r.left<bounds.left-1?[{label:e.querySelector('small').textContent,right:r.right,limit:bounds.right}]:[]})}));A.ok(layout.document<=layout.width+1&&layout.overflow.length===0,JSON.stringify(layout));
   if(viewport.width===390&&!offline)await page.screenshot({path:dir+'/approach.png'});
   for(let i=0;i<300&&!(await l('.campaign-result').count());i++){
    const s=await state();if(!s)break;

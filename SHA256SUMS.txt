@@ -240,7 +240,7 @@ c9e4eed825fb72d4c7312b77e021789ac1c7ff275c4bf8f41930442c13da06a7  ./cards-shop-a
 cd53f64f245a3f7130f0a1a0df652be026017c4e3ad79e83f8fd4b9ce783f148  ./dist/air.webp
 3e8b663bb107178ed05cc8b8429b84bf8fc7980ead3c20f099e6893e1dbe1b51  ./dist/alchemy.webp
 d0b6a0b6975c97f469fbde37b52196b20a5064e52333d3943051a34de3372692  ./dist/amber.webp
-425d6f47fd8ba962821249adc7d3959104c51ec61cf0850e2fc9bf10feef4f3c  ./dist/app.js
+0880e4877d3c1677d88f80001ecd57231ead2f6fbf28ed9634081b00093748db  ./dist/app.js
 54eba286300b3a25f9cacac887e57c360d58896d61672adf3ce6a1ff18cc0890  ./dist/aqueduct.webp
 2f2e74558fc4d6c30daee2483f6c92c896f6d0d8c76ea47adc42c90f6092c7bc  ./dist/archery.webp
 387a672425501010071234a5719439148ad2de40110199c5f96c197f503a04b8  ./dist/atlas-lab.js
@@ -912,7 +912,7 @@ f2e9405d0a3b3b95c377e8de7a326d74d32b17e01ea6fdffacebdeaa93f8af1e  ./dist/sprite-
 36be42a33dd0c2321a75f6a0aa6838bdc6a9552ad9ccb4ac3b523ceada2f6d60  ./dist/sprite-winged-fox.webp
 e1b479a28b99ee3037a861327aa0267638c1a6e25eafd3868b0506da819720d1  ./dist/starcore.webp
 68b2b5784dc35c7364ac26f07a2feef8dc19bdcd48e330d7e92ffadde311e9db  ./dist/strategy-new.js
-3f2225f5d37942d4ee2e2dffe52426e248e1b4e5e2ebfe0e85e3b887c1b3c818  ./dist/style.css
+567a15f526f249c9d4efa950f37280364183ace59d734170f49ba6139fc00c38  ./dist/style.css
 a1e8241c2e473440dbbb9e40c57c97833624d257c8b599f9838c48dcd94f8e52  ./dist/sudoku.webp
 5cae87c20418180ea3eaa1dbb8d03dae49aec3a65162b3611ef409cdc68ef926  ./dist/tactics.webp
 f8d808c2342baf7a8a87449cfc85b9281d0e60b4ae0f8d326e1725a8ad6688b3  ./dist/tea.webp
@@ -1054,7 +1054,7 @@ b3eebe7f747f08c71c130342e4110c12252c4cbc1aa5361b3431b7ebf7a5dc60  ./qa/browser-f
 e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-flow.cjs
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
 0aa8667b7bef034d779292abf71112cc43a863f9b43af80dbb3cbe371b6d9ebd  ./qa/browser-frontier.cjs
-311b46bcb69939330e7ac01b0355b97e183c642fb18b2f4ff4c0106ed2bbfba9  ./qa/browser-lander.cjs
+5f3c487f7aaa76173e04f6be03567e5b88ac2ece651689fe68ffea531a1a49f0  ./qa/browser-lander.cjs
 416dffd544a7b6f90c7cf9585a297f2c9026b0b929643a94ecbe3f700cae1159  ./qa/browser-logistics.cjs
 77dbd5f17e4aec8a4353d797def805bf830c39ae000f55525f8517e3167d91ee  ./qa/browser-mastery-complete.cjs
 fa9ad854ea87b7275951ce6d856685ca0dfed0a4ca0c261fd34afda5305b5ce2  ./qa/browser-mastery-expansion.cjs

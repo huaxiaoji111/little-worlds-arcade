@@ -14,3 +14,9 @@ body:before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;
 /* Linked valves: letter badges remain distinguishable without relying on color. */
 .tile .valve-link{position:absolute;left:3px;top:3px;z-index:3;font-size:clamp(9px,2.5vw,14px);font-weight:800;border-radius:5px;padding:1px 4px;line-height:1.25;background:#123349;color:#a6e7ff;border:1px solid #7dd3fc;pointer-events:none}
 .tile .valve-1{color:#ffe1a2;background:#42311f;border-color:#fbbf24}.tile .valve-2{color:#f8cafa;background:#432750;border-color:#e9a8fa}
+
+/* Lander: keep values and their smaller limits/offsets inside each stat on narrow phones. */
+#play[data-game="lander"] #hud .stat{padding-inline:6px}
+#play[data-game="lander"] #hud .stat>strong{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:2px;row-gap:1px;white-space:normal;line-height:1.15}
+#play[data-game="lander"] #hud .stat>strong>em{white-space:nowrap;font-size:10px}
+@media(max-width:375px){#play[data-game="lander"] #hud .stat{padding-inline:5px}#play[data-game="lander"] #hud .stat>strong{font-size:14px}}
