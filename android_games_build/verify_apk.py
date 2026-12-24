@@ -8,6 +8,10 @@ from __future__ import annotations
 import hashlib, struct, sys, zipfile, zlib, re, json
 from pathlib import Path, PurePosixPath
 from dataclasses import dataclass, field
+if __package__:
+    from .release_version import version_for
+else:
+    from release_version import version_for
 
 EXPECTED = {
     "com.nxarcade.littleworlds": ("微光游乐场", Path(__file__).resolve().parent.parent / "dist"),
@@ -143,9 +147,6 @@ def parse_manifest(d):
         off=end
     ck(not stack and not namespaces and len(roots)==1,"Incomplete XML tree")
     return roots[0]
-
-def version_for(package):
-    return (16015, "16.0-preview.15") if package.endswith(".preview") else (16, "16.0")
 
 def validate_manifest(d):
     root=parse_manifest(d)

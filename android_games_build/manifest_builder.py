@@ -7,6 +7,10 @@ import argparse
 import struct as st
 from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, tostring, register_namespace
+if __package__:
+    from .release_version import version_for
+else:
+    from release_version import version_for
 
 NO_INDEX = 0xffffffff
 ANDROID_NS = 'http://schemas.android.com/apk/res/android'
@@ -68,9 +72,6 @@ def string_pool(strings):
     while len(data)%4: data.append(0)
     return chunk(RES_STRING_POOL,p('IIIII',len(strings),0,0x100,28+4*len(strings),0),
                  p('I'*len(offsets),*offsets)+data)
-
-def version_for(package):
-    return (16016, '16.0-preview.16') if package.endswith('.preview') else (16, '16.0')
 
 def build_manifest(package, label, icon=None):
     version_code, version_name = version_for(package)

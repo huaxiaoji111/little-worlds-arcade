@@ -2,6 +2,7 @@
 """Run the complete 16.0 regression suite and build verified local release artifacts."""
 from pathlib import Path
 import argparse, hashlib, json, re, subprocess, sys, tempfile, base64, os
+from android_games_build.release_version import OFFICIAL_PACKAGE, PREVIEW_PACKAGE, PREVIEW_TAG, version_for
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'build-output'
 NAME='微光游乐场16.0-晶潮遗城'
@@ -21,6 +22,7 @@ def main():
         key=args.keydir/'arcade-signing-key.pem'; cert=args.keydir/'arcade-certificate.der'
         if args.target=='web' or not key.is_file() or not cert.is_file() or sha(cert)!=sha(TOOLS/'release-public-certificate.der'):
             parser.error('--official requires the existing original release signing identity, not a generated key')
+    run(sys.executable,'qa/release-version-audit.py')
     for f in sorted((ROOT/'dist').rglob('*.js')):run('node','--check',f.relative_to(ROOT))
     run('node','preflight.cjs')
     tests=sorted(ROOT.glob('test-*.cjs'))+[ROOT/'qa/audit-actions.cjs',ROOT/'tests/crystal-balance.js']
@@ -61,7 +63,8 @@ def main():
     if args.target in ('apk','all'):
         apk=OUT/(NAME+'-自签名.apk'); info=json.loads(run(sys.executable,TOOLS/'verify_apk.py',apk,capture=True))
         sig=json.loads(run(sys.executable,TOOLS/'apk_sign.py','verify',apk,capture=True))
-        assert sig['ok'] and (info['version_code'],info['version_name'],info['package'])==((16,'16.0','com.nxarcade.littleworlds') if args.official else (16016,'16.0-preview.16','com.nxarcade.littleworlds.preview'))
+        expected_package=OFFICIAL_PACKAGE if args.official else PREVIEW_PACKAGE
+        assert sig['ok'] and (info['version_code'],info['version_name'],info['package'])==(*version_for(expected_package),expected_package)
         assert info['sha256']==sig['apk_sha256']==sha(apk)
         if args.official:
             assert sig['certificate_sha256']==[sha(TOOLS/'release-public-certificate.der')]
@@ -78,7 +81,7 @@ def main():
     if frontier_skill.is_file():result['old_worlds_policy_diagnostics']=json.loads(frontier_skill.read_text())
     if wave4.is_file():result['wave4_puzzle_diagnostics']=json.loads(wave4.read_text())
     if wave4strategy.is_file():result['wave4_strategy_diagnostics']=json.loads(wave4strategy.read_text())
-    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']='16.0.0-preview.16';result['new_runtime_art_assets_this_wave']=0;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
+    result['quality_full']=json.loads((OUT/'quality-full-v16.json').read_text());result['additional_mastery_route_witnesses']='12 chapter routes: alternate card blocking and sail treasure strategies';result['release_preview']=PREVIEW_TAG.removeprefix('v');result['new_runtime_art_assets_this_wave']=0;result['browser_testing']='CI separately validates actual Chromium interaction';result['physical_android_testing']='not performed'
     depth={}
     for name,fields in [('detective-witness-audit',('runs','cases','witnessGroups','moreThanTenCandidates')),('mosaic-hybrid-audit',('total','essentialProofs','uniquePatterns')),('rail-duty-audit',('runs','trains','mandatoryStops'))]:
         a=json.loads((OUT/(name+'.json')).read_text());depth[name]={k:a[k] for k in fields}
