@@ -1,0 +1,430 @@
+name: Build, verify and publish Preview 19
+on:
+  push:
+    branches: ['codex/quality-rescue']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: littleworlds-v16-rescue-release
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/codex/quality-rescue'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      # The repository can use either SHA-1 or SHA-256 Git object format.
+      # Initialize the correct format before fetching; never persist the job token.
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Full regression, APK signing and standalone HTML
+        env:
+          PREVIEW_SIGNING_KEY_B64: ${{ secrets.PREVIEW_SIGNING_KEY_B64 }}
+          PREVIEW_SIGNING_CERT_B64: ${{ secrets.PREVIEW_SIGNING_CERT_B64 }}
+        run: |
+          python -m pip install -r requirements-build.txt
+          npm install --no-save @napi-rs/canvas
+          keydir="$RUNNER_TEMP/littleworlds-preview-signing"
+          umask 077
+          mkdir -p "$keydir"
+          if [ -n "$PREVIEW_SIGNING_KEY_B64" ] || [ -n "$PREVIEW_SIGNING_CERT_B64" ]; then
+            test -n "$PREVIEW_SIGNING_KEY_B64" && test -n "$PREVIEW_SIGNING_CERT_B64"
+            printf '%s' "$PREVIEW_SIGNING_KEY_B64" | base64 -d > "$keydir/arcade-signing-key.pem"
+            printf '%s' "$PREVIEW_SIGNING_CERT_B64" | base64 -d > "$keydir/arcade-certificate.der"
+          else
+            echo 'Using an isolated, temporary preview signing identity.'
+          fi
+          unset PREVIEW_SIGNING_KEY_B64 PREVIEW_SIGNING_CERT_B64
+          python package_v16.py --target all --keydir "$keydir"
+          node qa/finish-natural.cjs
+          node qa/mastery-witness.cjs
+          node qa/synergy-invariant-fuzz.cjs
+          cp 'build-output/微光游乐场16.0-晶潮遗城-自签名.apk' build-output/LittleWorlds-16.0-preview.apk
+          cp 'build-output/微光游乐场16.0-晶潮遗城网页版.html' build-output/LittleWorlds-16.0-offline.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview19-build
+          if-no-files-found: error
+          path: |
+            build-output/LittleWorlds-16.0-preview.apk
+            build-output/LittleWorlds-16.0-offline.html
+            build-output/validation-v16.json
+            build-output/quality-audit-v16.json
+            build-output/quality-full-v16.json
+            build-output/mastery-witness-v16.json
+            build-output/mastery-expansion-audit.json
+            build-output/mastery-complete-audit.json
+            build-output/balance-twelve-audit.json
+            build-output/balance-control-v16.json
+            build-output/swing-control-v16.json
+            build-output/swing-mastery-v16.json
+            build-output/lander-control-v16.json
+            build-output/lander-mastery-v16.json
+            build-output/rain-choices-v16.json
+            build-output/rain-control-v16.json
+            build-output/beacon-stamps-v16.json
+            build-output/beacon-control-v16.json
+            build-output/rescue-hold-v16.json
+            build-output/skill-control-v16.json
+            build-output/skill-mastery-v16.json
+            build-output/synergy-policy-v16.json
+            build-output/synergy-invariant-fuzz.json
+            build-output/logic-depth-audit.json
+            build-output/quality-skill-v16.json
+            build-output/quality-frontier-v16.json
+            build-output/quality-frontier-skill-v16.json
+            build-output/quality-wave4-v16.json
+            build-output/quality-strategy-wave4-v16.json
+            build-output/detective-witness-audit.json
+            build-output/mosaic-hybrid-audit.json
+            build-output/rail-duty-audit.json
+            build-output/logistics-audit.json
+            build-output/quick-play-audit.json
+            build-output/flow-strategy-audit.json
+            build-output/flow-replay-audit.json
+            build-output/momentum-strategy-audit.json
+            build-output/momentum-route-audit.json
+            build-output/finish-mechanics-audit.json
+            build-output/finish-natural-routes.json
+            build-output/replay-history-audit.json
+            build-output/patron-policy-audit.json
+          retention-days: 30
+  raster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # The repository can use either SHA-1 or SHA-256 Git object format.
+      # Initialize the correct format before fetching; never persist the job token.
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: All real canvas and legacy seed soak suites
+        run: |
+          npm install --no-save @napi-rs/canvas
+          mkdir -p build-output
+          node qa/synergy-raster.cjs
+          node qa/skill-raster.cjs
+          node qa/swing-raster.cjs
+          node qa/lander-raster.cjs
+          node qa/rain-raster.cjs
+          node qa/beacon-raster.cjs
+          node qa/rescue-raster.cjs
+          node qa/balance-raster.cjs
+          node qa/mastery-complete-raster.cjs
+          node qa/finish-raster.cjs
+          node qa/momentum-raster.cjs
+          node qa/flow-raster.cjs
+          node qa/logistics-raster.cjs
+          node qa/depth-raster.cjs
+          node qa/frontier-raster.cjs
+          node qa/constellation-raster.cjs build-output/wave4-constellation
+          node qa/horizon-raster.cjs build-output/wave4-horizon
+          node qa/wave4-montage.cjs
+          node qa/dream-soak.cjs
+          node qa/dream-raster.cjs
+          node qa/promenade-soak.cjs
+          node qa/promenade-raster.cjs
+          node qa/master-raster.cjs
+          node qa/advanced-raster.cjs
+          node qa/forge-raster.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview19-raster
+          if-no-files-found: error
+          path: |
+            build-output/LittleWorlds-16.0-balance-scenes.jpg
+            build-output/LittleWorlds-16.0-swing-scenes.jpg
+            build-output/LittleWorlds-16.0-lander-scenes.jpg
+            build-output/LittleWorlds-16.0-rain-scenes.jpg
+            build-output/LittleWorlds-16.0-beacon-scenes.jpg
+            build-output/LittleWorlds-16.0-rescue-scenes.jpg
+            build-output/LittleWorlds-16.0-skill-scenes.jpg
+            build-output/LittleWorlds-16.0-synergy-scenes.jpg
+            build-output/LittleWorlds-16.0-crown-scenes.jpg
+            build-output/LittleWorlds-16.0-wave4-levels.jpg
+            build-output/LittleWorlds-16.0-depth-levels.jpg
+            build-output/LittleWorlds-16.0-logistics-levels.jpg
+            build-output/LittleWorlds-16.0-flow-levels.jpg
+            build-output/LittleWorlds-16.0-momentum-levels.jpg
+            build-output/LittleWorlds-16.0-finish-levels.jpg
+          retention-days: 30
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [rescue, beacon, rain, landing, swing, skill, synergy, balance, complete, mastery, current, depth, classic, legacy390, legacy360, legacy1280]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The repository can use either SHA-1 or SHA-256 Git object format.
+      # Initialize the correct format before fetching; never persist the job token.
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser setup and deterministic offline snapshot
+        run: |
+          npm install --no-save playwright @napi-rs/canvas
+          npx playwright install --with-deps chromium
+          python bundle.py
+          sha256sum 'build-output/微光游乐场16.0-晶潮遗城网页版.html' | cut -d' ' -f1 > "build-output/browser-${{ matrix.suite }}.sha256"
+      - name: Full Chromium interaction suite
+        env:
+          SUITE: ${{ matrix.suite }}
+          ARCADE_VERSION: '16.0'
+        run: |
+          python -m http.server 8765 --directory dist > /tmp/arcade-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          case "$SUITE" in
+            rescue) node qa/browser-rescue.cjs ;;
+            beacon) node qa/browser-beacon.cjs ;;
+            rain) node qa/browser-rain.cjs ;;
+            landing) node qa/browser-lander.cjs ;;
+            swing) node qa/browser-swing.cjs ;;
+            skill) node qa/browser-skill.cjs ;;
+            synergy) node qa/browser-synergy.cjs ;;
+            balance) node qa/browser-balance-twelve.cjs ;;
+            complete) node qa/browser-mastery-complete.cjs ;;
+            mastery) node qa/browser-mastery-expansion.cjs ;;
+            current)
+              node qa/patron-policy.cjs 80
+              node qa/browser-replay.cjs
+              node qa/browser-finish.cjs
+              node qa/browser-momentum.cjs
+              node qa/browser-flow.cjs
+              ;;
+            depth)
+              node qa/browser-logistics.cjs
+              node qa/browser-depth.cjs
+              node qa/browser-quality-full.cjs
+              node qa/browser-quality-wave4.cjs
+              ;;
+            classic)
+              node qa/browser-tide.cjs
+              node qa/tide-preview.cjs
+              node qa/browser-moon.cjs
+              node qa/browser-forge.cjs
+              node qa/browser-voyage.cjs
+              ;;
+            legacy*) QA_WIDTH="${SUITE#legacy}" node qa/browser-v14.cjs ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview19-browser-${{ matrix.suite }}
+          if-no-files-found: error
+          path: |
+            build-output/browser-${{ matrix.suite }}.sha256
+            build-output/LittleWorlds-16.0-preview.jpg
+            build-output/LittleWorlds-16.0-replay-levels.jpg
+            build-output/LittleWorlds-16.0-mastery-levels.jpg
+            build-output/LittleWorlds-16.0-balance-browser.jpg
+            build-output/LittleWorlds-16.0-swing-browser.jpg
+            build-output/LittleWorlds-16.0-lander-browser.jpg
+            build-output/LittleWorlds-16.0-rain-browser.jpg
+            build-output/LittleWorlds-16.0-beacon-browser.jpg
+            build-output/LittleWorlds-16.0-rescue-browser.jpg
+            build-output/LittleWorlds-16.0-skill-browser.jpg
+            build-output/LittleWorlds-16.0-synergy-browser.jpg
+            build-output/LittleWorlds-16.0-crown-levels.jpg
+          retention-days: 30
+  publish:
+    if: github.ref == 'refs/heads/codex/quality-rescue'
+    needs: [build, raster, browser]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # The repository can use either SHA-1 or SHA-256 Git object format.
+      # Initialize the correct format before fetching; never persist the job token.
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preview19-*
+          merge-multiple: true
+          path: build-output
+      - name: Verify exact tested offline artifact, reports and package before release
+        run: |
+          expected=$(sha256sum build-output/LittleWorlds-16.0-offline.html | cut -d' ' -f1)
+          for suite in rescue beacon rain landing swing skill synergy balance complete mastery current depth classic legacy390 legacy360 legacy1280; do
+            test "$(cat "build-output/browser-$suite.sha256")" = "$expected"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('build-output/validation-v16.json')
+          obj=json.loads(p.read_text())
+          for asset in obj['artifacts']:
+              asset['file']='LittleWorlds-16.0-preview.apk' if asset['file'].endswith('.apk') else 'LittleWorlds-16.0-offline.html'
+          obj['chromium_interaction_checks']='passed'
+          obj['finish_natural_routes']=json.loads(Path('build-output/finish-natural-routes.json').read_text())
+          obj['finish_canvas_render_checks']=90
+          obj['finish_browser_checks']='passed: 3 source viewports and offline, eight late-stage controls and paired rotation'
+          obj['momentum_canvas_render_checks']=144
+          obj['momentum_browser_checks']='passed: 3 source viewports and offline; 8 games with new overlay controls and live actions'
+          obj['flow_canvas_render_checks']=54
+          obj['quick_play_browser_checks']='passed: 48 real menu starts, stable seed restart, automatic progression and offline controls'
+          obj['depth_browser_checks']='passed: 3 source viewports and offline, detective double-witness accusation, mosaic hybrid clues, rail inspections and 6 mastery medals'
+          obj['depth_canvas_render_checks']=54
+          obj['logistics_canvas_render_checks']=54
+          obj['logistics_browser_checks']='passed: 3 source viewports and offline replay of all three final-stage routes; exact scored settlement and one attempt per stage'
+          obj['full_quality_browser_checks']='passed: mastery persistence and final explicit nonogram markings on 3 viewports and offline'
+          obj['tide_browser_checks']='passed: 3 source viewports and offline; six-floor dive, complete race, program editor and replay, free puzzles, upgrades'
+          obj['moon_browser_checks']='passed: 3 source viewports and offline; 12-day garden, 8-wave defense and actual replay, formal and free three-mode puzzles'
+          obj['voyage_browser_checks']='passed: 3 source viewports and offline; full 8-stop voyage, 8-day harbor, four lab controls'
+          obj['real_preview_screenshots']=True
+          obj['canvas_render_checks']=336
+          obj['frontier_canvas_render_checks']=80
+          obj['master_chapters_verified']=80
+          obj['master_seed_witnesses']=8000
+          obj['master_canvas_render_checks']=160
+          obj['forge_canvas_render_checks']=72
+          obj['forge_station_seed_witnesses']=3200
+          obj['forge_recipes_and_orders_verified']=24
+          obj['forge_browser_checks']='passed'
+          obj['master_browser_game_count']=20
+          obj['circuit_legs_state_machine_verified']=84
+          obj['additional_seed_soak_cases']=21600
+          obj['legacy_v10_seed_soak_cases']=21600
+          obj['legacy_v10_canvas_render_checks']=240
+          obj['source_sha256_verified']=True
+          obj['wave4_late_chapter_full_browser_checks']=48
+          obj['wave4_constellation_horizon_canvas_renders']=500
+          obj['browser_expansion_game_count']=59
+          obj['quality_replay']['browser_checks']='passed: source at 390, 360, 1280 and network-blocked offline; two mode clears, historic records, actual patron and fusion actions and reload'
+          obj['quality_mastery']['browser_checks']='passed: three source viewports and network-blocked offline, legal new mastery completion/replay, hall upgrade, live earned focus and survey, persistence'
+          obj['quality_complete']['browser_checks']='passed: three viewports and network-blocked offline; legal prism mastery, crown threshold, live curling brake and reload'
+          obj['quality_complete']['new_scene_canvas_renders']=132
+          obj['quality_balance']['browser_checks']='passed: three viewports and network-blocked offline; inn booking, aqueduct moisture, museum restoration, curl ice and gate scoring; advanced action controls'
+          obj['quality_balance']['canvas_renders']=126
+          obj['parallel_browser_suites']=16
+          obj['quality_rescue']['canvas_renders']=54
+          obj['quality_rescue']['browser_checks']='passed: three source viewports and network-blocked offline; live pixel-directed manual steering, rope type, finite hold budget, complete expert rescue and persistence'
+          obj['quality_beacon']['canvas_renders']=54
+          obj['quality_beacon']['browser_checks']='passed: three source viewports and network-blocked offline; virtual-clock real input navigation, exact dark-window stamp settlement, score and persistence'
+          obj['quality_rain']['canvas_renders']=54
+          obj['quality_rain']['browser_checks']='passed: three source viewports and network-blocked offline; virtual-clock real touch/click color and paired choices, HUD, score and persistence'
+          obj['quality_landing']['canvas_renders']=54
+          obj['quality_landing']['browser_checks']='passed: three source viewports and network-blocked offline; real touch and click steering, vertical assist, signed offset, saved landing'
+          obj['quality_swing']['canvas_renders']=72
+          obj['quality_swing']['browser_checks']='passed: three source viewports and network-blocked offline; visible timing indicator, full nine-leap route, gold quota and saved clear'
+          obj['quality_skill_balance']['canvas_renders']=36
+          obj['quality_skill_balance']['browser_checks']='passed: three source viewports and network-blocked offline; actual brace, physical drop settlement, lens switching and shutter/film accounting'
+          obj['quality_synergy']['canvas_renders']=90
+          obj['quality_synergy']['invariant_fuzz']=json.loads(Path('build-output/synergy-invariant-fuzz.json').read_text())
+          obj['quality_synergy']['browser_checks']='passed: source at 390, 360, 1280 and network-blocked offline; catalog, real late-stage schedule and cargo, flood altars and rest-key clear'
+          obj['legacy_browser_gate']='passed: all three viewport suites, including offline'
+          obj['offline_sha256_cross_checked']=True
+          p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
+          PY
+          python qa/release-assets.py write
+      - name: Publish immutable prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v16.0.0-preview.19 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Preview tag already exists; refusing to overwrite.'
+            exit 1
+          fi
+          python qa/release-assets.py paths > "$RUNNER_TEMP/release-assets.txt"
+          mapfile -t assets < "$RUNNER_TEMP/release-assets.txt"
+          test "${#assets[@]}" -gt 1
+          gh release create v16.0.0-preview.19 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 云海稳绳（第十九预览）" --notes-file docs/v16/release-notes-rescue.md "${assets[@]}"

@@ -108,7 +108,7 @@ const QUALITY_RULES={
  thread:['单针预判','动态光环','快慢光针','匹配光针封印','交替速度预判','复合快慢光针'],
  orbitfall:['自由变轨','躲避碎石','相邻轨道与冷却','变轨节奏','预判冷却','高密度轨道与冷却'],
  windrace:['平稳转向','侧风预判','收帆过指定航标','按航标调整帆','窄航门与收帆','混合帆型与风海'],
- rescue:['对准伙伴落绳','移动伙伴','重型伙伴用粗绳','区分救援绳型','横移与绳速','重轻救援与风场']
+ rescue:['对准伙伴落绳','预测漂浮伙伴','重绳与有限稳绳','区分救援绳型','漂移预判与绳速','重轻救援与风场']
 };
 function scenario(k,i){
  let w=Worlds[k],s=w&&w.stages[i-1];return s?{game:k,stage:i,name:s[0],goal:s[1],desc:s[2]+(QUALITY_RULES[k]?' · '+QUALITY_RULES[k][i-1]:''),rules:s[3]||{}}:null
