@@ -158,24 +158,56 @@ class Beacon extends Game{
  setup(i){this.w=[5,5,6,6,6,7][i];const n=this.w*this.w;this.posNow=0;this.exit=n-1;let wallCount=[3,4,5,7,8,10][i];this.walls=new Set(shuffle(seq(n).filter(x=>x!==0&&x!==this.exit),this.random).slice(0,wallCount));let paths=waterRoutes(this.w,this.walls,0);
   if(!paths.has(this.exit)||paths.size<n*.62){this.walls.clear();paths=waterRoutes(this.w,this.walls,0)}
   this.pearls=new Set(shuffle([...paths.keys()].filter(x=>x!==0&&x!==this.exit),this.random).slice(0,2+Math.floor((i+1)/2)));this.need=this.pearls.size;this.pearlOrder=[...this.pearls];this.ordered=i>=2;this.worded=i>=4;this.shadow=new Set([0,this.exit,...this.pearls]);for(let j=0;j<n;j++)if(j%4===1&&!this.walls.has(j))this.shadow.add(j);
-  this.hp=[6,5,4][this.diff];this.maxHP=this.hp;this.exposure=0;this.phaseTime=.90-i*.045-this.diff*.045;this.double=i>=3;this.cooldown=0;this.steps=0;this.timeLimit=90+i*9;this.swipe=null;this.help='避开轮转光带 · 暗格降低暴露值 · 集齐月珠后抵达右下雾港'+(i>=2?' · 按编号取珠':'')+(i>=4?' · 红圈示下一束光':'');
+  this.hp=[6,5,4][this.diff];this.maxHP=this.hp;this.exposure=0;this.phaseTime=.90-i*.045-this.diff*.045;this.double=i>=3;this.cooldown=0;this.steps=0;this.timeLimit=90+i*9;this.swipe=null;this.stamps=new Set();this.stamped=0;this.stampTarget=null;this.stampTime=0;this.stampStart=0;this.stampNeed=.32;this.stampUIState=null;
+  // Optional landmarks are chosen from the existing accessible non-shadow
+  // terrain. Do not consume the original procedural RNG or modify the path.
+  if(i>=2){
+   const candidates=[...paths.keys()].filter(j=>!this.shadow.has(j)&&!this.walls.has(j)&&seq(this.w).some(ph=>!this.litPhase(j,ph)&&!this.litPhase(j,ph+1)));
+   let count=i>=4?3:2;for(let k=0;k<count&&candidates.length;k++){let idx=Math.floor((k+.5)*candidates.length/count);let cell=candidates[Math.min(candidates.length-1,idx)];this.stamps.add(cell)}
+  }
+  this.help='避开轮转光带 · 集齐月珠后抵港'+(i>=2?' · 按编号取珠；暗时拓印，可选奖励':'')+' · 光带转向前有倒计时';
  }
- lit(j,t=this.time){if(this.shadow.has(j))return false;let phase=Math.floor(t/this.phaseTime);return j%this.w===phase%this.w||(this.double&&Math.floor(j/this.w)===(phase+2)%this.w)}
- move(d){if(this.cooldown>0)return;let b=adjacent(this.posNow,d,this.w);if(b<0||this.walls.has(b))return;this.posNow=b;this.cooldown=.16;this.steps++;if(this.pearls.has(b)&&(!this.ordered||b===this.pearlOrder.find(n=>this.pearls.has(n)))){this.pearls.delete(b);this.burst(this.pos(b).x,this.pos(b).y,'#fff1bb',16);this.api.sfx?.('collect')}else this.api.sfx?.('move');if(b===this.exit&&!this.pearls.size)this.finish(true,1,Math.max(0,600+this.hp*58-this.steps*3),[['月珠',this.need],['剩余隐蔽',this.hp],['航行步数',this.steps]])}
- tick(dt){this.cooldown=Math.max(0,this.cooldown-dt);if(this.lit(this.posNow))this.exposure+=dt/[1.25,1.05,.88][this.diff];else this.exposure=Math.max(0,this.exposure-dt*1.35);if(this.exposure>=1){this.exposure=0;this.hp--;this.feedback('被探照灯发现！','hit');if(!this.hp)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'隐蔽值耗尽')}if(this.time>this.timeLimit)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'雾港关闭，航时耗尽');
+ litPhase(j,phase){if(this.shadow.has(j))return false;return j%this.w===phase%this.w||(this.double&&Math.floor(j/this.w)===(phase+2)%this.w)}
+ lit(j,t=this.time){return this.litPhase(j,Math.floor(t/this.phaseTime))}
+ get nextPhaseIn(){return Math.max(0,(Math.floor(this.time/this.phaseTime)+1)*this.phaseTime-this.time)}
+ // A dark-window forecast uses exactly the same phase rule as exposure.
+ darkWindow(j,t=this.time){
+  if(this.walls.has(j))return 0;
+  let phase=Math.floor(t/this.phaseTime);
+  if(this.litPhase(j,phase))return 0;
+  for(let k=1;k<=this.w;k++)if(this.litPhase(j,phase+k))return Math.max(0,(phase+k)*this.phaseTime-t);
+  return Infinity;
+ }
+ get stampReady(){return this.stamps.has(this.posNow)&&this.stampTarget===null&&this.darkWindow(this.posNow)>this.stampNeed+1e-6}
+ // Refresh timed controls at their actual state transition, not on the
+ // normal quarter-second UI polling interval. Physics and scoring are unchanged.
+ get stampControl(){return this.stampTarget!==null?'holding':this.stampReady?'ready':this.stamps.has(this.posNow)?'wait':'none'}
+ syncStampUI(){let state=this.stampControl;if(this.stampUIState!==state){this.stampUIState=state;this.api.refreshGameplay?.()}}
+ stamp(){if(this.stampReady){this.stampTarget=this.posNow;this.stampTime=0;this.stampStart=this.time;this.syncStampUI()}}
+
+ move(d){if(this.cooldown>0)return;let b=adjacent(this.posNow,d,this.w);if(b<0||this.walls.has(b))return;this.stampTarget=null;this.stampTime=0;this.posNow=b;this.cooldown=.16;this.steps++;if(this.pearls.has(b)&&(!this.ordered||b===this.pearlOrder.find(n=>this.pearls.has(n)))){this.pearls.delete(b);this.burst(this.pos(b).x,this.pos(b).y,'#fff1bb',16);this.api.sfx?.('collect')}else this.api.sfx?.('move');if(b===this.exit&&!this.pearls.size)this.finish(true,1,Math.max(0,600+this.hp*58-this.steps*3+this.stamped*35),[['月珠',this.need],['剩余隐蔽',this.hp],['航行步数',this.steps],...(this.level>=2?[['浮灯拓印',this.stamped]]:[])]);this.syncStampUI()}
+ tick(dt){
+  if(this.stampTarget!==null){
+   // Settle against the exact completion time, not a delayed frame end.
+   const finishAt=this.stampStart+this.stampNeed,end=Math.min(this.time,finishAt),window=this.darkWindow(this.stampTarget,this.stampStart);
+   if(this.posNow!==this.stampTarget||end>=this.stampStart+window-1e-8){this.stampTarget=null;this.stampTime=0;this.feedback('拓印中断 · 等待下一次暗窗')}
+   else{this.stampTime=Math.max(0,end-this.stampStart);if(this.time+1e-8>=finishAt){this.stamps.delete(this.stampTarget);this.stamped++;this.stampTarget=null;this.stampTime=0;this.burst(this.pos(this.posNow).x,this.pos(this.posNow).y,'#f8d6a0',12);this.feedback('浮灯拓印 +35 · 总分上限不变');}}
+  }
+  this.cooldown=Math.max(0,this.cooldown-dt);if(this.lit(this.posNow))this.exposure+=dt/[1.25,1.05,.88][this.diff];else this.exposure=Math.max(0,this.exposure-dt*1.35);if(this.exposure>=1){this.exposure=0;this.hp--;this.feedback('被探照灯发现！','hit');if(!this.hp)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'隐蔽值耗尽')}if(this.time>this.timeLimit)this.finish(false,(this.need-this.pearls.size)/this.need,0,[['已收集',this.need-this.pearls.size]],'雾港关闭，航时耗尽');
   for(let d of seq(4))if(this.keys[K[d]]&&!this.done&&this.cooldown<=0){this.move(d);break}
+  if(this.level>=2&&!this.done)this.syncStampUI();
  }
- controls(){return A.map((v,i)=>btn('d'+i,v)).join('')}
- command(a){if(/^d[0-3]$/.test(a))this.move(+a[1])}
+ controls(){return A.map((v,i)=>btn('d'+i,v)).join('')+(this.level>=2?btn('stamp',this.stampTarget!==null?'拓印中…':this.stamps.has(this.posNow)&&!this.stampReady?'等暗窗':'拓印 +35',this.stampTarget!==null,!this.stampReady):'')}
+ command(a){if(/^d[0-3]$/.test(a))this.move(+a[1]);else if(a==='stamp')this.stamp()}
  get size(){return 400/this.w}
  pos(n){return gridPos(n,this.w,40,159,this.size)}
- touch(t,x,y,id){if(t==='down'){this.swipe={x,y,id};let n=cellAt(x,y,this.w,this.w,40,159,this.size),dir=seq(4).find(d=>adjacent(this.posNow,d,this.w)===n);if(n>=0&&dir!==undefined)this.move(dir)}
+ touch(t,x,y,id){if(t==='down'){if(this.swipe)return;this.swipe={x,y,id};let n=cellAt(x,y,this.w,this.w,40,159,this.size),dir=seq(4).find(d=>adjacent(this.posNow,d,this.w)===n);if(n>=0&&dir!==undefined)this.move(dir)}
  else if(t==='move'&&this.swipe?.id===id){let dx=x-this.swipe.x,dy=y-this.swipe.y;if(Math.hypot(dx,dy)>30&&this.cooldown<=0){this.move(Math.abs(dx)>Math.abs(dy)?dx>0?3:1:dy>0?2:0);this.swipe={x,y,id}}}else if((t==='up'||t==='cancel')&&this.swipe?.id===id)this.swipe=null}
- input(k,d){if(K.includes(k)){this.keys[k]=d;if(d)this.move(K.indexOf(k))}}
+ input(k,d){if(K.includes(k)){this.keys[k]=d;if(d)this.move(K.indexOf(k))}else if(k===' '&&d)this.stamp()}
  stats(){return [stat('月珠',(this.need-this.pearls.size)+'/'+this.need,(this.need-this.pearls.size)/this.need,this.accent),stat('隐蔽',this.hp+'/'+this.maxHP,this.hp/this.maxHP,'#c3f2d2'),stat('暴露',Math.round(this.exposure*100)+'%',this.exposure,'#ffa8a0'),stat('时间',Math.ceil(Math.max(0,this.timeLimit-this.time))+'s')]}
- paint(c){pane(c,this.accent);label(c,'月珠 '+(this.need-this.pearls.size)+'/'+this.need,'隐蔽 '+this.hp,this.accent);bar(c,29,137,422,7,this.exposure,'#f6a4a1');
-  let s=this.size;for(let j=0;j<this.w*this.w;j++){let p=this.pos(j),wall=this.walls.has(j),lit=this.lit(j),shadow=this.shadow.has(j),e=j===this.exit;rect(c,p.x-s/2+1,p.y-s/2+1,s-2,s-2,6,wall?'#273149':lit?'#d0a76565':shadow?'#24455b':'#1e314d',e?'#a6ffe8':lit?'#f8d791a0':'#7095b263',e?2:1);if(wall){poly(c,[[p.x-s*.3,p.y+s*.21],[p.x-s*.16,p.y-s*.16],[p.x+s*.09,p.y-s*.31],[p.x+s*.29,p.y+s*.21]],'#53617a','#7b91ab')}else if(shadow&&!this.pearls.has(j)&&j!==this.posNow&&!e)dot(c,p.x,p.y,s*.075,'#7db3c6');if(this.pearls.has(j)){this.sprite(c,'moon-pearl',p.x,p.y,s*.75,s*.75);if(this.ordered)txt(c,this.pearlOrder.indexOf(j)+1,p.x,p.y,15,'#352b4b','center',900)}if(this.worded&&!lit&&this.lit(j,this.time+this.phaseTime))dot(c,p.x,p.y,s*.36,null,'#ff9b9a',1.5);if(e)txt(c,'港',p.x,p.y,Math.min(s*.4,24),'#d1fff1','center',800);if(j===this.posNow){this.sprite(c,'mist-boat',p.x,p.y,s*.99,s*.94);dot(c,p.x,p.y,s*.41,null,'#d2f4ff',1.5)}}
-  txt(c,'亮格：暴露     暗格：恢复     水岩：阻挡',240,581,13,'#c6e3f7','center')
+ paint(c){pane(c,this.accent);label(c,'月珠 '+(this.need-this.pearls.size)+'/'+this.need,'灯带转向 '+this.nextPhaseIn.toFixed(1)+'s',this.accent);bar(c,29,137,422,7,this.exposure,'#f6a4a1');
+  let s=this.size;for(let j=0;j<this.w*this.w;j++){let p=this.pos(j),wall=this.walls.has(j),lit=this.lit(j),shadow=this.shadow.has(j),e=j===this.exit;rect(c,p.x-s/2+1,p.y-s/2+1,s-2,s-2,6,wall?'#273149':lit?'#d0a76565':shadow?'#24455b':'#1e314d',e?'#a6ffe8':lit?'#f8d791a0':'#7095b263',e?2:1);if(wall){poly(c,[[p.x-s*.3,p.y+s*.21],[p.x-s*.16,p.y-s*.16],[p.x+s*.09,p.y-s*.31],[p.x+s*.29,p.y+s*.21]],'#53617a','#7b91ab')}else if(shadow&&!this.pearls.has(j)&&j!==this.posNow&&!e)dot(c,p.x,p.y,s*.075,'#7db3c6');if(this.pearls.has(j)){this.sprite(c,'moon-pearl',p.x,p.y,s*.75,s*.75);if(this.ordered)txt(c,this.pearlOrder.indexOf(j)+1,p.x,p.y,15,'#352b4b','center',900)}if(!wall&&!lit&&this.litPhase(j,Math.floor(this.time/this.phaseTime)+1))dot(c,p.x,p.y,s*.36,null,'#ff9b9a',1.5);if(this.stamps.has(j)&&j!==this.posNow){rect(c,p.x-s*.22,p.y-s*.22,s*.44,s*.44,5,'#6b503c','#ffe6ab',1.7);txt(c,'印',p.x,p.y,Math.min(17,s*.30),'#ffe6ab','center',800)}if(e)txt(c,'港',p.x,p.y,Math.min(s*.4,24),'#d1fff1','center',800);if(j===this.posNow){this.sprite(c,'mist-boat',p.x,p.y,s*.99,s*.94);dot(c,p.x,p.y,s*.41,null,'#d2f4ff',1.5);if(this.stamps.has(j)){rect(c,p.x-s*.44,p.y-s*.43,s*.30,s*.30,4,'#6b503c','#ffe6ab',1.7);txt(c,'印',p.x-s*.29,p.y-s*.28,Math.min(14,s*.23),'#ffe6ab','center',800);if(this.stampTarget===j)bar(c,p.x-s*.35,p.y+s*.35,s*.7,5,this.stampTime/this.stampNeed,'#ffe6ab')}}}
+  txt(c,this.level>=2?'红环：下次亮起 · 浮灯印 '+this.stamped+' / '+(this.stamped+this.stamps.size):'亮格：暴露     暗格：恢复     水岩：阻挡',240,590,13,'#c6e3f7','center');if(this.stamps.has(this.posNow)){const w=this.darkWindow(this.posNow);txt(c,this.stampTarget!==null?'保持原地拓印 '+Math.min(100,Math.floor(this.stampTime/this.stampNeed*100))+'%':this.stampReady?'安全暗窗 '+w.toFixed(1)+'s · 可拓印':'暗窗不足 · 等待灯带扫过',240,568,13,this.stampReady?'#ffe6ab':'#ffd1bb','center',700)}
  }
 }
 Object.assign(g.Horizon,{waterRoutes});
