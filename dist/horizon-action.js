@@ -5,9 +5,23 @@ const {Game,clamp,rect,dot,line,poly,txt,wrap,bar,btn,stat,dist,TAU}=g.Frontier;
 const {D,K,A,seq,shuffle,adjacent,pane,label,gridPos,cellAt}=g.Horizon;
 class Lander extends Game{
  constructor(api){super(api,'lander');this.loadSprites('moon-capsule','landing-pad');this.boot()}
- setup(i){this.padX=100+Math.floor(this.random()*280);this.padW=[133,115,108,98,88,82][i]+[18,0,-8][this.diff];this.floor=546;this.x=clamp(240+(this.random()-.5)*200,54,426);this.y=155;this.vx=0;this.vy=8;this.gravity=44+i*1.5;this.thrust=108;this.wind=(i>1?5+i*2:1)*(this.random()<.5?-1:1);this.fuel=14+[4,2,0][this.diff];this.startFuel=this.fuel;this.maxVertical=[34,29,24][this.diff];this.maxHorizontal=[28,23,19][this.diff];this.horizontal=0;this.engine=false;this.holdX=0;this.holdEngine=false;this.holdId=null;this.assist=false;this.gateY=410;this.gateW=i>=2?[160,135,115][this.diff]-Math.max(0,i-2)*8:0;this.cleared=!this.gateW;this.reserve=i>=4?1.5:0;this.sideJet=i>=2?1:0;this.sideJetUsed=0;this.help='水平控制 / 刹车 · 引擎抵抗重力 · 低速落到指定月台 · 自动稳降只控制竖速'+(this.gateW?' · 穿过引导窗':'')+(this.reserve?' · 留燃料':'')+(i>=2?' · 侧喷将横速降为四成，耗 0.8 燃料，仅一次':'');
+ setup(i){this.padX=100+Math.floor(this.random()*280);this.padW=[133,115,108,98,88,82][i]+[18,0,-8][this.diff];this.floor=546;this.x=clamp(240+(this.random()-.5)*200,54,426);this.y=155;this.vx=0;this.vy=8;this.gravity=44+i*1.5;this.thrust=108;this.wind=(i>1?5+i*2:1)*(this.random()<.5?-1:1);this.fuel=14+[4,2,0][this.diff];this.startFuel=this.fuel;this.maxVertical=[34,29,24][this.diff];this.maxHorizontal=[28,23,19][this.diff];this.horizontal=0;this.engine=false;this.holdX=0;this.holdEngine=false;this.holdId=null;this.assist=false;this.gateY=410;this.gateW=i>=2?[160,135,115][this.diff]-Math.max(0,i-2)*8:0;this.cleared=!this.gateW;this.reserve=i>=4?1.5:0;this.sideJet=i>=2?1:0;this.sideJetUsed=0;this.help='横推或刹车对准月台 · 稳降只管竖速'+(this.gateW?' · 穿过引导窗':'')+(this.reserve?' · 留燃料':'')+(i>=2?' · 侧喷仅一次，耗0.8燃料、横速减60%':'');
  }
- get firing(){return this.fuel>0&&(this.engine||this.holdEngine||this.keys[' ' ]||this.keys.ArrowUp||this.assist&&this.vy>Math.min(78,Math.max(9,Math.sqrt(Math.max(0,this.floor-24-this.y)*75))))}
+ // Neutral-input ballistic preview: release thrust and brake, not an autopilot.
+ landingPreview(){let {x,y,vx,vy}=this,t=0,ground=this.floor-24,dt=.025;for(let n=0;n<400&&y<ground;n++){vx=clamp(vx+(this.wind-vx*1.75)*dt,-145,145);vy=clamp(vy+this.gravity*dt,-95,150);x+=vx*dt;y+=vy*dt;t+=dt;if(x<30||x>450){x=clamp(x,30,450);vx*=.15}if(y<136){y=136;vy=Math.max(0,vy)}}return {x,vy,t}}
+ get approachAligned(){const safeW=this.padW/2-14;return Math.abs(this.x-this.padX)<=Math.max(3,safeW-3)&&Math.abs(this.vx)<=this.maxHorizontal*.75}
+ get gateAligned(){return this.cleared||Math.abs(this.x-this.padX)<=this.gateW/2-7&&Math.abs(this.x+this.vx*.28-this.padX)<=this.gateW/2-5}
+ get descentTarget(){
+  const h=Math.max(0,this.floor-24-this.y),a=this.thrust-this.gravity,base=Math.min(78,Math.max(9,Math.sqrt(h*75)));
+  // Ease toward real entry/landing points when the pilot has not aligned.
+  // No lateral steering, window bypass, fuel refund or softened medal threshold.
+  if(this.level<2)return base;
+  const limit=distance=>Math.max(.8,Math.sqrt(Math.max(0,distance)*2*a)*.68);
+  if(!this.cleared&&this.y<this.gateY&&!this.gateAligned)return Math.min(base,limit(this.gateY-this.y-12));
+  if(!this.approachAligned)return Math.min(base,limit(h-8));
+  return base;
+ }
+ get firing(){return this.fuel>0&&(this.engine||this.holdEngine||this.keys[' ' ]||this.keys.ArrowUp||this.assist&&this.vy>this.descentTarget)}
  get axis(){return this.keys.ArrowLeft?-1:this.keys.ArrowRight?1:this.holdX||this.horizontal}
  tick(dt){
   const fire=this.firing,axis=this.axis,brake=this.keys.ArrowDown||this.horizontal===0&&!axis;
@@ -19,13 +33,20 @@ class Lander extends Game{
   else if(this.time>75)this.finish(false,.3,0,[['燃料',this.fuel.toFixed(1)]],'航时耗尽')
  }
  controls(){return btn('left','左推',this.horizontal===-1)+btn('brake','刹车',this.horizontal===0)+btn('engine',this.engine?'引擎 开':'引擎 关',this.engine,!this.fuel)+btn('right','右推',this.horizontal===1)+btn('assist',this.assist?'稳降 开':'稳降 关',this.assist,!this.fuel)+(this.level>=2?btn('sidejet','侧喷 '+this.sideJet,false,!this.sideJet||this.fuel<this.reserve+.8||Math.abs(this.vx)<6):'')}
- command(a){if(a==='sidejet'&&this.sideJet&&this.fuel>=this.reserve+.8&&Math.abs(this.vx)>=6){this.sideJet--;this.sideJetUsed++;this.fuel-=.8;this.vx*=.40;this.burst(this.x,this.y,'#b9e7ff',14);this.feedback('侧喷制动 · 横速降低 60%')}else if(a==='left')this.horizontal=-1;else if(a==='right')this.horizontal=1;else if(a==='brake')this.horizontal=0;else if(a==='engine'&&this.fuel)this.engine=!this.engine;else if(a==='assist'&&this.fuel)this.assist=!this.assist}
- touch(t,x,y,id){if(t==='down'){this.holdId=id;this.holdX=x<this.x-24?-1:x>this.x+24?1:0;this.holdEngine=true}else if(t==='move'&&this.holdId===id){this.holdX=x<this.x-24?-1:x>this.x+24?1:0}else if((t==='up'||t==='cancel')&&id===this.holdId){this.holdX=0;this.holdEngine=false;this.holdId=null}}
+ command(a){if(a==='sidejet'&&this.sideJet&&this.fuel>=this.reserve+.8&&Math.abs(this.vx)>=6){this.sideJet--;this.sideJetUsed++;this.fuel-=.8;this.vx*=.40;this.burst(this.x,this.y,'#b9e7ff',14);this.feedback('侧喷制动 · 横速降低 60%')}else if(a==='left')this.horizontal=-1;else if(a==='right')this.horizontal=1;else if(a==='brake')this.horizontal=0;else if(a==='engine'&&this.fuel)this.engine=!this.engine;else if(a==='assist'&&this.fuel){this.assist=!this.assist;this.feedback(this.assist?'稳降已启用 · 仍需手动横推与对准':'稳降已关闭 · 手动控制推力')}}
+ touch(t,x,y,id){if(t==='down'&&this.holdId===null){this.holdId=id;this.holdX=x<this.x-24?-1:x>this.x+24?1:0;this.holdEngine=true}else if(t==='move'&&this.holdId===id){this.holdX=x<this.x-24?-1:x>this.x+24?1:0}else if((t==='up'||t==='cancel')&&id===this.holdId){this.holdX=0;this.holdEngine=false;this.holdId=null}}
  input(k,d){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))this.keys[k]=d;if(k==='f'&&d)this.command('sidejet')}
- stats(){return [stat('燃料',this.fuel.toFixed(1)+(this.reserve?' / 留 '+this.reserve:''),this.fuel/this.startFuel,'#edcd9f'),stat('高度',Math.max(0,Math.round(this.floor-24-this.y))),stat('竖速',Math.round(this.vy)+' / '+this.maxVertical),stat('横速',Math.round(this.vx))]}
+ stats(){let dx=Math.round(this.padX-this.x);return [{...stat('燃料',this.fuel.toFixed(1),this.fuel/this.startFuel,'#edcd9f'),sub:this.reserve?'留'+this.reserve:undefined},stat('高度',Math.max(0,Math.round(this.floor-24-this.y))),{...stat('竖速',Math.round(this.vy)),sub:'/'+this.maxVertical},{...stat('横速 / 偏移',Math.round(this.vx)),sub:(dx>0?'+':'')+dx}]}
  paint(c){pane(c,this.accent);label(c,'月面停泊','侧风 '+(this.wind>0?'→':'←')+Math.abs(this.wind),this.accent);
   rect(c,26,148,428,414,13,'#17243f55','#8494c4');let top=148;for(let j=0;j<12;j++){let y=top+j*34;line(c,32,y,45,y,'#98aacf80',1);line(c,435,y,448,y,'#98aacf80',1)}
   if(this.gateW){line(c,this.padX-this.gateW/2,this.gateY,this.padX+this.gateW/2,this.gateY,this.cleared?'#95edb5':'#ffd593',4);txt(c,this.cleared?'引导窗已通过':'↓ 引导窗',this.padX,this.gateY-12,13,'#f5e7bc','center')}rect(c,26,this.floor,428,20,6,'#726c93','#999abe');this.sprite(c,'landing-pad',this.padX,this.floor-3,this.padW+25,32);rect(c,this.padX-this.padW/2,this.floor-5,this.padW,9,4,'#a390a9','#fff0b3',2);line(c,this.padX,this.floor-76,this.padX,this.floor-12,'#fce9a3',1.5);txt(c,'月台',this.padX,this.floor+11,12,'#fef1ce','center');
+  const forecast=this.landingPreview(),fit=Math.abs(forecast.x-this.padX)<=this.padW/2-14;
+  // Explicit neutral-brake forecast; player still has to control both axes.
+  for(let y=Math.max(195,this.y+36);y<this.floor-25;y+=17){let u=(y-this.y)/Math.max(1,this.floor-24-this.y),x=this.x+(forecast.x-this.x)*u;line(c,x,y,x,y+6,fit?'#a6e7cc':'#f5bb8f',1.4)}
+  poly(c,[[forecast.x-7,this.floor-17],[forecast.x+7,this.floor-17],[forecast.x,this.floor-7]],fit?'#a6e7cc':'#f5bb8f');
+  let guidance=!this.cleared?(this.y>=this.gateY?'错过引导窗 · 需升回上方':this.gateAligned?'引导窗已对准':'先横向对准引导窗'):this.approachAligned?'月台已对准 · 控制竖速':'调整横向 · 先刹车';
+  txt(c,guidance,30,138,13,this.cleared&&this.approachAligned?'#b8f1cb':'#f4d3a6');txt(c,this.assist?'稳降目标 '+Math.round(this.descentTarget):'手动推力',450,138,12,'#c6dcf7','right');
+  txt(c,'虚线：停推且刹车时的预计落点',30,568,11,'#a9bcd4');txt(c,'预计竖速 '+Math.round(forecast.vy),450,568,11,forecast.vy<=this.maxVertical?'#b8f1cb':'#f4d3a6','right');
   let ay=this.y+25;if(this.firing){poly(c,[[this.x-12,ay-6],[this.x,ay+28+this.visualR()*16],[this.x+12,ay-6]],'#ffa365');poly(c,[[this.x-5,ay-4],[this.x,ay+18],[this.x+5,ay-4]],'#fff4ae')}
   if(!this.sprite(c,'moon-capsule',this.x,this.y,66,57)){poly(c,[[this.x,this.y-26],[this.x-25,this.y+22],[this.x+25,this.y+22]],'#ccbce9','#f7e5bc',2)}
   line(c,this.x,this.y,this.x+this.vx*.32,this.y+this.vy*.32,'#b9f5ff',2);txt(c,'竖速 '+Math.round(this.vy)+'（≤ '+this.maxVertical+'）',30,584,14,this.vy<=this.maxVertical?'#b4ffc7':'#f4c1a8');txt(c,'横速 '+Math.round(Math.abs(this.vx))+'（≤ '+this.maxHorizontal+'）',450,584,14,'#e3eaff','right')
