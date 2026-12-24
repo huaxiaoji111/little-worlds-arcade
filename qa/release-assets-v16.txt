@@ -60,3 +60,7 @@ rain-choices-v16.json
 rain-control-v16.json
 LittleWorlds-16.0-rain-scenes.jpg
 LittleWorlds-16.0-rain-browser.jpg
+beacon-stamps-v16.json
+beacon-control-v16.json
+LittleWorlds-16.0-beacon-scenes.jpg
+LittleWorlds-16.0-beacon-browser.jpg

@@ -52,6 +52,8 @@ def main():
     run('node','qa/lander-control.cjs')
     run('node','qa/rain-choices.cjs')
     run('node','qa/rain-control.cjs')
+    run('node','qa/beacon-stamps.cjs')
+    run('node','qa/beacon-control.cjs')
     run(sys.executable,'build.py',args.target,'--keydir',args.keydir.resolve(),*([] if args.official else ['--preview']))
     result={'version':'16.0','tests_passed':len(tests),'artifacts':[],'official':args.official}
     if args.target in ('web','all'):
@@ -93,6 +95,7 @@ def main():
     result['quality_flow']={'core_reworks_this_wave':['tactics','gardenlife','cards'],'cumulative_core_reworks':68,'difficulty_options':['casual','normal','expert'],'automatic_routes':75,'quick_play_audit':json.loads((OUT/'quick-play-audit.json').read_text()),'strategy_audit':json.loads((OUT/'flow-strategy-audit.json').read_text()),'replay_audit':json.loads((OUT/'flow-replay-audit.json').read_text()),'new_runtime_art_assets':4,'human_playtest':'not performed'}
     result['quality_momentum']={'core_reworks_this_wave':['jump','sail','air','orbit','forge','reef','train','bakery'],'cumulative_core_reworks':76,'difficulty_options':['casual','normal','expert'],'new_runtime_art_assets':8,'policy_audit':json.loads((OUT/'momentum-strategy-audit.json').read_text()),'routes':json.loads((OUT/'momentum-route-audit.json').read_text()),'human_playtest':'not performed'}
     result['quality_finish']={'core_reworks_this_wave':['starcore','alchemy','garden','defense','pinball','camp','crystal','rhythm'],'cumulative_core_reworks':84,'campaign_chapter_scope':504,'difficulty_options':['casual','normal','expert'],'new_runtime_art_assets':8,'mechanic_audit':json.loads((OUT/'finish-mechanics-audit.json').read_text()),'scope':'All 84 catalog games covered by the cumulative mechanics-rework audit; human difficulty and fun are not certified.'}
+    result['quality_beacon']={'stamps':json.loads((OUT/'beacon-stamps-v16.json').read_text()),'control':json.loads((OUT/'beacon-control-v16.json').read_text()),'new_runtime_art_assets':0,'scope':'Optional exact dark-window stamp holds, next-phase light forecast, unchanged primary routes, original pearl/exposure/score ceiling and modes. No human or physical Android trials.'}
     result['quality_rain']={'choices':json.loads((OUT/'rain-choices-v16.json').read_text()),'control':json.loads((OUT/'rain-control-v16.json').read_text()),'new_runtime_art_assets':0,'scope':'Optional paired color alternatives on surplus drops, one logical settlement per slot, original seed schedule, quotas, three modes and score ceiling unchanged. No human or physical Android trials.'}
     result['quality_landing']={'mastery_routes':json.loads((OUT/'lander-mastery-v16.json').read_text()),'synthetic_control':json.loads((OUT/'lander-control-v16.json').read_text()),'new_runtime_art_assets':0,'scope':'Optional vertical-only approach control, neutral-brake forecast and signed lateral HUD; actual gate, velocity, fuel and all three difficulties preserved. No physical Android or human testing.'}
     result['quality_swing']={'timing_routes':json.loads((OUT/'swing-mastery-v16.json').read_text()),'synthetic_control':json.loads((OUT/'swing-control-v16.json').read_text()),'new_runtime_art_assets':8,'scope':'Directional precision, bounded early input buffer and late grace; exact route and score accounting; no human or physical Android testing.'}
