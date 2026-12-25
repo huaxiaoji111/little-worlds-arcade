@@ -13,6 +13,7 @@ ef485afefb4d3ecf40ec94c22a5403369eec7755682fc658996950780ffa0b76  ./.github/work
 e9c80b92374ee887e783f2e155a0db64c87887e7855fa33b8a3a12a170302336  ./.github/workflows/release-v16-logistics.yml
 7a5ddd959252907dad380260f2683e415d2ba0fc1788987dbf2b98701e5814a2  ./.github/workflows/release-v16-mastery.yml
 c3f927364cc5fe9bd5d57ccec0cb1663d367f98fd997172635491e9264780419  ./.github/workflows/release-v16-momentum.yml
+b1c63f05433677dcd65cbf10b503ce161eed9a6b0b3369bd70d561a19960f1a0  ./.github/workflows/release-v16-nonogram.yml
 677056c243e8031e4e33039598ff2c541f0c6ad5c6fedd8c3e108aa35fd60130  ./.github/workflows/release-v16-rain.yml
 2f41eb71a611c86f22c87a6e4170fd582822fc996b41eb69c7ac1f00750e0620  ./.github/workflows/release-v16-replay.yml
 6faee71e82133ff711d838749fa321dcd81506778c249fbe9478e50bb63cb826  ./.github/workflows/release-v16-rescue.yml
@@ -22,7 +23,7 @@ ac555f60343e373e636d39951752104e4d822e161f898a1852cfe2203500f758  ./.github/work
 c4fd491dc5802d0c641a7eb45ff1d9f04b9162b34380871eee919f922ee80bc4  ./.github/workflows/release-v16-wave4.yml
 7e9e02e11c62e47b17c2c83ff2cd93b4008c2cabb1b5bc8d58e2fc4c0cef90d0  ./.github/workflows/release-v16.yml
 73c418195176f06f0d09c28487562e4b848a59550455952e7cf764db5ec021d3  ./.gitignore
-ff037dea05f5a67226cd04e93cd03857f2e9c9366db0b45336ddd68b49fc08a2  ./README.md
+d324c6cc096734a326f9048ba4ec8b8a2f2adcc8e6b3ba263a7353005cdb5055  ./README.md
 81c89c58948fb330713d6e8715cebc42ef65d58eb875e91c42b8982984462786  ./android_games_build/apk_sign.py
 be7408235d81f2ec8218671431946701c477e01a27552c349609f81be6686a22  ./android_games_build/assemble.py
 f223f45abf0b0cff01fbcc10829116455a1c7f2e9e7861f20e126dce2da165f7  ./android_games_build/classes.dex
@@ -38,7 +39,7 @@ c577b4bd9e6392a7cbcc719b8ccb4c558d0425a3e464a17a62b74b93a7ad38d1  ./android_game
 60635eb4772e920bb3687f060144afb61fa46248fb36d2505807542a1bb58583  ./android_games_build/littleworlds_v9_manifest.xml
 19d608fab02e183f2311017ecb626724953068d73aa84e0d627c1182987c0341  ./android_games_build/manifest_builder.py
 fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3  ./android_games_build/release-public-certificate.der
-1216477c5eba36370f1584179f618b6754dd3407ffb41e46928309ac48893cce  ./android_games_build/release_version.py
+125053231c50e092c83148aada965688f531f72efefbe7b1008ba405f52d11de  ./android_games_build/release_version.py
 1ed868f91b095be7d61e26cb0caad852bfc4d5efbfdc1b97479f91e0f2fe301f  ./android_games_build/verify_apk.py
 8c97c9699dd0899149ee097e24dd9f7f4c83e29dabd0087fd2ed6ad3a9160cd0  ./artwork-originals/air.png
 722e7dbe8430a3b115743c4dbceb5ef07a4a2ac00d428efe91e49d30b0f8d06e  ./artwork-originals/alchemy.png
@@ -258,7 +259,7 @@ c1ff2f964266cda8415cef44640b994850d953b210876e11f233c28735465e84  ./dist/bridges
 790daac89a9c681ae7a0dcccb7297eb50bcff88852aed97f2b9ae8eea72a43cc  ./dist/camp.webp
 6aa4dfa68dd1e1046ad472f185ebadc23a89108f19e54688e3df321552e18731  ./dist/cards.webp
 f89f5893ce780e576694bd38f56dc5faf07cbc7571c98412523fa8d9685204af  ./dist/cargo.webp
-2ced3b88526df582b0c1d9817ccebcb3514d53e68d82908a44daa32de34724f9  ./dist/catalog.js
+486fd98b0a0ce47f1773e40aac08cbad41ec753e078cc77c37c8d31f40125cb9  ./dist/catalog.js
 40bae40e94f46f8edc468ecc59dea255b00fa896783ca49cd25223e1aeaae839  ./dist/cipher.webp
 60d98e13c843b2a15c2391b1e914cd7560cc9683c4093615e07421f49d375293  ./dist/clockwork.webp
 0112914b675d32cc97333657a71962d8f2919ed48efd9d130358e1d3aeefd3db  ./dist/comet-ranger.svg
@@ -285,7 +286,7 @@ b117bac21b54f8dc0cb8fdda8a35f482acec8c4d232e5bc08d5ada26230c4386  ./dist/domino.
 171c7f0ea1bb1444691a47172f7d6e11a6d21788c4b1fd4d35225051d6c9b286  ./dist/dream-action.js
 f1cfa6848d595747a39c983f0e5d0b1c6ff87ee9de11272496b0bb26cc6eb30c  ./dist/dream-core.js
 5fc72a58d7b544e042bfe8b704d9867b2579dedef6df16085b6ce369c268dbe4  ./dist/dream-map.webp
-537084f420d5d560b84655c654a3d1cf8acc45f40a0178155309b20efb2e5b4b  ./dist/dream-puzzles.js
+abaa720f3432c4d0e852fb13c9f11ed78861422bf910b23c2823396c1789c68a  ./dist/dream-puzzles.js
 451e925f60eb454ae440d1480f4bc0a21e678dd117a8b1d5da4b75407397db8b  ./dist/dream-strategy.js
 ed38ecf7584975859edae23e31240a3a77763342063164acf0bfe777736a3c42  ./dist/echo.webp
 2258bde839ef636feb8647c0933842044b3b3ef0d4bb60b3332c7520615b919a  ./dist/elite-banquet.webp
@@ -1015,6 +1016,7 @@ fa8b77205a7cf8f7f82b5c7d6843a929cc4f5384090eccbd62d1bdf2e0716552  ./docs/v16/rel
 fd0392b5e453aae0e1d2f53bf4bbce626325cbf92072b1d35b28269feb09f998  ./docs/v16/release-notes-logistics.md
 1aa75d9a817f9392c7c84073ba97d393f8bb2a9565b2932a31fe6c071097143f  ./docs/v16/release-notes-mastery.md
 cf95ce084318fba8230909a4f63dca8fa950eafeb12b053cfa9c10209a5468bb  ./docs/v16/release-notes-momentum.md
+c86ef69b8578492487c0156acf9d5c21f828973cda957dd367e77cef9a736bf7  ./docs/v16/release-notes-nonogram.md
 a9bc7765151288a26c326bc18b290b09f41ad91814c0cd464130ceaad81e1d21  ./docs/v16/release-notes-rain.md
 181561dba5112c1b223ccd7298812e12ec48257721cbe6b4676ed7a86a1996df  ./docs/v16/release-notes-replay.md
 f3a0a2ebf98b9620b6463d7ed52e14150dad029ef4a66943b498cabfe6a6870c  ./docs/v16/release-notes-rescue.md
@@ -1044,7 +1046,7 @@ aa9f86984a86cea4d035bf2ece688655991b26292d0c64b1e6935acbe4ef1df5  ./package_v11.
 007905668dfe1267a9e32f2ccd085504431e0531005da7239b9f227c5cbba413  ./package_v13.py
 408fd876bce3a0f09e15f118e27a8b25cc5811d7d9780ecce09641c8bc6fb893  ./package_v14.py
 e8af7e9c44a8743c6eee79e37ac77ab3684cf6943a2c5fb534491b974db59fca  ./package_v15.py
-43a78db7382230beb8661b8daccb671b88f697614ac61b59ee9382977d371f6b  ./package_v16.py
+a3ac87b4cdd6367707d441a7af90d645a51b4bb8ed5275481807836729ad52ee  ./package_v16.py
 af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.py
 692f0a66ff5c365dcbf4dd9a791a059db1328545540eb1295103cd2f5132d135  ./package_v7.py
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
@@ -1071,6 +1073,7 @@ e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-f
 fa9ad854ea87b7275951ce6d856685ca0dfed0a4ca0c261fd34afda5305b5ce2  ./qa/browser-mastery-expansion.cjs
 1aad3958e5c1ad21cfd199720d8587750511a5e6679485a887c042a3dca23c5a  ./qa/browser-momentum.cjs
 a58e9684a10e8cf488c7c0bcd486e9349c9e5d545afc9552fa514fbf01a03ddb  ./qa/browser-moon.cjs
+f342c1853a99fb904b89eb97d5926676d21a45f2178977798a954921a199f4bb  ./qa/browser-nonogram.cjs
 0cf4de6f84f39fdaaa208e956d457d9fabf3adcc37b49a86986ca88655ca84b7  ./qa/browser-plan-preflight.cjs
 0e9ccd6db52ecddef04d4f8480f00c0fb3b3329a5abcd741b547f3e9fe7798c8  ./qa/browser-quality-full.cjs
 7da3a5e53ef6016830bad25f571f29bc66d854ea3cfee50d1ee778b0727bae6a  ./qa/browser-quality-wave4.cjs
@@ -1126,6 +1129,8 @@ cc1575e49ca5b1fd01b4b87c9706153120740c9c9db4a763939425313508a3d2  ./qa/mastery-w
 1ac6bfcc4ae251ed22df4573555dbcff89f0e312c3f0ca553b5efd661be34af7  ./qa/moon-policy.cjs
 eb2c97fb75aa53e1244575934e66036ed3eb6ab971107b05d020b45f2ecf51fa  ./qa/moon-preview.cjs
 c7d5215e8a151da78a861919879875afaefada13e6bf5081ff3309e6fb8da1c7  ./qa/mosaic-hybrid-audit.cjs
+75f25c84a5899fee892b6d8ea7c7190d5b4fe72337380887d2b3dd6549835f70  ./qa/nonogram-draft.cjs
+2c5b6f75da9b669c8f604082f4c90016739eb78d3c2d439668241f0198a15c74  ./qa/nonogram-raster.cjs
 ccb097f8bcde5355d1a738c8d67b5ce25d4b447887c2427afb16bc220389ffb5  ./qa/patron-policy.cjs
 068b4d950de543d9be651a6f093b4af172ada4b23cde800b8138f1594a36759a  ./qa/promenade-raster.cjs
 33622b692e43b5bdade1e5ba75e43e150dbfa285dd5c61bd5dca774b30b3f8a0  ./qa/promenade-soak.cjs
@@ -1136,7 +1141,7 @@ e62f4e3491d3cc2f0d01daf14cfaefab8f18925aa4fb74f98983c15261f5320a  ./qa/quick-pla
 9ebc2af3820a5c64b542aa509d7811f37444b6186ff12da8fe0d70814d3426be  ./qa/rain-choices.cjs
 a6b8452cfc700d94d268c11b9dbb482e06038ed6918e566aa3cd7a56a177fe42  ./qa/rain-control.cjs
 0328a7d6fb26009cdc4d33567bd879a8f9a3ca5714692fe8f0ffddc3db1e6592  ./qa/rain-raster.cjs
-aac12e2343fa1165245e539bce19c59a2de1ad0e465ffa3a4c796c6f4424a5fc  ./qa/release-assets-v16.txt
+1b0b4c0ee32a05502ae38392407bebe07b16a3a119e9e506f89514c1c358691f  ./qa/release-assets-v16.txt
 dfe4105de732a17ae0874a902832e5f3ec78dfa303b7fb9d3ba66b91d4acd264  ./qa/release-assets.py
 29554f04abe4dc655d7c1e1fb754e14215152552c46c70d5de5d381c2c855116  ./qa/release-version-audit.py
 a78b089589312128c8fc58ab49e4732f060a2490901e568b4b8fea88e8fd3371  ./qa/rescue-hold.cjs
