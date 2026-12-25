@@ -82,6 +82,16 @@ function diveApply(s,a){if(a?.[0]==='exit'){if(a.length!==1||!canExit(s))return 
  if(op==='loot')loot(s);
  if(op==='skill'){b.charge--;b.usedSkill=true;let power=s.power+s.bonusPower;if(s.skill==='pulse'){for(let e of alive(s).filter(e=>near(e.cell,b.player)<=2))damage(s,e,power+1)}if(s.skill==='dash')b.player=x;if(s.skill==='heal')s.hp=Math.min(s.maxHp,s.hp+7);if(s.skill==='stun'){let e=alive(s).find(q=>q.uid===x);e.stun=1;e.intent=[];damage(s,e,3)}if(s.skill==='beam'){let e=alive(s).find(q=>q.uid===x);damage(s,e,power+5)}if(s.skill==='shell')b.shield=Math.min(12,b.shield+9);b.last='专属技能已施放'}
  return true}
+// Pure, one-action tactical preview: clone the current public state, apply
+// the selected legal action and preview END of this same round. No replay,
+// random generation, next-floor state, reward, or mutation of the live run.
+function diveForecast(s,a=['end']){
+ if(!s||s.phase!=='explore'||!Array.isArray(a)||!['end','move','hit','guard','loot','skill'].includes(a[0])||!diveLegal(s,a))return null;
+ let q=clone(s);if(a[0]!=='end'&&!diveApply(q,a))return null;
+ let b=q.board,hp=q.hp,air=q.air,shield=b.shield,incoming=alive(q).filter(e=>!e.stun&&e.intent.includes(b.player)).reduce((n,e)=>n+e.damage,0),ap=b.ap,charge=b.charge;
+ diveEnd(q);
+ return {action:a.slice(),hpBefore:s.hp,airBefore:s.air,hpAfterAction:hp,airAfterAction:air,apAfterAction:ap,chargeAfterAction:charge,shield,incoming,absorbed:Math.min(shield,incoming),damage:hp-q.hp,hpAfter:q.hp,airAfter:q.air,lost:q.phase==='lost'};
+}
 function diveStars(s){return s.phase==='won'?1+(s.hp>=Math.ceil(s.maxHp*.4)?1:0)+(s.relics>=4&&s.hp>=Math.ceil(s.maxHp*.65)?1:0):0}
 /* Programmable ancient clockwork: generate a connected puzzle, BFS state witness, program slots. */
 const CHAPTERS=30,CMDS=['F','L','R','P','W'],CMDNAME={F:'前行',L:'左转',R:'右转',P:'按机关',W:'等待'},rot=(d,x)=>((d+x+4)%4);
@@ -147,5 +157,5 @@ function operate(r,k,a){if(!own(ENGINES,k)||!r.active[k])return null;let e=ENGIN
  r.active[k]=null;return {state:s,done:true,stars:z,points:delta*(s.spec.daily?2:3)}}
 function abandon(r,k){if(!own(ENGINES,k)||!r.active[k])return false;r.active[k]=null;return true}
 function upgrade(r,id){let u=MODULES.find(q=>q.id===id);if(!u||r.up[id]>=u.max||r.points<u.cost[r.up[id]])return false;r.points-=u.cost[r.up[id]];r.up[id]++;return true}
-g.TideCity={MODES,REGIONS,REG,CREW,PERSON,FOES,FOE,MODULES,CRAFTS,CRAFT,MANEUVERS,RACE_LEN,RACE_TURNS,CHAPTERS,CMDNAME,CMDS,N,FLOORS,hash,rng,near,adj,dist,reach,direction,alive,canExit,diveCreate,diveApply,diveLegal,diveStars,clockChapter,clockCreate,clockRun,clockLegal,clockApply,clockStars,solveClock,compress,raceCreate,sector,raceLegal,raceDrive,raceStars,normalize,init,totalStars,unlocked,chapterOpen,start,operate,abandon,upgrade,replay};
+g.TideCity={MODES,REGIONS,REG,CREW,PERSON,FOES,FOE,MODULES,CRAFTS,CRAFT,MANEUVERS,RACE_LEN,RACE_TURNS,CHAPTERS,CMDNAME,CMDS,N,FLOORS,hash,rng,near,adj,dist,reach,direction,alive,canExit,diveCreate,diveApply,diveLegal,diveForecast,diveStars,clockChapter,clockCreate,clockRun,clockLegal,clockApply,clockStars,solveClock,compress,raceCreate,sector,raceLegal,raceDrive,raceStars,normalize,init,totalStars,unlocked,chapterOpen,start,operate,abandon,upgrade,replay};
 })(typeof window==='undefined'?globalThis:window);
