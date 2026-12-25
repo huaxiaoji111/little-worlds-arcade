@@ -210,9 +210,9 @@ window.addEventListener('keydown',e=>{if(phase==='running'&&current!=='garden'&&
 window.addEventListener('keyup',e=>{if(pressed.delete(e.key)&&game&&current!=='garden'&&game.key)game.key(e.key,false)});
 window.addEventListener('blur',releaseInputs);
 function pos(e){const r=canvas.getBoundingClientRect(),s=Math.min(r.width/480,r.height/680);return [(e.clientX-r.left-(r.width-480*s)/2)/s,(e.clientY-r.top-(r.height-680*s)/2)/s]}
-canvas.addEventListener('pointerdown',e=>{if(phase!=='running'||!game||current==='garden')return;e.preventDefault();if(!game.pointer)return;canvas.setPointerCapture(e.pointerId);let p=pos(e);pointers.set(e.pointerId,p);game.pointer('down',...p,e.pointerId)});
+canvas.addEventListener('pointerdown',e=>{if(phase!=='running'||!game||current==='garden')return;e.preventDefault();if(!game.pointer)return;canvas.setPointerCapture(e.pointerId);let p=pos(e);pointers.set(e.pointerId,p);game.pointer('down',...p,e.pointerId);refreshControls();setHud(game.hud())});
 canvas.addEventListener('pointermove',e=>{if(phase==='running'&&game&&current!=='garden'&&pointers.has(e.pointerId)){e.preventDefault();let p=pos(e);pointers.set(e.pointerId,p);game.pointer('move',...p,e.pointerId)}});
-for(let k of ['pointerup','pointercancel'])canvas.addEventListener(k,e=>{if(pointers.delete(e.pointerId)&&phase==='running'&&game&&current!=='garden'&&game.pointer)game.pointer(k==='pointercancel'?'cancel':'up',...pos(e),e.pointerId)});
+for(let k of ['pointerup','pointercancel'])canvas.addEventListener(k,e=>{if(pointers.delete(e.pointerId)&&phase==='running'&&game&&current!=='garden'&&game.pointer){game.pointer(k==='pointercancel'?'cancel':'up',...pos(e),e.pointerId);refreshControls();setHud(game.hud())}});
 function loop(now){requestAnimationFrame(loop);let dt=Math.min(.10,Math.max(0,(now-last)/1000));last=now;if(phase==='running'&&game&&current!=='garden'){game.update(dt);game.draw(ctx);hudTime+=dt;controlTime+=dt;if(hudTime>.12){hudTime=0;setHud(game.hud())}if(controlTime>.25&&phase==='running'){controlTime=0;refreshControls()}}}
 requestAnimationFrame(loop);
 let level=null,moves=0,hints=0,marked=-1,boards=[],gardenTime=0;
