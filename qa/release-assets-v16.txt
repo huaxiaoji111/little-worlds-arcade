@@ -70,3 +70,5 @@ LittleWorlds-16.0-rescue-browser.jpg
 nonogram-draft-v16.json
 LittleWorlds-16.0-nonogram-scenes.jpg
 LittleWorlds-16.0-nonogram-browser.jpg
+dive-forecast-v16.json
+LittleWorlds-16.0-dive-forecast-browser.jpg
