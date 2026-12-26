@@ -20,11 +20,11 @@ async function run(b,url,viewport,offline=false){
   for(let i=0;i<500&&!['won','lost'].includes(s.phase);i++){
    let a=diveStep(s);if(s.phase==='explore'){
     let f=T.diveForecast(s),preview=l('.td-round-preview');A.match(await preview.innerText(),new RegExp('体力 '+f.hpAfter+'（损失 '+f.damage+'） · 气息 '+f.airAfter));A.match(await preview.innerText(),new RegExp('预告伤害 '+f.incoming+' · 护盾吸收 '+f.absorbed));rounds++;if(f.damage){risky++;if(shot&&!fs.existsSync(dir+'/risk.png')){await preview.scrollIntoViewIfNeeded();await page.screenshot({path:dir+'/risk.png'})}}if(f.absorbed)shield++;
-    if(a[0]==='move'||a[0]==='hit'){let n=a[0]==='move'?a[1]:T.alive(s).find(q=>q.uid===a[1]).cell;await act('cell',String(n));console.log('DIVE_ACTIONS',await page.evaluate(()=>JSON.stringify({buttons:[...document.querySelectorAll('#tide-body [data-td="act"]')].map(e=>({v:e.dataset.val,disabled:e.disabled,text:e.textContent})),saved:JSON.parse(localStorage.getItem('little-worlds-v1')).tidecity.active.dive.spec})));A.equal((await saved()).active.dive.log.length,steps,'selecting a tile must not act');selected++}
+    if(a[0]==='move'||a[0]==='hit'){let n=a[0]==='move'?a[1]:T.alive(s).find(q=>q.uid===a[1]).cell;await act('cell',String(n));A.equal((await saved()).active.dive.log.length,steps,'selecting a tile must not act');selected++}
     if(a[0]==='end'){
      await act('end');if(s.board.ap){A.ok((await l('.mn-confirm').innerText()).includes(label(f)));A.equal((await saved()).active.dive.log.length,steps);await act('confirm')}
     }else{
-     let btn=opEl('act',JSON.stringify(a)),q=T.diveForecast(s,a);if(q){console.log('DIVE_CHECK',JSON.stringify({a,q,text:await btn.textContent(),html:await btn.evaluate(e=>e.outerHTML)}));A.equal(await btn.locator('.td-action-preview').textContent(),label(q));}await click(btn);
+     let btn=opEl('act',JSON.stringify(a)),q=T.diveForecast(s,a);if(q)A.equal(await btn.locator('.td-action-preview').textContent(),label(q));await click(btn);
     }
    }else await act('act',JSON.stringify(a));
    A.ok(T.diveApply(s,a));steps++;
