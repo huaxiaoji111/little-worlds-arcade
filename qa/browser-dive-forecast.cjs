@@ -24,7 +24,7 @@ async function run(b,url,viewport,offline=false){
     if(a[0]==='end'){
      await act('end');if(s.board.ap){A.ok((await l('.mn-confirm').innerText()).includes(label(f)));A.equal((await saved()).active.dive.log.length,steps);await act('confirm')}
     }else{
-     let btn=opEl('act',JSON.stringify(a)),q=T.diveForecast(s,a);if(q)A.equal(await btn.locator('.td-action-preview').textContent(),label(q));await click(btn);
+     let btn=opEl('act',JSON.stringify(a)),q=T.diveForecast(s,a);if(q){A.ok((await l('.td-round-preview').textContent()).includes('体力 '+q.hpAfter));A.ok((await l('.td-round-preview').textContent()).includes('气息 '+q.airAfter))}await click(btn);
     }
    }else await act('act',JSON.stringify(a));
    A.ok(T.diveApply(s,a));steps++;
