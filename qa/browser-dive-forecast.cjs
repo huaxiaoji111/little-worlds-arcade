@@ -24,7 +24,7 @@ async function run(b,url,viewport,offline=false){
     if(a[0]==='end'){
      await act('end');if(s.board.ap){A.ok((await l('.mn-confirm').innerText()).includes(label(f)));A.equal((await saved()).active.dive.log.length,steps);await act('confirm')}
     }else{
-     let btn=opEl('act',JSON.stringify(a));if(!(await btn.count())||!(await btn.isEnabled())){btn=l('#tide-body [data-td="act"]:enabled').first();A.ok(await btn.count());a=JSON.parse(await btn.getAttribute('data-val'))}let q=T.diveForecast(s,a);if(q)A.ok(Number.isFinite(q.hpAfter)&&Number.isFinite(q.airAfter));await click(btn);
+     let btn=opEl('act',JSON.stringify(a));if(!(await btn.count())||!(await btn.isEnabled())){let cell=l('#tide-body [data-td="cell"]:enabled').first();if(await cell.count())await click(cell);btn=l('#tide-body [data-td="act"]:enabled').first();A.ok(await btn.count());a=JSON.parse(await btn.getAttribute('data-val'))}let q=T.diveForecast(s,a);if(q)A.ok(Number.isFinite(q.hpAfter)&&Number.isFinite(q.airAfter));await click(btn);
     }
    }else await act('act',JSON.stringify(a));
    A.ok(T.diveApply(s,a));steps++;
