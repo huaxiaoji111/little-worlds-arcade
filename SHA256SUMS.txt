@@ -931,7 +931,7 @@ f34bfbb2faa72a86cf3c589130db4052b4d5d1d044881f181192abcc62a69ba0  ./dist/theme-s
 8f81a8a10fcfdf6ccbde7320bee843fc7a998fb282f9c64b59d41fa1c7baff9f  ./dist/tide-core.js
 23daa0deca0852dd0a30d8b9cbe6ad747446b12c2cc60f591490ef0027c36962  ./dist/tide-hero.webp
 9facdc5312cd6e3880829cdaa031e7b0a74b70bfe06c3cac763a89a9ac635335  ./dist/tide-race.webp
-dd1da78d36d349e41c8326134ad0ce0a4b4bc7ad8127398edd1992eb1e549346  ./dist/tide-ui.js
+fd25c2966a01f7742081375804a81f988b0cf0451976881fdccb736dfbf13c32  ./dist/tide-ui.js
 ed252eec3f9fcb05ea2b67b9ea9a749f34fb631125165293110fc2e6f435b93b  ./dist/tide-zone0.webp
 eeecde36d079f8d9f0b4b57580c084d80fc3f0934eb595631bfe043aea5d9df7  ./dist/tide-zone1.webp
 9506e0d5f0160d755207c7fad456061b09d6774f9e0939ba929532ec105db75a  ./dist/tide-zone2.webp
