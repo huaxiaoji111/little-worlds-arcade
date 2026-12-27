@@ -21,6 +21,7 @@ b1c63f05433677dcd65cbf10b503ce161eed9a6b0b3369bd70d561a19960f1a0  ./.github/work
 54fa4e7f88729a58c5ae198a528d155f017958921ab61e1e06c39166697d6d89  ./.github/workflows/release-v16-skill.yml
 e3a2ee660d5d6343edfda6bcea1dac1a1212e0b1659a240f661245330237959a  ./.github/workflows/release-v16-swing.yml
 ac555f60343e373e636d39951752104e4d822e161f898a1852cfe2203500f758  ./.github/workflows/release-v16-synergy.yml
+6dd1de4bf981d4ed1917b626fee788359f8d53d52bbc4510f307b0819a24ec9d  ./.github/workflows/release-v16-tide-save-recovery.yml
 c4fd491dc5802d0c641a7eb45ff1d9f04b9162b34380871eee919f922ee80bc4  ./.github/workflows/release-v16-wave4.yml
 7e9e02e11c62e47b17c2c83ff2cd93b4008c2cabb1b5bc8d58e2fc4c0cef90d0  ./.github/workflows/release-v16.yml
 73c418195176f06f0d09c28487562e4b848a59550455952e7cf764db5ec021d3  ./.gitignore
@@ -40,7 +41,7 @@ c577b4bd9e6392a7cbcc719b8ccb4c558d0425a3e464a17a62b74b93a7ad38d1  ./android_game
 60635eb4772e920bb3687f060144afb61fa46248fb36d2505807542a1bb58583  ./android_games_build/littleworlds_v9_manifest.xml
 19d608fab02e183f2311017ecb626724953068d73aa84e0d627c1182987c0341  ./android_games_build/manifest_builder.py
 fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3  ./android_games_build/release-public-certificate.der
-ec2f8b1ac91bed8c7041204de93cf41a937c0f0da1a4146940abfad01fcaa90f  ./android_games_build/release_version.py
+916f93dcf4f04e77ca1bff766293e0efe79fce8b95e2d72657a979211a6cb159  ./android_games_build/release_version.py
 1ed868f91b095be7d61e26cb0caad852bfc4d5efbfdc1b97479f91e0f2fe301f  ./android_games_build/verify_apk.py
 8c97c9699dd0899149ee097e24dd9f7f4c83e29dabd0087fd2ed6ad3a9160cd0  ./artwork-originals/air.png
 722e7dbe8430a3b115743c4dbceb5ef07a4a2ac00d428efe91e49d30b0f8d06e  ./artwork-originals/alchemy.png
@@ -928,10 +929,10 @@ f8d808c2342baf7a8a87449cfc85b9281d0e60b4ae0f8d326e1725a8ad6688b3  ./dist/tea.web
 0f1fb20e1d007a8b418f8a809b1590785cbbf500f21a1f992be0a3f1ee5e4e7f  ./dist/theme-ocean.webp
 f34bfbb2faa72a86cf3c589130db4052b4d5d1d044881f181192abcc62a69ba0  ./dist/theme-sunrise.webp
 790396f0748864225c208ca13ae880f173009bc28e28cae4a2a22ccfdc858b26  ./dist/thread.webp
-8f81a8a10fcfdf6ccbde7320bee843fc7a998fb282f9c64b59d41fa1c7baff9f  ./dist/tide-core.js
+f6dbd55b4e442d90952f867473a682e8cac65e0ca8ade177dced1f056d6a4e10  ./dist/tide-core.js
 23daa0deca0852dd0a30d8b9cbe6ad747446b12c2cc60f591490ef0027c36962  ./dist/tide-hero.webp
 9facdc5312cd6e3880829cdaa031e7b0a74b70bfe06c3cac763a89a9ac635335  ./dist/tide-race.webp
-fb914bed7d083e522540949b2a0978bdae66fcf7d0e171b9187ecbe7e4edc77a  ./dist/tide-ui.js
+f4a1f4bf9d5c976574ba4a8843183116206988ab5d5d97c97032308df5d7ff54  ./dist/tide-ui.js
 ed252eec3f9fcb05ea2b67b9ea9a749f34fb631125165293110fc2e6f435b93b  ./dist/tide-zone0.webp
 eeecde36d079f8d9f0b4b57580c084d80fc3f0934eb595631bfe043aea5d9df7  ./dist/tide-zone1.webp
 9506e0d5f0160d755207c7fad456061b09d6774f9e0939ba929532ec105db75a  ./dist/tide-zone2.webp
@@ -1025,6 +1026,7 @@ f3a0a2ebf98b9620b6463d7ed52e14150dad029ef4a66943b498cabfe6a6870c  ./docs/v16/rel
 0a8baf46d25cfa0cdee1557c6bac0d0c7d8af537c92325a6d41b939aaa4681e5  ./docs/v16/release-notes-skill.md
 561930fdd53b8c5d8a12a645318ed188920ae0f0e93b0dc018d19cf79691f1bf  ./docs/v16/release-notes-swing.md
 aca488e29f0c595545b5e4caba39b8d29fec95a0d1342167afadc941cba3c092  ./docs/v16/release-notes-synergy.md
+acccdfe76433d72acec2987757d9c13bf7dc3d2943308f203d0eebf55256bb69  ./docs/v16/release-notes-tide-save-recovery.md
 df844eb44cc7c4db5984ac4cb86742bca568df6dc4dea8d133d16649b9b5f59a  ./docs/v16/release-notes-wave4.md
 7cbc65f7f7c3711881cd79b28cb5e249a27cc3390fde57110a70373d55b4a77a  ./docs/v16/release-notes.md
 c08c88001583fb335282e96a87b704e46eb0bec099b2b2b31399e0c2a6a68c9b  ./docs/v16/remaining-depth-audit.md
@@ -1048,7 +1050,7 @@ aa9f86984a86cea4d035bf2ece688655991b26292d0c64b1e6935acbe4ef1df5  ./package_v11.
 007905668dfe1267a9e32f2ccd085504431e0531005da7239b9f227c5cbba413  ./package_v13.py
 408fd876bce3a0f09e15f118e27a8b25cc5811d7d9780ecce09641c8bc6fb893  ./package_v14.py
 e8af7e9c44a8743c6eee79e37ac77ab3684cf6943a2c5fb534491b974db59fca  ./package_v15.py
-55dd791b8e1d4f5a3683c3fd43853ac1e0b179e609466c5de61e75cbbf8d7ec4  ./package_v16.py
+e9542aec4f21d512d62c72542ed964f15450625d349952b351e4f48ef8bd9df1  ./package_v16.py
 af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.py
 692f0a66ff5c365dcbf4dd9a791a059db1328545540eb1295103cd2f5132d135  ./package_v7.py
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
@@ -1065,7 +1067,7 @@ b65ba53eb1aaec5bb01821df1e4e50c682d74892d01109111596b1686448efa7  ./qa/beacon-ra
 19adcb959af40192ba78fe58e1fc232f7559dccce9efa39a96b5d972b2be9c9d  ./qa/browser-balance-twelve.cjs
 e6d822838fdc1602969c6025b8037b9e7250db2cd1710d77634444c0494ff967  ./qa/browser-beacon.cjs
 2bfebfa338a7981f4d9b06cbe27bb2c6b377bab1301dd79ffbf31ed2e624dacd  ./qa/browser-depth.cjs
-1a7ef01bc683e1e7f22b91c59f85daa464401d00fa6b55ecdc4fc6a27bb8587a  ./qa/browser-dive-forecast.cjs
+f808ead9712cece231cce14e54fbb2229533b33d02a13a3a1e22e437ad312ec9  ./qa/browser-dive-forecast.cjs
 b3eebe7f747f08c71c130342e4110c12252c4cbc1aa5361b3431b7ebf7a5dc60  ./qa/browser-finish.cjs
 e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-flow.cjs
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
@@ -1136,6 +1138,7 @@ c7d5215e8a151da78a861919879875afaefada13e6bf5081ff3309e6fb8da1c7  ./qa/mosaic-hy
 75f25c84a5899fee892b6d8ea7c7190d5b4fe72337380887d2b3dd6549835f70  ./qa/nonogram-draft.cjs
 2c5b6f75da9b669c8f604082f4c90016739eb78d3c2d439668241f0198a15c74  ./qa/nonogram-raster.cjs
 ccb097f8bcde5355d1a738c8d67b5ce25d4b447887c2427afb16bc220389ffb5  ./qa/patron-policy.cjs
+66ebf123f48b1242ed69d73cebf10caf2e67fc9d2fcf6bda04d242c5e777d147  ./qa/preview22-replay-boundary.cjs
 068b4d950de543d9be651a6f093b4af172ada4b23cde800b8138f1594a36759a  ./qa/promenade-raster.cjs
 33622b692e43b5bdade1e5ba75e43e150dbfa285dd5c61bd5dca774b30b3f8a0  ./qa/promenade-soak.cjs
 11f54187eabd4d0c9b6ecb06cd48da4172d5b59619f33bf9af4c081aeaffe04c  ./qa/quality-policy-wave4.cjs
@@ -1208,9 +1211,8 @@ eaaf8f1dbcd11dac3a776ebdf5ce37cb704d92ac47b9ccbd714636490f6b0288  ./test-rhythm-
 d6b1873d02d00e8788af1b551d8b46f753e3cb1f6cbc984e78b58d859769f173  ./test-starcore-audit.cjs
 ef67a86827ddad352ddb4c5bbfadc7431704708469dc4cb6ae9a4426e8d8ae71  ./test-strategy-audit.cjs
 41c61fb91840504c595bdd8da9a2531b169cbf17c956b5792a23f234cb05cee9  ./test-tide-ui.cjs
-3b50e44af4bb044098db1881bd4ff2ff17e1439afbe9817fe9c5081a839b7e4c  ./test-tide.cjs
+631c62ef76589e69c194c11af78fe25cd6d5871355fb8b288b342771d7618931  ./test-tide.cjs
 7135d73ab175070c0c6bff3f74704b45d99cc39366c863a667aea704947ce532  ./test-trails.cjs
 8aea63acdc77590bfe3ca3604d9e5cbe80c85e7f3723e5c168a089a115452a59  ./test-voyage-ui.cjs
 a98fbfb0c1829641d9c96f6d1d8048b50ce5cc1e3791c5f3da9c569a2e87e1b2  ./test-voyage.cjs
 98286d47d44d2df97ca9dec5ffbb018714633e192a25e75401bf6acb9221a442  ./tests/crystal-balance.js
-397f69945c8277f2e32dcffd39cfeea531c6b6b1efaeff18a52dd6ed832e5e2c  ./qa/preview22-replay-boundary.cjs
