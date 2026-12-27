@@ -399,10 +399,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v16.0.0-preview.22-recovery --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Preview tag already exists; refusing to overwrite.'
             exit 1
           fi
           mapfile -t assets < <(find build-output -maxdepth 1 -type f ! -name 'browser-*.sha256' -print | sort)
           test "${#assets[@]}" -gt 1
-          gh release create v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮续航（第二十二预览）" --notes "Preview 22 validates damaged-save recovery and continued play. See the repository release notes in the source commit." "${assets[@]}"
+          gh release create v16.0.0-preview.22-recovery --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮续航（第二十二预览）" --notes "Preview 22 validates damaged-save recovery and continued play. See the repository release notes in the source commit." "${assets[@]}"
