@@ -41,7 +41,7 @@ function reach(i,pass,n=N){let seen=new Set([i]),q=[i];while(q.length){let j=q.s
 function dist(i,j,pass,n=N){let seen=new Set([i]),q=[[i,0]];while(q.length){let [k,d]=q.shift();if(k===j)return d;for(let x of adj(k,n))if(pass(x)&&!seen.has(x)){seen.add(x);q.push([x,d+1])}}return 999}
 function spec(raw,kind){if(!obj(raw)||typeof raw.region!=='string'||!own(REG,raw.region)||typeof raw.mode!=='string'||!own(MODES,raw.mode)||!Number.isInteger(raw.seed)||raw.seed<0||raw.seed>0xffffffff)return null;
  let daily=typeof raw.daily==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.daily)?raw.daily:'',who=kind==='dive'?'panda':'manta',map=kind==='dive'?PERSON:CRAFT;
- if(daily&&(raw.region!=='library'||raw.mode!=='normal'||raw.seed!==hash('tide'+kind+daily)))return null;return {region:raw.region,mode:raw.mode,seed:raw.seed,daily,who:daily?who:own(map,raw.who)?raw.who:who,up:upnorm(daily?null:raw.up)}}
+ if(daily&&(raw.region!=='library'||raw.mode!=='normal'||raw.seed!==hash('tide'+kind+daily)))return null;return {region:raw.region,mode:raw.mode,seed:raw.seed,daily,who:daily?who:typeof raw.who==='string'&&own(map,raw.who)?raw.who:who,up:upnorm(daily?null:raw.up)}}
 function floorMap(s){let r=REG[s.spec.region],c=MODES[s.spec.mode],rand=rng(s.spec.seed^Math.imul(s.floor,0x9e3779b9)^Math.imul(r.risk,0x127b453)),start=0,exit=35,wall=new Set(),reserved=new Set([start,exit,1,6,29,34]);
  for(let tries=0;tries<80&&wall.size<3+Math.floor(r.risk/2);tries++){let j=rand(36);if(reserved.has(j)||wall.has(j))continue;wall.add(j);if(reach(start,i=>!wall.has(i)).size!==36-wall.size)wall.delete(j)}
  let avail=Array.from({length:36},(_,i)=>i).filter(i=>!wall.has(i)&&!reserved.has(i));for(let i=avail.length-1;i>0;i--){let j=rand(i+1);[avail[i],avail[j]]=[avail[j],avail[i]]}
@@ -93,6 +93,7 @@ function diveForecast(s,a=['end']){
  return {action:a.slice(),hpBefore:s.hp,airBefore:s.air,hpAfterAction:hp,airAfterAction:air,apAfterAction:ap,chargeAfterAction:charge,shield,incoming,absorbed:Math.min(shield,incoming),damage:hp-q.hp,hpAfter:q.hp,airAfter:q.air,lost:q.phase==='lost'};
 }
 function diveStars(s){return s.phase==='won'?1+(s.hp>=Math.ceil(s.maxHp*.4)?1:0)+(s.relics>=4&&s.hp>=Math.ceil(s.maxHp*.65)?1:0):0}
+function raceForecast(s,a=['drive',s?.lane??1,'coast']){if(!s||s.phase!=='playing'||!raceLegal(s,a))return null;let q=clone(s),before={pos:s.pos,speed:s.speed,energy:s.energy,heat:s.heat,damage:s.damage,rank:s.rank};if(!raceDrive(q,a))return null;return {action:a.slice(),posBefore:before.pos,posAfter:q.pos,distance:q.pos-before.pos,speedBefore:before.speed,speedAfter:q.speed,energyBefore:before.energy,energyAfter:q.energy,heatBefore:before.heat,heatAfter:q.heat,damageBefore:before.damage,damageAfter:q.damage,risk:q.damage>before.damage,rankBefore:before.rank,rankAfter:q.rank,finish:q.pos===RACE_LEN};}
 /* Programmable ancient clockwork: generate a connected puzzle, BFS state witness, program slots. */
 const CHAPTERS=30,CMDS=['F','L','R','P','W'],CMDNAME={F:'前行',L:'左转',R:'右转',P:'按机关',W:'等待'},rot=(d,x)=>((d+x+4)%4);
 function clockSpec(raw){if(!obj(raw)||!Number.isInteger(raw.seed)||raw.seed<0||raw.seed>0xffffffff||!Number.isInteger(raw.n)||raw.n<4||raw.n>7)return null;let chapter=int(raw.chapter,0,CHAPTERS,0),daily=typeof raw.daily==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.daily)?raw.daily:'';if(chapter&&(daily||raw.n!==clockChapter(chapter).n||raw.seed!==clockChapter(chapter).seed)||daily&&(raw.n!==5||raw.seed!==hash('tideclock'+daily)))return null;return {seed:raw.seed,n:raw.n,chapter,daily}}
@@ -139,23 +140,51 @@ function raceDrive(s,a){if(!raceLegal(s,a))return false;let [,lane,op]=a,c=CRAFT
  if(s.pos>=RACE_LEN){s.phase=s.rank<=(s.spec.mode==='expert'?2:s.spec.mode==='normal'?3:4)?'won':'lost'}else if(s.turn>=RACE_TURNS)s.phase='lost';else s.turn++;return true}
 function raceStars(s){return s.phase==='won'?1+(s.rank<=2?1:0)+(s.rank===1&&s.damage<=2?1:0):0}
 const ENGINES={dive:{create:diveCreate,apply:diveApply,stars:diveStars,max:500},clock:{create:clockCreate,apply:clockApply,stars:clockStars,max:500},race:{create:raceCreate,apply:raceDrive,stars:raceStars,max:64}};
-function replay(k,x){if(!own(ENGINES,k)||!obj(x)||!Array.isArray(x.log)||x.log.length>ENGINES[k].max)return null;let e=ENGINES[k],s=e.create(x.spec);if(!s)return null;for(let a of x.log)if(!e.apply(s,a))return null;return s}
+function readActionLog(kind, saved) {
+ if (!own(ENGINES, kind) || !obj(saved) || !Array.isArray(saved.log)) return null;
+ const engine = ENGINES[kind];
+ if (saved.log.length > engine.max) return null;
+ const state = engine.create(saved.spec);
+ if (!state) return null;
+ let applied = 0;
+ for (const action of saved.log) {
+  if (!Array.isArray(action) ||
+      !action.every(value => typeof value === 'string' || Number.isInteger(value)) ||
+      !engine.apply(state, action)) break;
+  applied++;
+ }
+ return {state, applied, discarded: saved.log.length - applied};
+}
+function replay(kind, saved) {
+ const result = readActionLog(kind, saved);
+ return result && result.discarded === 0 ? result.state : null;
+}
+function restoreActive(kind, saved) {
+ const result = readActionLog(kind, saved);
+ if (!result || ['won', 'lost'].includes(result.state.phase)) return null;
+ const {state, applied, discarded} = result;
+ if (discarded && applied === 0) return null;
+ const active = {spec: state.spec, log: clone(saved.log.slice(0, applied))};
+ const recovered = discarded || int(saved.recovered, 1, ENGINES[kind].max, 0);
+ if (recovered) active.recovered = recovered;
+ return active;
+}
 const row=()=>({stars:0,wins:0,tries:0,best:0});
 const rnorm=x=>({stars:int(x?.stars,0,3,0),wins:int(x?.wins,0,1e6,0),tries:int(x?.tries,0,1e6,0),best:int(x?.best,0,1e7,0)});
 function normalize(x){x=obj(x)?x:{};let r={points:int(x.points,0,1e6,0),up:upnorm(x.up),dive:{},race:{},chapters:Array.from({length:CHAPTERS},(_,i)=>rnorm(x.chapters?.[i])),daily:{},active:{dive:null,clock:null,race:null}};
  for(let k of ['dive','race'])for(let q of REGIONS)r[k][q.id]=Object.fromEntries(Object.keys(MODES).map(m=>[m,rnorm(x[k]?.[q.id]?.[m])]));
  if(obj(x.daily))for(let day of Object.keys(x.daily).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort().slice(-180)){r.daily[day]=Object.fromEntries(Object.keys(ENGINES).map(k=>[k,rnorm(x.daily[day]?.[k])]))}
- for(let k of Object.keys(ENGINES)){let a=x.active?.[k],s=replay(k,a);if(s&&!['won','lost'].includes(s.phase))r.active[k]={spec:s.spec,log:clone(a.log)}}return r}
+ for(let k of Object.keys(ENGINES))r.active[k]=restoreActive(k,x.active?.[k]);return r}
 function init(r){r.tidecity=normalize(r.tidecity);return r}
 function totalStars(r){return [...Object.values(r.dive),...Object.values(r.race)].flatMap(x=>Object.values(x)).concat(r.chapters).reduce((n,x)=>n+x.stars,0)}
 function unlocked(r,k,id){let i=REGIONS.findIndex(x=>x.id===id);return i===0||i>0&&Object.values(r[k][REGIONS[i-1].id]).some(x=>x.stars>0)}
 function chapterOpen(r,i){return Number.isInteger(i)&&i>=1&&i<=CHAPTERS&&(i===1||r.chapters[i-2].stars>0)}
 function start(r,k,o){if(!own(ENGINES,k)||r.active[k]||!obj(o))return false;let spec;if(k==='clock'){if(o.daily)spec={seed:hash('tideclock'+o.daily),n:5,chapter:0,daily:o.daily};else if(o.chapter){if(!chapterOpen(r,o.chapter))return false;spec=clockChapter(o.chapter)}else spec={seed:o.seed,n:o.n,chapter:0}}else{let who=k==='dive'?PERSON:CRAFT;if(o.daily)spec={region:'library',mode:'normal',seed:hash('tide'+k+o.daily),daily:o.daily};else{if(!unlocked(r,k,o.region)||!own(MODES,o.mode)||!own(who,o.who)||who[o.who].need>totalStars(r))return false;spec={region:o.region,mode:o.mode,seed:o.seed,who:o.who,up:r.up}}}let s=ENGINES[k].create(spec);if(!s)return false;r.active[k]={spec:s.spec,log:[]};return true}
-function operate(r,k,a){if(!own(ENGINES,k)||!r.active[k])return null;let e=ENGINES[k],x=r.active[k];if(x.log.length>=e.max)return null;let s=replay(k,x);if(!s||!e.apply(s,a))return null;x.log.push(clone(a));if(!['won','lost'].includes(s.phase))return {state:s,done:false};
+function operate(r,k,a){if(!own(ENGINES,k)||!r.active[k])return null;let e=ENGINES[k],x=r.active[k];if(x.log.length>=e.max)return null;let s=replay(k,x);if(!s||!e.apply(s,a))return null;x.log.push(clone(a));delete x.recovered;if(!['won','lost'].includes(s.phase))return {state:s,done:false};
  let z=e.stars(s),rec=null,delta=0,best=k==='dive'?s.score:k==='race'?Math.max(0,1000-(s.turn*15+s.rank*80+s.damage*25)):Math.max(0,1000-clockRun(s).used*10-s.hints*80);
  if(s.spec.daily){r.daily[s.spec.daily]??=Object.fromEntries(Object.keys(ENGINES).map(k=>[k,row()]));rec=r.daily[s.spec.daily][k]}else if(k==='clock'){if(s.spec.chapter)rec=r.chapters[s.spec.chapter-1]}else rec=r[k][s.spec.region][s.spec.mode];if(rec){rec.tries++;if(z)rec.wins++;delta=Math.max(0,z-rec.stars);rec.stars=Math.max(z,rec.stars);rec.best=Math.max(best,rec.best);r.points=Math.min(1e6,r.points+delta*(s.spec.daily?2:3))}
  r.active[k]=null;return {state:s,done:true,stars:z,points:delta*(s.spec.daily?2:3)}}
 function abandon(r,k){if(!own(ENGINES,k)||!r.active[k])return false;r.active[k]=null;return true}
 function upgrade(r,id){let u=MODULES.find(q=>q.id===id);if(!u||r.up[id]>=u.max||r.points<u.cost[r.up[id]])return false;r.points-=u.cost[r.up[id]];r.up[id]++;return true}
-g.TideCity={MODES,REGIONS,REG,CREW,PERSON,FOES,FOE,MODULES,CRAFTS,CRAFT,MANEUVERS,RACE_LEN,RACE_TURNS,CHAPTERS,CMDNAME,CMDS,N,FLOORS,hash,rng,near,adj,dist,reach,direction,alive,canExit,diveCreate,diveApply,diveLegal,diveForecast,diveStars,clockChapter,clockCreate,clockRun,clockLegal,clockApply,clockStars,solveClock,compress,raceCreate,sector,raceLegal,raceDrive,raceStars,normalize,init,totalStars,unlocked,chapterOpen,start,operate,abandon,upgrade,replay};
+g.TideCity={MODES,REGIONS,REG,CREW,PERSON,FOES,FOE,MODULES,CRAFTS,CRAFT,MANEUVERS,RACE_LEN,RACE_TURNS,CHAPTERS,CMDNAME,CMDS,N,FLOORS,hash,rng,near,adj,dist,reach,direction,alive,canExit,diveCreate,diveApply,diveLegal,diveForecast,diveStars,clockChapter,clockCreate,clockRun,clockLegal,clockApply,clockStars,solveClock,compress,raceCreate,sector,raceLegal,raceDrive,raceForecast,raceStars,normalize,init,totalStars,unlocked,chapterOpen,start,operate,abandon,upgrade,replay};
 })(typeof window==='undefined'?globalThis:window);
