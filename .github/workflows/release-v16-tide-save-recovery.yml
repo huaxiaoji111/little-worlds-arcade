@@ -7,6 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: littleworlds-v16-tide-save-recovery-release
+  # Retry-safe workflow. One historical checkout can be transiently slow on the SHA-256 repository.
   cancel-in-progress: true
 jobs:
   build:
