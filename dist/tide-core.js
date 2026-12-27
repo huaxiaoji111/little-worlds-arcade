@@ -115,7 +115,7 @@ function clockApply(s,a){if(!clockLegal(s,a))return false;let [op,i,x]=a;
  if(op==='hint'){s.hints++;s.last='参考见证 '+s.witness.slice(0,Math.min(s.witness.length,2*s.hints)).map(x=>CMDNAME[x.cmd]+(x.count>1?'×'+x.count:'')).join(' → ');return true}
  s.undo.push(clone(s.program));if(s.undo.length>60)s.undo.shift();if(op==='add')s.program.push({cmd:i,count:1});if(op==='count')s.program[i].count=x;if(op==='remove')s.program.splice(i,1);if(op==='swap')[s.program[i],s.program[x]]=[s.program[x],s.program[i]];if(op==='reset')s.program=[];s.last='程序已更新';return true}
 function clockStars(s){return s.phase==='won'?Math.max(1,3-s.hints-(s.attempts>3?1:0)):0}
-function clockForecast(s){if(!s||s.phase!=='playing')return null;let q=clockRun(s);return {program:s.program.map(x=>({cmd:x.cmd,count:x.count})),steps:q.used,budget:s.budget,remaining:Math.max(0,s.budget-q.used),won:q.won,crash:!!q.state.crash,done:!!q.state.done,position:q.state.pos,phase:q.state.phase,hints:s.hints};}
+function clockForecast(s){if(!s||s.phase!=='playing')return null;let q=clockRun(s);return {program:s.program.map(x=>({cmd:x.cmd,count:x.count})),steps:q.used,budget:s.budget,remaining:Math.max(0,s.budget-q.used),won:q.won,crash:!!q.state.crash,done:!!q.state.done,position:q.state.pos,phase:q.state.phase,hints:s.hints,trace:q.trace.map((x,i)=>({step:i,pos:x.pos,cmd:x.cmd,crash:!!x.crash,done:!!x.done,phase:x.phase}))};}
 /* Turn-based three-lane glider racing. Every sector is resolved by momentum and terrain. */
 const CRAFTS=[{id:'manta',name:'碧鳐',art:0,max:5,energy:7,heat:8,need:0,desc:'均衡 · 速度5 / 能量7'},
  {id:'shell',name:'琥珀贝',art:1,max:4,energy:10,heat:9,need:4,desc:'续航 · 能量10'},
