@@ -14,26 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      # The repository can use either SHA-1 or SHA-256 Git object format.
-      # Initialize the correct format before fetching; never persist the job token.
-      - name: Checkout exact release revision (SHA-1 or SHA-256)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          case "${#GITHUB_SHA}" in
-            40) format=sha1 ;;
-            64) format=sha256 ;;
-            *) echo 'Unsupported commit ID format'; exit 1 ;;
-          esac
-          git init --object-format="$format" .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          branch="${GITHUB_REF#refs/heads/}"
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          echo "::add-mask::$auth"
-          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
-          unset auth
-          git checkout --detach "refs/remotes/origin/$branch"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved; refusing to publish.'; exit 1; }
+      - name: Checkout exact release revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Assert exact release revision
+        run: test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
       - name: Verify entire source SHA-256 snapshot
         run: sha256sum -c SHA256SUMS.txt
       - uses: actions/setup-python@v5
