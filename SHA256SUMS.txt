@@ -1219,5 +1219,5 @@ a98fbfb0c1829641d9c96f6d1d8048b50ce5cc1e3791c5f3da9c569a2e87e1b2  ./test-voyage.
 
 e9d1e24308ef042e2a658918e389986440d6bd7933120dbd1e435df2902a3aed  ./qa/race-forecast.cjs
 0f82c6f4a7f9fa2545d57aea70b4e38d6b25956e918bf6cd57175174c4660cea  ./.github/workflows/release-v16-tide-forecast.yml
-4b785a8563e7ecafab494a64adedbfc0f7040e94a70665a574b03818b129c25b  ./qa/clock-forecast.cjs
+182c3e9bf3b9843f877d3a5624c0e711c1842c550c0b2da0ed4713ec435109fd  ./qa/clock-forecast.cjs
 2d4d6917e45bc9c92f3aaeeecefb7ad901517afbfcf8ab88b92378d12822321a  ./.github/workflows/release-v16-clock-forecast.yml
