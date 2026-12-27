@@ -399,10 +399,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo 'Preview tag already exists; refusing to overwrite.'
-            exit 1
+          tag=v16.0.0-preview.22
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+            test "$draft" = "true"
+            target=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)
+            test "$target" = "884e3abcb4819c64da1edecbb67542e385553f9f32a9d87eb6ef831b96a5ee5d"
+            expected=$(sha256sum build-output/SHA256SUMS-release.txt | cut -d' ' -f1)
+            actual=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name=="SHA256SUMS-release.txt") | .digest' | sed 's/^sha256://')
+            test -n "$actual" && test "$actual" = "$expected"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
+          else
+            mapfile -t assets < <(find build-output -maxdepth 1 -type f ! -name 'browser-*.sha256' -print | sort)
+            test "${#assets[@]}" -gt 1
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮续航（第二十二预览）" --notes "Preview 22 validates damaged-save recovery and continued play. See the repository release notes in the source commit." "${assets[@]}"
           fi
-          mapfile -t assets < <(find build-output -maxdepth 1 -type f ! -name 'browser-*.sha256' -print | sort)
-          test "${#assets[@]}" -gt 1
-          gh release create v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮续航（第二十二预览）" --notes "Preview 22 validates damaged-save recovery and continued play. See the repository release notes in the source commit." "${assets[@]}"
