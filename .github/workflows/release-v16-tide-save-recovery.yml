@@ -307,6 +307,7 @@ jobs:
     needs: [build, raster, browser]
     permissions:
       contents: write
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -350,6 +351,14 @@ jobs:
           ):
               assert sha256((root / name).read_bytes()).hexdigest() == asset['sha256'], name
           PYVERIFY
+      - name: Retrieve artifacts from the original Preview 22 build
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52147116212
+          pattern: preview22-*
+          merge-multiple: true
+          path: original-build
       - name: Publish previously verified Preview 22 draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -381,10 +390,39 @@ jobs:
               name = Path(name).name
               assert name not in checks
               checks[name] = 'sha256:' + digest
-          assert assets == {**checks, 'SHA256SUMS-release.txt': 'sha256:' + manifest_digest}
+          expected_assets = {**checks, 'SHA256SUMS-release.txt': 'sha256:' + manifest_digest}
+          assert all(expected_assets.get(name) == digest for name, digest in assets.items())
+          assert len(checks) == 74
+          missing = sorted(expected_assets.keys() - assets.keys())
+          files = []
+          for name in missing:
+              candidate = Path('original-build') / name
+              assert candidate.is_file() and not candidate.is_symlink(), name
+              assert 'sha256:' + sha256(candidate.read_bytes()).hexdigest() == expected_assets[name], name
+              files.append(str(candidate))
+          (tmp / 'preview22-missing.txt').write_text(''.join(name + '\n' for name in files))
+          (tmp / 'preview22-expected.json').write_text(json.dumps(expected_assets))
           assert checks['LittleWorlds-16.0-preview.apk'] == 'sha256:edef15fcf8710162a5ea6c17b82a8cdb4a44ede05a09deeadea9eec2199b4c76'
           current = Path('build-output/LittleWorlds-16.0-offline.html').read_bytes()
           assert checks['LittleWorlds-16.0-offline.html'] == 'sha256:' + sha256(current).hexdigest()
           PYDRAFT
+          mapfile -t missing < "$RUNNER_TEMP/preview22-missing.txt"
+          if [ "${#missing[@]}" -gt 0 ]; then
+            gh release upload v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" "${missing[@]}"
+          fi
+          gh api "$release" > "$RUNNER_TEMP/preview22-ready.json"
+          python - <<'PYREADY'
+          from pathlib import Path
+          import json
+          import os
+
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          release = json.loads((tmp / 'preview22-ready.json').read_text())
+          expected = json.loads((tmp / 'preview22-expected.json').read_text())
+          assert release['draft'] is True and release['prerelease'] is True
+          assert release['tag_name'] == json.loads((tmp / 'preview22-draft.json').read_text())['tag_name']
+          assert release['target_commitish'] == '884e3abcb4819c64da1edecbb67542e385553f9f32a9d87eb6ef831b96a5ee5d'
+          assert {a['name']: a['digest'] for a in release['assets'] if a['state'] == 'uploaded'} == expected
+          PYREADY
           gh api --method PATCH "$release" -F draft=false --jq .html_url
           gh release view v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" --json isDraft --jq 'if .isDraft then error("Draft was not published") else .isDraft end'
