@@ -16,10 +16,26 @@ async function run(browser,url,viewport,offline=false){
   await action.click();
   const active=await page.evaluate(()=>JSON.parse(localStorage.getItem('little-worlds-v1')).tidecity.active.dive);A.ok(active&&active.log.length>=1);
   if(shot){await loc('#tide-body').evaluate(e=>e.scrollTop=0);await page.screenshot({path:dir+'/forecast.png',animations:'disabled'})}
-  await page.reload();const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem('little-worlds-v1')).tidecity.active.dive);A.ok(persisted&&persisted.log.length>=1);A.deepEqual(errors,[]);A.deepEqual(bad,[]);
-  console.log('PASS',viewport.width,offline?'offline':'source','forecast panel, legal action preview, save reload');
+  await page.evaluate(() => {
+   const key = 'little-worlds-v1';
+   const record = JSON.parse(localStorage.getItem(key));
+   record.tidecity.active.dive.log.push(['move', 999], ['end']);
+   localStorage.setItem(key, JSON.stringify(record));
+  });
+  await page.reload();
+  await loc('#tide-banner [data-td="open"][data-val="dive"]').click();
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('little-worlds-v1')).tidecity.active.dive);
+  A.deepEqual(await saved(), {...active, recovered: 2});
+  A.match(await loc('#tide-body .mn-notice').innerText(), /跳过 2 条存档记录/);
+  await preview.waitFor();
+  const next = loc('#tide-body [data-td="act"]:enabled').first();
+  const selected = JSON.parse(await next.getAttribute('data-val'));
+  await next.click();
+  A.deepEqual(await saved(), {...active, log: [...active.log, selected]});
+  A.deepEqual(errors,[]);A.deepEqual(bad,[]);
+  console.log('PASS',viewport.width,offline?'offline':'source','forecast panel, damaged save recovery and continued play');
  }finally{await page.close()}
 }
-(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox','--mute-audio']});try{let url=process.env.ARCADE_URL||'http://127.0.0.1:8765/';for(const v of [{width:390,height:844},{width:360,height:640},{width:1280,height:900}])await run(browser,url,v);if(!process.env.SOURCE_ONLY){const f=fs.readdirSync('build-output').find(x=>x.endsWith('网页版.html'));A.ok(f);await run(browser,pathToFileURL(path.resolve('build-output',f)).href,{width:390,height:844},true)}}finally{await browser.close()}
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox','--mute-audio']});try{let url=process.env.ARCADE_URL||'http://127.0.0.1:8765/';for(const v of [{width:390,height:844},{width:360,height:640},{width:1280,height:900}])await run(browser,url,v);if(!process.env.SOURCE_ONLY){const f=fs.readdirSync('build-output').find(x=>x.endsWith('网页版.html'));A.ok(f);await run(browser,pathToFileURL(path.resolve('build-output',f)).href,{width:390,height:844},true)}}finally{await browser.close()}
 if(fs.existsSync(dir+'/forecast.png')){const c=createCanvas(390,844),ctx=c.getContext('2d');ctx.drawImage(await loadImage(dir+'/forecast.png'),0,0,390,844);fs.writeFileSync('build-output/LittleWorlds-16.0-dive-forecast-browser.jpg',c.toBuffer('image/jpeg',88))}
 })().catch(e=>{console.error(e);process.exitCode=1});

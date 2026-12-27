@@ -1,0 +1,429 @@
+name: Build, verify and publish Preview 22
+on:
+  push:
+    branches: ['codex/tide-save-recovery']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: littleworlds-v16-tide-save-recovery-release
+  # Retry-safe workflow. One historical checkout can be transiently slow on the SHA-256 repository.
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/codex/tide-save-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Full regression, APK signing and standalone HTML
+        env:
+          PREVIEW_SIGNING_KEY_B64: ${{ secrets.PREVIEW_SIGNING_KEY_B64 }}
+          PREVIEW_SIGNING_CERT_B64: ${{ secrets.PREVIEW_SIGNING_CERT_B64 }}
+        run: |
+          python -m pip install -r requirements-build.txt
+          npm install --no-save @napi-rs/canvas
+          keydir="$RUNNER_TEMP/littleworlds-preview-signing"
+          umask 077
+          mkdir -p "$keydir"
+          if [ -n "$PREVIEW_SIGNING_KEY_B64" ] || [ -n "$PREVIEW_SIGNING_CERT_B64" ]; then
+            test -n "$PREVIEW_SIGNING_KEY_B64" && test -n "$PREVIEW_SIGNING_CERT_B64"
+            printf '%s' "$PREVIEW_SIGNING_KEY_B64" | base64 -d > "$keydir/arcade-signing-key.pem"
+            printf '%s' "$PREVIEW_SIGNING_CERT_B64" | base64 -d > "$keydir/arcade-certificate.der"
+          else
+            echo 'Using an isolated, temporary preview signing identity.'
+          fi
+          unset PREVIEW_SIGNING_KEY_B64 PREVIEW_SIGNING_CERT_B64
+          python package_v16.py --target all --keydir "$keydir"
+          node qa/finish-natural.cjs
+          node qa/mastery-witness.cjs
+          node qa/synergy-invariant-fuzz.cjs
+          cp 'build-output/微光游乐场16.0-晶潮遗城-自签名.apk' build-output/LittleWorlds-16.0-preview.apk
+          cp 'build-output/微光游乐场16.0-晶潮遗城网页版.html' build-output/LittleWorlds-16.0-offline.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview22-build
+          if-no-files-found: error
+          path: |
+            build-output/LittleWorlds-16.0-preview.apk
+            build-output/LittleWorlds-16.0-offline.html
+            build-output/validation-v16.json
+            build-output/quality-audit-v16.json
+            build-output/quality-full-v16.json
+            build-output/mastery-witness-v16.json
+            build-output/mastery-expansion-audit.json
+            build-output/mastery-complete-audit.json
+            build-output/balance-twelve-audit.json
+            build-output/balance-control-v16.json
+            build-output/swing-control-v16.json
+            build-output/swing-mastery-v16.json
+            build-output/lander-control-v16.json
+            build-output/lander-mastery-v16.json
+            build-output/rain-choices-v16.json
+            build-output/rain-control-v16.json
+            build-output/beacon-stamps-v16.json
+            build-output/beacon-control-v16.json
+            build-output/rescue-hold-v16.json
+            build-output/nonogram-draft-v16.json
+            build-output/dive-forecast-v16.json
+            build-output/skill-control-v16.json
+            build-output/skill-mastery-v16.json
+            build-output/synergy-policy-v16.json
+            build-output/synergy-invariant-fuzz.json
+            build-output/logic-depth-audit.json
+            build-output/quality-skill-v16.json
+            build-output/quality-frontier-v16.json
+            build-output/quality-frontier-skill-v16.json
+            build-output/quality-wave4-v16.json
+            build-output/quality-strategy-wave4-v16.json
+            build-output/detective-witness-audit.json
+            build-output/mosaic-hybrid-audit.json
+            build-output/rail-duty-audit.json
+            build-output/logistics-audit.json
+            build-output/quick-play-audit.json
+            build-output/flow-strategy-audit.json
+            build-output/flow-replay-audit.json
+            build-output/momentum-strategy-audit.json
+            build-output/momentum-route-audit.json
+            build-output/finish-mechanics-audit.json
+            build-output/finish-natural-routes.json
+            build-output/replay-history-audit.json
+            build-output/patron-policy-audit.json
+          retention-days: 30
+  raster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: All real canvas and legacy seed soak suites
+        run: |
+          npm install --no-save @napi-rs/canvas
+          mkdir -p build-output
+          node qa/synergy-raster.cjs
+          node qa/skill-raster.cjs
+          node qa/swing-raster.cjs
+          node qa/lander-raster.cjs
+          node qa/rain-raster.cjs
+          node qa/beacon-raster.cjs
+          node qa/rescue-raster.cjs
+          node qa/nonogram-raster.cjs
+          node qa/balance-raster.cjs
+          node qa/mastery-complete-raster.cjs
+          node qa/finish-raster.cjs
+          node qa/momentum-raster.cjs
+          node qa/flow-raster.cjs
+          node qa/logistics-raster.cjs
+          node qa/depth-raster.cjs
+          node qa/frontier-raster.cjs
+          node qa/constellation-raster.cjs build-output/wave4-constellation
+          node qa/horizon-raster.cjs build-output/wave4-horizon
+          node qa/wave4-montage.cjs
+          node qa/dream-soak.cjs
+          node qa/dream-raster.cjs
+          node qa/promenade-soak.cjs
+          node qa/promenade-raster.cjs
+          node qa/master-raster.cjs
+          node qa/advanced-raster.cjs
+          node qa/forge-raster.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview22-raster
+          if-no-files-found: error
+          path: |
+            build-output/LittleWorlds-16.0-balance-scenes.jpg
+            build-output/LittleWorlds-16.0-swing-scenes.jpg
+            build-output/LittleWorlds-16.0-lander-scenes.jpg
+            build-output/LittleWorlds-16.0-rain-scenes.jpg
+            build-output/LittleWorlds-16.0-beacon-scenes.jpg
+            build-output/LittleWorlds-16.0-rescue-scenes.jpg
+            build-output/LittleWorlds-16.0-nonogram-scenes.jpg
+            build-output/LittleWorlds-16.0-skill-scenes.jpg
+            build-output/LittleWorlds-16.0-synergy-scenes.jpg
+            build-output/LittleWorlds-16.0-crown-scenes.jpg
+            build-output/LittleWorlds-16.0-wave4-levels.jpg
+            build-output/LittleWorlds-16.0-depth-levels.jpg
+            build-output/LittleWorlds-16.0-logistics-levels.jpg
+            build-output/LittleWorlds-16.0-flow-levels.jpg
+            build-output/LittleWorlds-16.0-momentum-levels.jpg
+            build-output/LittleWorlds-16.0-finish-levels.jpg
+          retention-days: 30
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [diveforecast, nonogram, rescue, beacon, rain, landing, swing, skill, synergy, balance, complete, mastery, current, depth, classic, legacy390, legacy360, legacy1280]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact release revision (SHA-1 or SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo 'Unsupported commit ID format'; exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          branch="${GITHUB_REF#refs/heads/}"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+          unset auth
+          git checkout --detach "refs/remotes/origin/$branch"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser setup and deterministic offline snapshot
+        run: |
+          npm install --no-save playwright @napi-rs/canvas
+          npx playwright install --with-deps chromium
+          python bundle.py
+          sha256sum 'build-output/微光游乐场16.0-晶潮遗城网页版.html' | cut -d' ' -f1 > "build-output/browser-${{ matrix.suite }}.sha256"
+      - name: Full Chromium interaction suite
+        env:
+          SUITE: ${{ matrix.suite }}
+          ARCADE_VERSION: '16.0'
+        run: |
+          python -m http.server 8765 --directory dist > /tmp/arcade-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          case "$SUITE" in
+            diveforecast) node qa/browser-dive-forecast.cjs ;;
+            nonogram) node qa/browser-nonogram.cjs ;;
+            rescue) node qa/browser-rescue.cjs ;;
+            beacon) node qa/browser-beacon.cjs ;;
+            rain) node qa/browser-rain.cjs ;;
+            landing) node qa/browser-lander.cjs ;;
+            swing) node qa/browser-swing.cjs ;;
+            skill) node qa/browser-skill.cjs ;;
+            synergy) node qa/browser-synergy.cjs ;;
+            balance) node qa/browser-balance-twelve.cjs ;;
+            complete) node qa/browser-mastery-complete.cjs ;;
+            mastery) node qa/browser-mastery-expansion.cjs ;;
+            current)
+              node qa/patron-policy.cjs 80
+              node qa/browser-replay.cjs
+              node qa/browser-finish.cjs
+              node qa/browser-momentum.cjs
+              node qa/browser-flow.cjs
+              ;;
+            depth)
+              node qa/browser-logistics.cjs
+              node qa/browser-depth.cjs
+              node qa/browser-quality-full.cjs
+              node qa/browser-quality-wave4.cjs
+              ;;
+            classic)
+              node qa/browser-tide.cjs
+              node qa/tide-preview.cjs
+              node qa/browser-moon.cjs
+              node qa/browser-forge.cjs
+              node qa/browser-voyage.cjs
+              ;;
+            legacy*) QA_WIDTH="${SUITE#legacy}" node qa/browser-v14.cjs ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview22-browser-${{ matrix.suite }}
+          if-no-files-found: error
+          path: |
+            build-output/browser-${{ matrix.suite }}.sha256
+            build-output/LittleWorlds-16.0-preview.jpg
+            build-output/LittleWorlds-16.0-replay-levels.jpg
+            build-output/LittleWorlds-16.0-mastery-levels.jpg
+            build-output/LittleWorlds-16.0-balance-browser.jpg
+            build-output/LittleWorlds-16.0-swing-browser.jpg
+            build-output/LittleWorlds-16.0-lander-browser.jpg
+            build-output/LittleWorlds-16.0-rain-browser.jpg
+            build-output/LittleWorlds-16.0-beacon-browser.jpg
+            build-output/LittleWorlds-16.0-rescue-browser.jpg
+            build-output/LittleWorlds-16.0-nonogram-browser.jpg
+            build-output/LittleWorlds-16.0-dive-forecast-browser.jpg
+            build-output/LittleWorlds-16.0-skill-browser.jpg
+            build-output/LittleWorlds-16.0-synergy-browser.jpg
+            build-output/LittleWorlds-16.0-crown-levels.jpg
+          retention-days: 30
+  publish:
+    if: github.ref == 'refs/heads/codex/tide-save-recovery'
+    needs: [build, raster, browser]
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preview22-*
+          merge-multiple: true
+          path: build-output
+      - name: Confirm downloaded artifacts
+        run: test -d build-output
+      - name: Verify tested offline artifact and candidate package
+        run: |
+          expected=$(sha256sum build-output/LittleWorlds-16.0-offline.html | cut -d' ' -f1)
+          for suite in diveforecast nonogram rescue beacon rain landing swing skill synergy balance complete mastery current depth classic legacy390 legacy360 legacy1280; do
+            test "$(cat "build-output/browser-$suite.sha256")" = "$expected"
+          done
+          python - <<'PYVERIFY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json
+
+          root = Path('build-output')
+          report = json.loads((root / 'validation-v16.json').read_text())
+          html, apk = (
+              next(a for a in report['artifacts'] if a['file'].endswith(extension))
+              for extension in ('.html', '.apk')
+          )
+          assert report['release_preview'] == '16.0.0-preview.22'
+          assert report['official'] is False
+          assert apk['version_code'] == 16022 and apk['package'] == 'com.nxarcade.littleworlds.preview'
+          assert apk['certificate_sha256']
+          for asset, name in (
+              (html, 'LittleWorlds-16.0-offline.html'),
+              (apk, 'LittleWorlds-16.0-preview.apk'),
+          ):
+              assert sha256((root / name).read_bytes()).hexdigest() == asset['sha256'], name
+          PYVERIFY
+      - name: Retrieve artifacts from the original Preview 22 build
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52147116212
+          pattern: preview22-*
+          merge-multiple: true
+          path: original-build
+      - name: Publish previously verified Preview 22 draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Draft assets were uploaded for build 52147116212's fully tested source.
+          # Verify every asset digest against the existing draft manifest before making it public.
+          release="repos/$GITHUB_REPOSITORY/releases/499851693"
+          gh api "$release" > "$RUNNER_TEMP/preview22-draft.json"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/953676249" > "$RUNNER_TEMP/preview22-SHA256SUMS.txt"
+          python - <<'PYDRAFT'
+          from hashlib import sha256
+          from pathlib import Path
+          import json
+          import os
+
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          draft = json.loads((tmp / 'preview22-draft.json').read_text())
+          assert draft['draft'] is True and draft['prerelease'] is True
+          assert draft['tag_name'] == 'v16.0.0-preview.22'
+          assert draft['target_commitish'] == '884e3abcb4819c64da1edecbb67542e385553f9f32a9d87eb6ef831b96a5ee5d'
+          manifest = (tmp / 'preview22-SHA256SUMS.txt').read_bytes()
+          manifest_digest = sha256(manifest).hexdigest()
+          assert manifest_digest == '22ad97b92f0789281c27d23c0a9c9bd3e4c3951802ca38489cf0a243fbccc8ea'
+          assets = {a['name']: a['digest'] for a in draft['assets'] if a['state'] == 'uploaded'}
+          assert assets['SHA256SUMS-release.txt'] == 'sha256:' + manifest_digest
+          checks = {}
+          for row in manifest.decode().splitlines():
+              digest, name = row.split(maxsplit=1)
+              name = Path(name).name
+              assert name not in checks
+              checks[name] = 'sha256:' + digest
+          expected_assets = {**checks, 'SHA256SUMS-release.txt': 'sha256:' + manifest_digest}
+          assert all(expected_assets.get(name) == digest for name, digest in assets.items())
+          assert len(checks) == 74
+          missing = sorted(expected_assets.keys() - assets.keys())
+          files = []
+          for name in missing:
+              candidate = Path('original-build') / name
+              assert candidate.is_file() and not candidate.is_symlink(), name
+              assert 'sha256:' + sha256(candidate.read_bytes()).hexdigest() == expected_assets[name], name
+              files.append(str(candidate))
+          (tmp / 'preview22-missing.txt').write_text(''.join(name + '\n' for name in files))
+          (tmp / 'preview22-expected.json').write_text(json.dumps(expected_assets))
+          assert checks['LittleWorlds-16.0-preview.apk'] == 'sha256:edef15fcf8710162a5ea6c17b82a8cdb4a44ede05a09deeadea9eec2199b4c76'
+          current = Path('build-output/LittleWorlds-16.0-offline.html').read_bytes()
+          assert checks['LittleWorlds-16.0-offline.html'] == 'sha256:' + sha256(current).hexdigest()
+          PYDRAFT
+          mapfile -t missing < "$RUNNER_TEMP/preview22-missing.txt"
+          if [ "${#missing[@]}" -gt 0 ]; then
+            gh release upload v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" "${missing[@]}"
+          fi
+          gh api "$release" > "$RUNNER_TEMP/preview22-ready.json"
+          python - <<'PYREADY'
+          from pathlib import Path
+          import json
+          import os
+
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          release = json.loads((tmp / 'preview22-ready.json').read_text())
+          expected = json.loads((tmp / 'preview22-expected.json').read_text())
+          assert release['draft'] is True and release['prerelease'] is True
+          assert release['tag_name'] == json.loads((tmp / 'preview22-draft.json').read_text())['tag_name']
+          assert release['target_commitish'] == '884e3abcb4819c64da1edecbb67542e385553f9f32a9d87eb6ef831b96a5ee5d'
+          assert {a['name']: a['digest'] for a in release['assets'] if a['state'] == 'uploaded'} == expected
+          PYREADY
+          gh api --method PATCH "$release" -F draft=false --jq .html_url
+          gh release view v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" --json isDraft --jq 'if .isDraft then error("Draft was not published") else .isDraft end'
