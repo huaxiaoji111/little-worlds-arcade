@@ -58,6 +58,7 @@ def main():
     run('node','qa/nonogram-draft.cjs')
     run('node','qa/dive-forecast.cjs')
     run('node','qa/race-forecast.cjs')
+    run('node','qa/clock-forecast.cjs')
     run('node','qa/preview22-replay-boundary.cjs')
     run(sys.executable,'build.py',args.target,'--keydir',args.keydir.resolve(),*([] if args.official else ['--preview']))
     result={'version':'16.0','tests_passed':len(tests),'artifacts':[],'official':args.official}

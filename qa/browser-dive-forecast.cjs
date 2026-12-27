@@ -40,6 +40,13 @@ async function run(browser,url,viewport,offline=false){
   A.match(await forecast.innerText(),/推进/);A.match(await forecast.innerText(),/热/);
   await loc('#tide-body [data-td="lane"][data-val="0"]').click();
   A.match(await forecast.innerText(),/前进/);
+  await loc('#tide-body [data-td="tab"][data-val="clock"]').click();
+  await loc('#tide-body input[data-td-seed=clock]').fill('3');
+  await loc('#tide-body [data-td="free"]:enabled').click();
+  const clockForecast=loc('.td-clock-forecast');await clockForecast.waitFor();
+  A.match(await clockForecast.innerText(),/预计/);
+  const addForward=loc('#tide-body [data-td="act"]').filter({hasText:'F · 前行'}).first();
+  A.ok(await addForward.count());await addForward.click();A.match(await clockForecast.innerText(),/步/);
   A.deepEqual(errors,[]);A.deepEqual(bad,[]);
   console.log('PASS',viewport.width,offline?'offline':'source','forecast panel, damaged save recovery and continued play');
  }finally{await page.close()}
