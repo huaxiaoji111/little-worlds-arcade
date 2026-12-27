@@ -32,6 +32,14 @@ async function run(browser,url,viewport,offline=false){
   const selected = JSON.parse(await next.getAttribute('data-val'));
   await next.click();
   A.deepEqual(await saved(), {...active, log: [...active.log, selected]});
+  await loc('#tide-body [data-td="tab"][data-val="race"]').click();
+  await loc('#tide-body input[data-td-seed=race]').fill('2');
+  await loc('#tide-body [data-td="start"]:enabled').click();
+  const forecast=loc('.td-race-forecast-grid');await forecast.waitFor();
+  A.ok(await loc('.td-race-forecast').count()===5);
+  A.match(await forecast.innerText(),/推进/);A.match(await forecast.innerText(),/热/);
+  await loc('#tide-body [data-td="lane"][data-val="0"]').click();
+  A.match(await forecast.innerText(),/前进/);
   A.deepEqual(errors,[]);A.deepEqual(bad,[]);
   console.log('PASS',viewport.width,offline?'offline':'source','forecast panel, damaged save recovery and continued play');
  }finally{await page.close()}
