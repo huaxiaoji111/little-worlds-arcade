@@ -304,8 +304,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Publish tested artifacts only
-        run: test -d build-output
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -317,6 +315,8 @@ jobs:
           pattern: preview22-*
           merge-multiple: true
           path: build-output
+      - name: Confirm downloaded artifacts
+        run: test -d build-output
       - name: Verify exact tested offline artifact, reports and package before release
         run: |
           expected=$(sha256sum build-output/LittleWorlds-16.0-offline.html | cut -d' ' -f1)
