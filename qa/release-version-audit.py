@@ -37,5 +37,9 @@ if not workflow and ".github/workflows/" in os.environ.get("GITHUB_WORKFLOW_REF"
 if workflow:
     content = (ROOT / workflow).read_text(encoding="utf-8")
     tags = re.findall(r"gh release (?:view|create)\s+(v[\w.-]+)", content)
+    if workflow.endswith("/release-v16-tide-save-recovery.yml"):
+        # The existing verified draft is published by release ID after checking
+        # its version and digest, then queried by its public tag.
+        tags += re.findall(r"assert draft\['tag_name'\] == '(v[\w.-]+)'", content)
     assert tags == [PREVIEW_TAG, PREVIEW_TAG], f"Workflow tag mismatch: {tags} != {PREVIEW_TAG}"
 print("PASS: official +", PREVIEW_TAG, "binary manifests; four wrong-version rejections; workflow tag checked" if workflow else "binary manifests; four wrong-version rejections")

@@ -32,6 +32,8 @@ jobs:
           unset auth
           git checkout --detach "refs/remotes/origin/$branch"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -134,6 +136,8 @@ jobs:
           unset auth
           git checkout --detach "refs/remotes/origin/$branch"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -218,6 +222,8 @@ jobs:
           unset auth
           git checkout --detach "refs/remotes/origin/$branch"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Branch moved'; exit 1; }
+      - name: Verify entire source SHA-256 snapshot
+        run: sha256sum -c SHA256SUMS.txt
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -317,100 +323,68 @@ jobs:
           path: build-output
       - name: Confirm downloaded artifacts
         run: test -d build-output
-      - name: Verify exact tested offline artifact, reports and package before release
+      - name: Verify tested offline artifact and candidate package
         run: |
           expected=$(sha256sum build-output/LittleWorlds-16.0-offline.html | cut -d' ' -f1)
           for suite in diveforecast nonogram rescue beacon rain landing swing skill synergy balance complete mastery current depth classic legacy390 legacy360 legacy1280; do
             test "$(cat "build-output/browser-$suite.sha256")" = "$expected"
           done
-          python - <<'PY'
-          import json
+          python - <<'PYVERIFY'
+          from hashlib import sha256
           from pathlib import Path
-          p=Path('build-output/validation-v16.json')
-          obj=json.loads(p.read_text())
-          for asset in obj['artifacts']:
-              asset['file']='LittleWorlds-16.0-preview.apk' if asset['file'].endswith('.apk') else 'LittleWorlds-16.0-offline.html'
-          obj['chromium_interaction_checks']='passed'
-          obj['finish_natural_routes']=json.loads(Path('build-output/finish-natural-routes.json').read_text())
-          obj['finish_canvas_render_checks']=90
-          obj['finish_browser_checks']='passed: 3 source viewports and offline, eight late-stage controls and paired rotation'
-          obj['momentum_canvas_render_checks']=144
-          obj['momentum_browser_checks']='passed: 3 source viewports and offline; 8 games with new overlay controls and live actions'
-          obj['flow_canvas_render_checks']=54
-          obj['quick_play_browser_checks']='passed: 48 real menu starts, stable seed restart, automatic progression and offline controls'
-          obj['depth_browser_checks']='passed: 3 source viewports and offline, detective double-witness accusation, mosaic hybrid clues, rail inspections and 6 mastery medals'
-          obj['depth_canvas_render_checks']=54
-          obj['logistics_canvas_render_checks']=54
-          obj['logistics_browser_checks']='passed: 3 source viewports and offline replay of all three final-stage routes; exact scored settlement and one attempt per stage'
-          obj['full_quality_browser_checks']='passed: mastery persistence and final explicit nonogram markings on 3 viewports and offline'
-          obj['tide_browser_checks']='passed: 3 source viewports and offline; six-floor dive, complete race, program editor and replay, free puzzles, upgrades'
-          obj['moon_browser_checks']='passed: 3 source viewports and offline; 12-day garden, 8-wave defense and actual replay, formal and free three-mode puzzles'
-          obj['voyage_browser_checks']='passed: 3 source viewports and offline; full 8-stop voyage, 8-day harbor, four lab controls'
-          obj['real_preview_screenshots']=True
-          obj['canvas_render_checks']=336
-          obj['frontier_canvas_render_checks']=80
-          obj['master_chapters_verified']=80
-          obj['master_seed_witnesses']=8000
-          obj['master_canvas_render_checks']=160
-          obj['forge_canvas_render_checks']=72
-          obj['forge_station_seed_witnesses']=3200
-          obj['forge_recipes_and_orders_verified']=24
-          obj['forge_browser_checks']='passed'
-          obj['master_browser_game_count']=20
-          obj['circuit_legs_state_machine_verified']=84
-          obj['additional_seed_soak_cases']=21600
-          obj['legacy_v10_seed_soak_cases']=21600
-          obj['legacy_v10_canvas_render_checks']=240
-          obj['source_sha256_verified']=True
-          obj['wave4_late_chapter_full_browser_checks']=48
-          obj['wave4_constellation_horizon_canvas_renders']=500
-          obj['browser_expansion_game_count']=59
-          obj['quality_replay']['browser_checks']='passed: source at 390, 360, 1280 and network-blocked offline; two mode clears, historic records, actual patron and fusion actions and reload'
-          obj['quality_mastery']['browser_checks']='passed: three source viewports and network-blocked offline, legal new mastery completion/replay, hall upgrade, live earned focus and survey, persistence'
-          obj['quality_complete']['browser_checks']='passed: three viewports and network-blocked offline; legal prism mastery, crown threshold, live curling brake and reload'
-          obj['quality_complete']['new_scene_canvas_renders']=132
-          obj['quality_balance']['browser_checks']='passed: three viewports and network-blocked offline; inn booking, aqueduct moisture, museum restoration, curl ice and gate scoring; advanced action controls'
-          obj['quality_balance']['canvas_renders']=126
-          obj['parallel_browser_suites']=18
-          obj['quality_dive_forecast']['browser_checks']='passed: three source viewports and network-blocked offline; forecast display, damaged action-log recovery and continued play. The classic suite separately covers a full six-floor clear and clean save reload'
-          obj['quality_nonogram']['canvas_renders']=54
-          obj['quality_nonogram']['browser_checks']='passed: three source viewports and network-blocked offline; zero-cost note, clue count/conflict, actual straight drag, undo, expert board completion and persistence'
-          obj['quality_rescue']['canvas_renders']=54
-          obj['quality_rescue']['browser_checks']='passed: three source viewports and network-blocked offline; live pixel-directed manual steering, rope type, finite hold budget, complete expert rescue and persistence'
-          obj['quality_beacon']['canvas_renders']=54
-          obj['quality_beacon']['browser_checks']='passed: three source viewports and network-blocked offline; virtual-clock real input navigation, exact dark-window stamp settlement, score and persistence'
-          obj['quality_rain']['canvas_renders']=54
-          obj['quality_rain']['browser_checks']='passed: three source viewports and network-blocked offline; virtual-clock real touch/click color and paired choices, HUD, score and persistence'
-          obj['quality_landing']['canvas_renders']=54
-          obj['quality_landing']['browser_checks']='passed: three source viewports and network-blocked offline; real touch and click steering, vertical assist, signed offset, saved landing'
-          obj['quality_swing']['canvas_renders']=72
-          obj['quality_swing']['browser_checks']='passed: three source viewports and network-blocked offline; visible timing indicator, full nine-leap route, gold quota and saved clear'
-          obj['quality_skill_balance']['canvas_renders']=36
-          obj['quality_skill_balance']['browser_checks']='passed: three source viewports and network-blocked offline; actual brace, physical drop settlement, lens switching and shutter/film accounting'
-          obj['quality_synergy']['canvas_renders']=90
-          obj['quality_synergy']['invariant_fuzz']=json.loads(Path('build-output/synergy-invariant-fuzz.json').read_text())
-          obj['quality_synergy']['browser_checks']='passed: source at 390, 360, 1280 and network-blocked offline; catalog, real late-stage schedule and cargo, flood altars and rest-key clear'
-          obj['legacy_browser_gate']='passed: all three viewport suites, including offline'
-          obj['offline_sha256_cross_checked']=True
-          p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
-          PY
-          python qa/release-assets.py write
-      - name: Publish immutable prerelease
+          import json
+
+          root = Path('build-output')
+          report = json.loads((root / 'validation-v16.json').read_text())
+          html, apk = (
+              next(a for a in report['artifacts'] if a['file'].endswith(extension))
+              for extension in ('.html', '.apk')
+          )
+          assert report['release_preview'] == '16.0.0-preview.22'
+          assert report['official'] is False
+          assert apk['version_code'] == 16022 and apk['package'] == 'com.nxarcade.littleworlds.preview'
+          assert apk['certificate_sha256']
+          for asset, name in (
+              (html, 'LittleWorlds-16.0-offline.html'),
+              (apk, 'LittleWorlds-16.0-preview.apk'),
+          ):
+              assert sha256((root / name).read_bytes()).hexdigest() == asset['sha256'], name
+          PYVERIFY
+      - name: Publish previously verified Preview 22 draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=v16.0.0-preview.22
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
-            test "$draft" = "true"
-            target=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)
-            test "$target" = "884e3abcb4819c64da1edecbb67542e385553f9f32a9d87eb6ef831b96a5ee5d"
-            expected=$(sha256sum build-output/SHA256SUMS-release.txt | cut -d' ' -f1)
-            actual=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name=="SHA256SUMS-release.txt") | .digest' | sed 's/^sha256://')
-            test -n "$actual" && test "$actual" = "$expected"
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
-          else
-            mapfile -t assets < <(find build-output -maxdepth 1 -type f ! -name 'browser-*.sha256' -print | sort)
-            test "${#assets[@]}" -gt 1
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 晶潮续航（第二十二预览）" --notes "Preview 22 validates damaged-save recovery and continued play. See the repository release notes in the source commit." "${assets[@]}"
-          fi
+          # Draft assets were uploaded for build 52147116212's fully tested source.
+          # Verify every asset digest against the existing draft manifest before making it public.
+          release="repos/$GITHUB_REPOSITORY/releases/499851693"
+          gh api "$release" > "$RUNNER_TEMP/preview22-draft.json"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/953676249" > "$RUNNER_TEMP/preview22-SHA256SUMS.txt"
+          python - <<'PYDRAFT'
+          from hashlib import sha256
+          from pathlib import Path
+          import json
+          import os
+
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          draft = json.loads((tmp / 'preview22-draft.json').read_text())
+          assert draft['draft'] is True and draft['prerelease'] is True
+          assert draft['tag_name'] == 'v16.0.0-preview.22'
+          assert draft['target_commitish'] == '884e3abcb4819c64da1edecbb67542e385553f9f32a9d87eb6ef831b96a5ee5d'
+          manifest = (tmp / 'preview22-SHA256SUMS.txt').read_bytes()
+          manifest_digest = sha256(manifest).hexdigest()
+          assert manifest_digest == '22ad97b92f0789281c27d23c0a9c9bd3e4c3951802ca38489cf0a243fbccc8ea'
+          assets = {a['name']: a['digest'] for a in draft['assets'] if a['state'] == 'uploaded'}
+          assert assets['SHA256SUMS-release.txt'] == 'sha256:' + manifest_digest
+          checks = {}
+          for row in manifest.decode().splitlines():
+              digest, name = row.split(maxsplit=1)
+              name = Path(name).name
+              assert name not in checks
+              checks[name] = 'sha256:' + digest
+          assert assets == {**checks, 'SHA256SUMS-release.txt': 'sha256:' + manifest_digest}
+          assert checks['LittleWorlds-16.0-preview.apk'] == 'sha256:edef15fcf8710162a5ea6c17b82a8cdb4a44ede05a09deeadea9eec2199b4c76'
+          current = Path('build-output/LittleWorlds-16.0-offline.html').read_bytes()
+          assert checks['LittleWorlds-16.0-offline.html'] == 'sha256:' + sha256(current).hexdigest()
+          PYDRAFT
+          gh api --method PATCH "$release" -F draft=false --jq .html_url
+          gh release view v16.0.0-preview.22 --repo "$GITHUB_REPOSITORY" --json isDraft --jq 'if .isDraft then error("Draft was not published") else .isDraft end'
