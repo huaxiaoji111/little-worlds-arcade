@@ -17,7 +17,7 @@ jobs:
       - name: Checkout exact release revision
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 1
       - name: Assert exact release revision
         run: test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
