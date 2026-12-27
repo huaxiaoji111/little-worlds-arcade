@@ -41,7 +41,7 @@ c577b4bd9e6392a7cbcc719b8ccb4c558d0425a3e464a17a62b74b93a7ad38d1  ./android_game
 60635eb4772e920bb3687f060144afb61fa46248fb36d2505807542a1bb58583  ./android_games_build/littleworlds_v9_manifest.xml
 19d608fab02e183f2311017ecb626724953068d73aa84e0d627c1182987c0341  ./android_games_build/manifest_builder.py
 fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3  ./android_games_build/release-public-certificate.der
-4cc0ed5018bfc10d61a6368f02f79056292d723cca00dbf7293cb3354b8b17a4  ./android_games_build/release_version.py
+2faf11a498dfec0500cb052f4c7a9f577d681f98d21bd407224d7520488477de  ./android_games_build/release_version.py
 1ed868f91b095be7d61e26cb0caad852bfc4d5efbfdc1b97479f91e0f2fe301f  ./android_games_build/verify_apk.py
 8c97c9699dd0899149ee097e24dd9f7f4c83e29dabd0087fd2ed6ad3a9160cd0  ./artwork-originals/air.png
 722e7dbe8430a3b115743c4dbceb5ef07a4a2ac00d428efe91e49d30b0f8d06e  ./artwork-originals/alchemy.png
@@ -929,10 +929,10 @@ f8d808c2342baf7a8a87449cfc85b9281d0e60b4ae0f8d326e1725a8ad6688b3  ./dist/tea.web
 0f1fb20e1d007a8b418f8a809b1590785cbbf500f21a1f992be0a3f1ee5e4e7f  ./dist/theme-ocean.webp
 f34bfbb2faa72a86cf3c589130db4052b4d5d1d044881f181192abcc62a69ba0  ./dist/theme-sunrise.webp
 790396f0748864225c208ca13ae880f173009bc28e28cae4a2a22ccfdc858b26  ./dist/thread.webp
-dc86c663193a73061fdacdc5d3b50ae0789942d06a49ff8f57aa943cf7db622c  ./dist/tide-core.js
+7d9c9ec36684f2b0398db15a1726af0a267967469b438468db48c99c8d5827d5  ./dist/tide-core.js
 23daa0deca0852dd0a30d8b9cbe6ad747446b12c2cc60f591490ef0027c36962  ./dist/tide-hero.webp
 9facdc5312cd6e3880829cdaa031e7b0a74b70bfe06c3cac763a89a9ac635335  ./dist/tide-race.webp
-f273d73aa9c8802ecf913cf5539cb766d0c9dd07339f4b9df6c0b37ad465219b  ./dist/tide-ui.js
+190115813dd703a8a91d760d0eef5190731209d76f385927f8943867dbc368b5  ./dist/tide-ui.js
 ed252eec3f9fcb05ea2b67b9ea9a749f34fb631125165293110fc2e6f435b93b  ./dist/tide-zone0.webp
 eeecde36d079f8d9f0b4b57580c084d80fc3f0934eb595631bfe043aea5d9df7  ./dist/tide-zone1.webp
 9506e0d5f0160d755207c7fad456061b09d6774f9e0939ba929532ec105db75a  ./dist/tide-zone2.webp
@@ -1050,7 +1050,7 @@ aa9f86984a86cea4d035bf2ece688655991b26292d0c64b1e6935acbe4ef1df5  ./package_v11.
 007905668dfe1267a9e32f2ccd085504431e0531005da7239b9f227c5cbba413  ./package_v13.py
 408fd876bce3a0f09e15f118e27a8b25cc5811d7d9780ecce09641c8bc6fb893  ./package_v14.py
 e8af7e9c44a8743c6eee79e37ac77ab3684cf6943a2c5fb534491b974db59fca  ./package_v15.py
-c65c9d9ec0e5fbf60e4d4096fe1f5dca4774bb9370b16c3f42949814d5c33c1e  ./package_v16.py
+13970f7a10010b0652a8caadaf3c6261e25567537617c61e7d6f7a564e9d249f  ./package_v16.py
 af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.py
 692f0a66ff5c365dcbf4dd9a791a059db1328545540eb1295103cd2f5132d135  ./package_v7.py
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
@@ -1067,7 +1067,7 @@ b65ba53eb1aaec5bb01821df1e4e50c682d74892d01109111596b1686448efa7  ./qa/beacon-ra
 19adcb959af40192ba78fe58e1fc232f7559dccce9efa39a96b5d972b2be9c9d  ./qa/browser-balance-twelve.cjs
 e6d822838fdc1602969c6025b8037b9e7250db2cd1710d77634444c0494ff967  ./qa/browser-beacon.cjs
 2bfebfa338a7981f4d9b06cbe27bb2c6b377bab1301dd79ffbf31ed2e624dacd  ./qa/browser-depth.cjs
-3dbbbcd30aad7dd5e9cc82af310a4aecc87305415fe1ef81031022b87c5773b0  ./qa/browser-dive-forecast.cjs
+02fd37884ce35e7c4fea80a3f92aefbcc48bfafd9650b312251669c31108d81a  ./qa/browser-dive-forecast.cjs
 b3eebe7f747f08c71c130342e4110c12252c4cbc1aa5361b3431b7ebf7a5dc60  ./qa/browser-finish.cjs
 e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-flow.cjs
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
@@ -1221,3 +1221,5 @@ e9d1e24308ef042e2a658918e389986440d6bd7933120dbd1e435df2902a3aed  ./qa/race-fore
 0f82c6f4a7f9fa2545d57aea70b4e38d6b25956e918bf6cd57175174c4660cea  ./.github/workflows/release-v16-tide-forecast.yml
 182c3e9bf3b9843f877d3a5624c0e711c1842c550c0b2da0ed4713ec435109fd  ./qa/clock-forecast.cjs
 2d4d6917e45bc9c92f3aaeeecefb7ad901517afbfcf8ab88b92378d12822321a  ./.github/workflows/release-v16-clock-forecast.yml
+137c676eb1e8519016b65f79bd858105917b6ea8fae973feb3eda673b13b4df4  ./qa/clock-trace.cjs
+9ff4043e0073f5da5d48b3463fc681fd3b2658c7a6f976a0469f6770ead4f6ba  ./.github/workflows/release-v16-clock-trace.yml
