@@ -45,6 +45,7 @@ async function run(browser,url,viewport,offline=false){
   await loc('#tide-body [data-td="free"]:enabled').click();
   const clockForecast=loc('.td-clock-forecast');await clockForecast.waitFor();
   A.match(await clockForecast.innerText(),/预计/);
+  A.ok(await loc('.td-clock-trace li').count()>=1);
   const addForward=loc('#tide-body [data-td="act"]').filter({hasText:'F · 前行'}).first();
   A.ok(await addForward.count());await addForward.click();A.match(await clockForecast.innerText(),/步/);
   A.deepEqual(errors,[]);A.deepEqual(bad,[]);
