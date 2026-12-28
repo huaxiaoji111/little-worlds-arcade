@@ -65,6 +65,7 @@ def main():
     run('node','qa/race-recommendation-action.cjs')
     run('node','qa/race-recommendation-receipt.cjs')
     run('node','qa/race-recommendation-outcome.cjs')
+    run('node','qa/clock-risk-step.cjs')
     run('node','qa/clock-forecast.cjs')
     run('node','qa/clock-trace.cjs')
     run('node','qa/preview22-replay-boundary.cjs')
