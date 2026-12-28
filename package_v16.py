@@ -59,6 +59,7 @@ def main():
     run('node','qa/dive-forecast.cjs')
     run('node','qa/race-forecast.cjs')
     run('node','qa/race-recommendation.cjs')
+    run('node','qa/race-recommendation-band.cjs')
     run('node','qa/clock-forecast.cjs')
     run('node','qa/clock-trace.cjs')
     run('node','qa/preview22-replay-boundary.cjs')
