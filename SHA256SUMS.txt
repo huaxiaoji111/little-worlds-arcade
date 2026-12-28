@@ -41,7 +41,7 @@ c577b4bd9e6392a7cbcc719b8ccb4c558d0425a3e464a17a62b74b93a7ad38d1  ./android_game
 60635eb4772e920bb3687f060144afb61fa46248fb36d2505807542a1bb58583  ./android_games_build/littleworlds_v9_manifest.xml
 19d608fab02e183f2311017ecb626724953068d73aa84e0d627c1182987c0341  ./android_games_build/manifest_builder.py
 fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3  ./android_games_build/release-public-certificate.der
-8b0b6da9bdc120dc45182d608be358e1384bb64885bd608c284b69eca6deb79d  ./android_games_build/release_version.py
+a844f6ff48518267f7e814a77992883d832054653ea9479258169371fbab1573  ./android_games_build/release_version.py
 1ed868f91b095be7d61e26cb0caad852bfc4d5efbfdc1b97479f91e0f2fe301f  ./android_games_build/verify_apk.py
 8c97c9699dd0899149ee097e24dd9f7f4c83e29dabd0087fd2ed6ad3a9160cd0  ./artwork-originals/air.png
 722e7dbe8430a3b115743c4dbceb5ef07a4a2ac00d428efe91e49d30b0f8d06e  ./artwork-originals/alchemy.png
@@ -932,7 +932,7 @@ f34bfbb2faa72a86cf3c589130db4052b4d5d1d044881f181192abcc62a69ba0  ./dist/theme-s
 7d9c9ec36684f2b0398db15a1726af0a267967469b438468db48c99c8d5827d5  ./dist/tide-core.js
 23daa0deca0852dd0a30d8b9cbe6ad747446b12c2cc60f591490ef0027c36962  ./dist/tide-hero.webp
 9facdc5312cd6e3880829cdaa031e7b0a74b70bfe06c3cac763a89a9ac635335  ./dist/tide-race.webp
-e76dd1ca7f763b5dd67675b02da684be2dc39a7932c7dd6c48ab2f58aaa2d85a  ./dist/tide-ui.js
+061526e49717175e6e53e50041939acd24f111033edfd1cec748dc3babe2884e  ./dist/tide-ui.js
 ed252eec3f9fcb05ea2b67b9ea9a749f34fb631125165293110fc2e6f435b93b  ./dist/tide-zone0.webp
 eeecde36d079f8d9f0b4b57580c084d80fc3f0934eb595631bfe043aea5d9df7  ./dist/tide-zone1.webp
 9506e0d5f0160d755207c7fad456061b09d6774f9e0939ba929532ec105db75a  ./dist/tide-zone2.webp
@@ -1067,7 +1067,7 @@ b65ba53eb1aaec5bb01821df1e4e50c682d74892d01109111596b1686448efa7  ./qa/beacon-ra
 19adcb959af40192ba78fe58e1fc232f7559dccce9efa39a96b5d972b2be9c9d  ./qa/browser-balance-twelve.cjs
 e6d822838fdc1602969c6025b8037b9e7250db2cd1710d77634444c0494ff967  ./qa/browser-beacon.cjs
 2bfebfa338a7981f4d9b06cbe27bb2c6b377bab1301dd79ffbf31ed2e624dacd  ./qa/browser-depth.cjs
-f39393da1c71cfac97481ee9204352ce43cff2bf28ed6d7e231e394e9667e41b  ./qa/browser-dive-forecast.cjs
+9c190bd1341a962d5d8bd6633b7b702e68bc3c1bf85bddf4363a1cd4aa00ca84  ./qa/browser-dive-forecast.cjs
 b3eebe7f747f08c71c130342e4110c12252c4cbc1aa5361b3431b7ebf7a5dc60  ./qa/browser-finish.cjs
 e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-flow.cjs
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
@@ -1226,3 +1226,4 @@ e9d1e24308ef042e2a658918e389986440d6bd7933120dbd1e435df2902a3aed  ./qa/race-fore
 216d3aac40efd2623c1aecff00dfd2598cd932d5d9efd7693974fef317584e76  ./.github/workflows/release-v16-clock-stepper.yml
 f37daa9a5700ea432869927ed7c0eda50b971ff062f95e46ba259c9f41e8908c  ./.github/workflows/release-v16-clock-status.yml
 8425f1dbe23f4ba6a569a391b08d4ca5139f90245ecbcdf76fc92786c06eb18b  ./.github/workflows/release-v16-race-recommendation.yml
+4e4100b4a1c0323c419019510f492cc289db2212b45ffcfb4a4821a1ab6aa270  ./.github/workflows/release-v16-race-rationale.yml
