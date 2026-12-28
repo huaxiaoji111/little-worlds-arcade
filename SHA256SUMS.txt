@@ -41,7 +41,7 @@ c577b4bd9e6392a7cbcc719b8ccb4c558d0425a3e464a17a62b74b93a7ad38d1  ./android_game
 60635eb4772e920bb3687f060144afb61fa46248fb36d2505807542a1bb58583  ./android_games_build/littleworlds_v9_manifest.xml
 19d608fab02e183f2311017ecb626724953068d73aa84e0d627c1182987c0341  ./android_games_build/manifest_builder.py
 fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3  ./android_games_build/release-public-certificate.der
-4dda0f3674b65439124b96066d9a37fd357a49f77689a0385a5d5fee625ecfef  ./android_games_build/release_version.py
+3d307928b9b99458c2671ebda73887a524d4e261c9f2b5e6407ac815b1c43731  ./android_games_build/release_version.py
 1ed868f91b095be7d61e26cb0caad852bfc4d5efbfdc1b97479f91e0f2fe301f  ./android_games_build/verify_apk.py
 8c97c9699dd0899149ee097e24dd9f7f4c83e29dabd0087fd2ed6ad3a9160cd0  ./artwork-originals/air.png
 722e7dbe8430a3b115743c4dbceb5ef07a4a2ac00d428efe91e49d30b0f8d06e  ./artwork-originals/alchemy.png
@@ -929,10 +929,10 @@ f8d808c2342baf7a8a87449cfc85b9281d0e60b4ae0f8d326e1725a8ad6688b3  ./dist/tea.web
 0f1fb20e1d007a8b418f8a809b1590785cbbf500f21a1f992be0a3f1ee5e4e7f  ./dist/theme-ocean.webp
 f34bfbb2faa72a86cf3c589130db4052b4d5d1d044881f181192abcc62a69ba0  ./dist/theme-sunrise.webp
 790396f0748864225c208ca13ae880f173009bc28e28cae4a2a22ccfdc858b26  ./dist/thread.webp
-27d0592ce8e053335dc571570b26cb1768b3f4586677f2b98f9985793dc25b49  ./dist/tide-core.js
+25d983f30dbe81fe911f3a7bafc228a42ca1332591050a8090a54cefe8b4eff8  ./dist/tide-core.js
 23daa0deca0852dd0a30d8b9cbe6ad747446b12c2cc60f591490ef0027c36962  ./dist/tide-hero.webp
 9facdc5312cd6e3880829cdaa031e7b0a74b70bfe06c3cac763a89a9ac635335  ./dist/tide-race.webp
-a9a8c3a3f7ab010db67b62169a8561dd7139cc1d25a8b00a06553a8995677e9f  ./dist/tide-ui.js
+32cdec07f4e22c2c6de2d82424451265a80f47094aa5e95784a53025647a2512  ./dist/tide-ui.js
 ed252eec3f9fcb05ea2b67b9ea9a749f34fb631125165293110fc2e6f435b93b  ./dist/tide-zone0.webp
 eeecde36d079f8d9f0b4b57580c084d80fc3f0934eb595631bfe043aea5d9df7  ./dist/tide-zone1.webp
 9506e0d5f0160d755207c7fad456061b09d6774f9e0939ba929532ec105db75a  ./dist/tide-zone2.webp
@@ -1050,7 +1050,7 @@ aa9f86984a86cea4d035bf2ece688655991b26292d0c64b1e6935acbe4ef1df5  ./package_v11.
 007905668dfe1267a9e32f2ccd085504431e0531005da7239b9f227c5cbba413  ./package_v13.py
 408fd876bce3a0f09e15f118e27a8b25cc5811d7d9780ecce09641c8bc6fb893  ./package_v14.py
 e8af7e9c44a8743c6eee79e37ac77ab3684cf6943a2c5fb534491b974db59fca  ./package_v15.py
-bc2e0ace4e5ead2ec2b4fdf98150c9cec8deefef715ef3a90e77d633f8e05033  ./package_v16.py
+cb54142486c78c5b331399bdc7c6f0f0a181c456e4a83f24b251d4449da19150  ./package_v16.py
 af1533fb5c2ca6427a0745fd9d6c1224fed8e02e53e2cc4cd2be5d2706f14c59  ./package_v6.py
 692f0a66ff5c365dcbf4dd9a791a059db1328545540eb1295103cd2f5132d135  ./package_v7.py
 8e4210df8224ffb7f71b713bbf764b5e178229cf13249809261b79e755cc21eb  ./package_v8.py
@@ -1252,3 +1252,6 @@ f2dc6e9e778f64749f38e7d16aad7e75bd92aa833867be343c4a2cc0c70e3d66  ./qa/race-reco
 5f59fe5f85032dec6b3424b41a7992550d67459796e2c13fda69ee690ad2cf42  ./.github/workflows/release-v16-clock-risk-step.yml
 33c8e46e1d4b715c557b73560878b5c6f8dacc75ae35bccb7ef3573213c4f10d  ./qa/clock-risk-step.cjs
 97861124b5868d9128c7c7307e5dc01e28b5a56aef4dd3c2c5eda10b603c551b  ./docs/v16/release-notes-clock-risk-step.md
+29ca3234f4c8184f22941673a8fba1c609aa89bea951875fbf004a865807daed  ./.github/workflows/release-v16-clock-safe-prefix.yml
+c607591e5ee0533115c1a38234a7172e78409183728402e41b56be8050575e9b  ./qa/clock-safe-prefix.cjs
+a230c8508110bff1e0c3a6475d1ad7f27796ae48e12f4222e59de946a0313981  ./docs/v16/release-notes-clock-safe-prefix.md
