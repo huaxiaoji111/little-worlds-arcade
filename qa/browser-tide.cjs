@@ -36,7 +36,7 @@ async function run(page,url,v,offline=false,full=false){
  const trimmed=(await saved()).active.clock;
  A.equal(T.replay('clock',trimmed).program.length,1);
  A.notDeepEqual(trimmed,beforeJump);
- await act(['remove',1]);await act(['remove',0]);
+ await act(['remove',0]);
  A.equal(await riskJump.count(),0);
  await overflow();
  await overflow();
