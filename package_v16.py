@@ -61,6 +61,7 @@ def main():
     run('node','qa/race-recommendation.cjs')
     run('node','qa/race-recommendation-band.cjs')
     run('node','qa/race-recommendation-margin.cjs')
+    run('node','qa/race-recommendation-tiebreak.cjs')
     run('node','qa/clock-forecast.cjs')
     run('node','qa/clock-trace.cjs')
     run('node','qa/preview22-replay-boundary.cjs')
