@@ -929,10 +929,10 @@ f8d808c2342baf7a8a87449cfc85b9281d0e60b4ae0f8d326e1725a8ad6688b3  ./dist/tea.web
 0f1fb20e1d007a8b418f8a809b1590785cbbf500f21a1f992be0a3f1ee5e4e7f  ./dist/theme-ocean.webp
 f34bfbb2faa72a86cf3c589130db4052b4d5d1d044881f181192abcc62a69ba0  ./dist/theme-sunrise.webp
 790396f0748864225c208ca13ae880f173009bc28e28cae4a2a22ccfdc858b26  ./dist/thread.webp
-c774f1c84de89c890e9d2401442b295702014ff79725fea27890fd17c98fcac3  ./dist/tide-core.js
+27d0592ce8e053335dc571570b26cb1768b3f4586677f2b98f9985793dc25b49  ./dist/tide-core.js
 23daa0deca0852dd0a30d8b9cbe6ad747446b12c2cc60f591490ef0027c36962  ./dist/tide-hero.webp
 9facdc5312cd6e3880829cdaa031e7b0a74b70bfe06c3cac763a89a9ac635335  ./dist/tide-race.webp
-d990c28ec6e14b1938da7017ccc421b9920e636705ab40a0220d36bf7e35dd9f  ./dist/tide-ui.js
+a9a8c3a3f7ab010db67b62169a8561dd7139cc1d25a8b00a06553a8995677e9f  ./dist/tide-ui.js
 ed252eec3f9fcb05ea2b67b9ea9a749f34fb631125165293110fc2e6f435b93b  ./dist/tide-zone0.webp
 eeecde36d079f8d9f0b4b57580c084d80fc3f0934eb595631bfe043aea5d9df7  ./dist/tide-zone1.webp
 9506e0d5f0160d755207c7fad456061b09d6774f9e0939ba929532ec105db75a  ./dist/tide-zone2.webp
@@ -1088,7 +1088,7 @@ f342c1853a99fb904b89eb97d5926676d21a45f2178977798a954921a199f4bb  ./qa/browser-n
 121fe382c7588e8faf54f07f1030dffdad15419e5c06eac83ebc3e74c7dcb04d  ./qa/browser-skill.cjs
 9824db4b4f2ae365cfc01bec3518627fe14e8d0b618e742db8bbe70cb343d3f0  ./qa/browser-swing.cjs
 0202c65c06b86d33b5cfa1d4d73e5603f96895dd76e6ccb4422ba70012978be1  ./qa/browser-synergy.cjs
-5be39cb572cdcd972d199f16bc3b5c7e3aab15ae270da01fe8601a779b19e905  ./qa/browser-tide.cjs
+9c4d6e07820dc019408c79be43cfeb3e3a5ab18a90a6eef5c19fdefdb7ceeb2c  ./qa/browser-tide.cjs
 b3dba0c488247cae91eaa7e4f7a982ddd11d8fa4544c85f39e01162d56c21f5b  ./qa/browser-v10.cjs
 d13b1bc2b94a8f5bb6a64a747937b93e321b42807df6a3abf548cf5731928b0a  ./qa/browser-v11.cjs
 f9834ad6b0e846604b3d1376bd39defdc70314bed6ab9064d3c3594fd8c54b9c  ./qa/browser-v12.cjs
@@ -1250,5 +1250,5 @@ f9a0e74ec459ca09e92cb21c1d71bf519b70e14ddefdf72636ba8d171d6cb6bf  ./docs/v16/rel
 f2dc6e9e778f64749f38e7d16aad7e75bd92aa833867be343c4a2cc0c70e3d66  ./qa/race-recommendation-outcome.cjs
 5bf3cd558348c070ae6fbeb095231a125eacd4f30b0f7a46cb3b9ef936fb9b96  ./docs/v16/release-notes-race-outcome-receipt.md
 5f59fe5f85032dec6b3424b41a7992550d67459796e2c13fda69ee690ad2cf42  ./.github/workflows/release-v16-clock-risk-step.yml
-aeab20af32002b80f04785dcc194bd2babe3be590b369bbb93aa744386288ada  ./qa/clock-risk-step.cjs
-6a620b458d89b9214778d8ff813d37292755f0aee8c345a4c9c0d5d23ae1aa3b  ./docs/v16/release-notes-clock-risk-step.md
+33c8e46e1d4b715c557b73560878b5c6f8dacc75ae35bccb7ef3573213c4f10d  ./qa/clock-risk-step.cjs
+7846344d6af7ed1281c47068c09822198eac6ee2a22011959098cef15f627510  ./docs/v16/release-notes-clock-risk-step.md
