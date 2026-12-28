@@ -33,19 +33,7 @@ async function run(page,url,v,offline=false,full=false){
  A.deepEqual((await saved()).active.clock,beforeJump);
  await act(['remove',1]);await act(['remove',0]);
  A.equal(await riskJump.count(),0);
- for(let remaining=s.budget+1;remaining>0;){
-  await act(['add','W']);const i=(await loc('.td-instruction').count())-1,count=Math.min(remaining,4);
-  if(count>1)await act(['count',i,count]);
-  remaining-=count;
- }
- beforeJump=(await saved()).active.clock;
- await tap('clock-risk');
- A.equal(await riskFrame.inputValue(),String(s.budget+1));
- A.match(await riskState.textContent(),/W.*超出步数/);
- A.deepEqual((await saved()).active.clock,beforeJump);
- await tap('reset');await tap('confirm');
- A.equal(await riskJump.count(),0);
- A.equal(T.replay('clock',(await saved()).active.clock).attempts,0);
+ await overflow();
  await overflow();
  for(let [i,q] of s.witness.entries()){await act(['add',q.cmd]);for(let c=2;c<=q.count;c++)await act(['count',i,c])}
  await shot('06-clock');await tap('run');r=await saved();A.equal(r.active.clock,null);A.equal(r.chapters[0].stars,3);A.equal(await loc('#td-trace-board').count(),1);await tap('next');A.match(await loc('#td-trace-status').textContent(),/步骤 1/);await loc('#td-trace').evaluate(e=>{e.value=e.max;e.dispatchEvent(new Event('input',{bubbles:true}))});await tap('dismiss');
