@@ -23,10 +23,22 @@ async function run(page,url,v,offline=false,full=false){
  while((r=await saved()).active.race){s=T.replay('race',r.active.race);let a=raceStep(s);await tap('lane',a[1]);await act(a)}
  A.ok(r.race.library.normal.wins);await tap('dismiss');
  await tap('tab','clock');await tap('chapter',1);s=T.replay('clock',(await saved()).active.clock);A.equal(await loc('.td-clock-cell').count(),16);await overflow();
+ const riskJump=loc('[data-td="clock-risk"]'), riskFrame=loc('#td-clock-forecast-frame'), riskState=loc('#td-clock-forecast-state');
+ A.equal(await riskJump.count(),0);
+ await act(['add','W']);await act(['add','P']);
+ let beforeJump=(await saved()).active.clock;
+ await tap('clock-risk');
+ A.equal(await riskFrame.inputValue(),'2');
+ A.match(await riskState.textContent(),/预览步骤 2.*P.*碰撞/);
+ A.deepEqual((await saved()).active.clock,beforeJump);
+ await act(['remove',1]);await act(['remove',0]);
+ A.equal(await riskJump.count(),0);
+ await overflow();
+ await overflow();
  for(let [i,q] of s.witness.entries()){await act(['add',q.cmd]);for(let c=2;c<=q.count;c++)await act(['count',i,c])}
  await shot('06-clock');await tap('run');r=await saved();A.equal(r.active.clock,null);A.equal(r.chapters[0].stars,3);A.equal(await loc('#td-trace-board').count(),1);await tap('next');A.match(await loc('#td-trace-status').textContent(),/步骤 1/);await loc('#td-trace').evaluate(e=>{e.value=e.max;e.dispatchEvent(new Event('input',{bubbles:true}))});await tap('dismiss');
  A.equal(await loc('[data-td="mode"]').count(),3);A.equal(await loc('[data-td="size"]').count(),0);await tap('mode','expert');await seed('clock',123);await tap('free');A.equal(await loc('.td-clock-cell').count(),49);await overflow();await act(['add','F']);await act(['hint']);await tap('reset');await tap('cancel');A.equal(T.replay('clock',(await saved()).active.clock).hints,1);await tap('abandon');await tap('confirm');A.equal((await saved()).active.clock,null);
  await tap('tab','base');A.ok((await saved()).points>=5);await overflow();await shot('07-base');await tap('upgrade','suit');A.equal((await saved()).up.suit,1);await loc('#close-tide').click();A.deepEqual(errors,[]);A.deepEqual(bad,[]);A.deepEqual(external,[]);
- console.log('PASS actual '+(offline?'offline ':'')+'16.0 browser '+v.width+'×'+v.height+', '+(full?'complete six-floor dive':'dive reload and abandon')+', complete race and program + replay, free board, upgrades, no missing art or overflow');
+ console.log('PASS actual '+(offline?'offline ':'')+'16.0 browser '+v.width+'×'+v.height+', '+(full?'complete six-floor dive':'dive reload and abandon')+', complete race, clock collision and budget navigation + replay, free board, upgrades, no missing art or overflow');
 }
 (async()=>{let browser=await chromium.launch({headless:true,...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox']});try{let url=process.env.ARCADE_URL||'http://127.0.0.1:8765/';for(let [i,v] of [{width:390,height:844},{width:360,height:640},{width:1280,height:900}].entries()){let p=await browser.newPage({viewport:v,hasTouch:v.width<600,isMobile:v.width<600});await run(p,url,v,false,i===0);await p.close()}let file=fs.readdirSync('build-output').find(x=>x.includes('16.0')&&x.endsWith('网页版.html'));A.ok(file);let v={width:390,height:844},p=await browser.newPage({viewport:v});await run(p,pathToFileURL(path.resolve('build-output',file)).href,v,true,false);await p.close()}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
