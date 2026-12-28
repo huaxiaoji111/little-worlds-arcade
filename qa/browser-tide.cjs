@@ -33,8 +33,8 @@ async function run(page,url,v,offline=false,full=false){
  A.deepEqual((await saved()).active.clock,beforeJump);
  await act(['remove',1]);await act(['remove',0]);
  A.equal(await riskJump.count(),0);
- for(let remaining=s.budget+1,i=0;remaining>0;i++){
-  await act(['add','W']);const count=Math.min(remaining,4);
+ for(let remaining=s.budget+1;remaining>0;){
+  await act(['add','W']);const i=(await loc('.td-instruction').count())-1,count=Math.min(remaining,4);
   if(count>1)await act(['count',i,count]);
   remaining-=count;
  }
