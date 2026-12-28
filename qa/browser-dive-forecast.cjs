@@ -40,7 +40,7 @@ async function run(browser,url,viewport,offline=false){
   A.match(await forecast.innerText(),/推进/);A.match(await forecast.innerText(),/热/);
   await loc('#tide-body [data-td="lane"][data-val="0"]').click();
   A.match(await forecast.innerText(),/前进/);
-  A.match(await loc('#td-race-recommendation').innerText(),/建议：/);
+  A.match(await loc('#td-race-recommendation').innerText(),/建议：/);A.match(await loc('#td-race-recommendation').innerText(),/理由：/);
   await loc('#tide-body [data-td="tab"][data-val="clock"]').click();
   await loc('#tide-body input[data-td-seed=clock]').fill('3');
   await loc('#tide-body [data-td="free"]:enabled').click();
