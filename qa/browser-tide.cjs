@@ -29,12 +29,13 @@ async function run(page,url,v,offline=false,full=false){
  let beforeJump=(await saved()).active.clock;
  await tap('clock-risk');
  A.equal(await riskFrame.inputValue(),'2');
- const trimButton=loc('[data-td="act"][data-val="[\\"trim\\"]"]:enabled');
+ const trimButton=loc('[data-td="act"][data-val="[\\\"trim\\\"]"]:enabled');
  A.equal(await trimButton.count(),1);
- await trimButton.click();
- A.equal(T.replay('clock',(await saved()).active.clock).program.length,1);
  A.match(await riskState.textContent(),/预览步骤 2.*P.*碰撞/);
- A.deepEqual((await saved()).active.clock,beforeJump);
+ await trimButton.click();
+ const trimmed=(await saved()).active.clock;
+ A.equal(T.replay('clock',trimmed).program.length,1);
+ A.notDeepEqual(trimmed,beforeJump);
  await act(['remove',1]);await act(['remove',0]);
  A.equal(await riskJump.count(),0);
  await overflow();
