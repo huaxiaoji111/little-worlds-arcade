@@ -4,7 +4,7 @@ const dir='build-output/lander-browser';fs.mkdirSync(dir,{recursive:true});for(l
 async function run(b,url,viewport,offline=false){
  let mobile=viewport.width<600,page=await b.newPage({viewport,hasTouch:mobile,isMobile:mobile}),l=s=>page.locator(s),errors=[],failed=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&!(process.env.LOCAL_PARTIAL&&/\.webp$/.test(r.url())))failed.push(r.url())});
- const act=async a=>{let button=l('#controls [data-action="'+a+'"]:enabled');if(mobile)await button.tap({timeout:5000,force:true});else await button.click({timeout:5000,force:true})};
+ const act=async a=>{for(let attempt=0;attempt<3;attempt++){let button=l('#controls [data-action="'+a+'"]:enabled');try{await button.scrollIntoViewIfNeeded();if(mobile)await button.tap({timeout:5000,force:true});else await button.click({timeout:5000,force:true});return}catch(error){if(attempt===2)throw error;await page.waitForTimeout(20)}}};
  const state=()=>page.evaluate(()=>{let rows=Array.from(document.querySelectorAll('#hud .stat')),get=name=>rows.find(e=>e.querySelector('small').textContent===name)?.querySelector('strong');let h=get('高度'),x=get('横速 / 偏移'),f=get('燃料');return h&&x&&f?{height:Number(h.firstChild.textContent),vx:Number(x.firstChild.textContent),dx:Number(x.querySelector('em').textContent),fuel:Number(f.firstChild.textContent)}:null});
  try{
   if(offline)await page.route('**/*',r=>/^(file:|data:)/.test(r.request().url())?r.continue():r.abort());

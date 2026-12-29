@@ -1,7 +1,7 @@
-name: Build, verify and publish Preview 42
+name: Build, verify and publish Preview 43
 on:
   push:
-    branches: ['codex/catalog-keyboard']
+    branches: ['codex/quality-route-streak']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.ref == 'refs/heads/codex/catalog-keyboard'
+    if: github.ref == 'refs/heads/codex/quality-route-streak'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -68,7 +68,7 @@ jobs:
           cp 'build-output/微光游乐场16.0-晶潮遗城网页版.html' build-output/LittleWorlds-16.0-offline.html
       - uses: actions/upload-artifact@v4
         with:
-          name: preview42-build
+          name: preview43-build
           if-no-files-found: error
           path: |
             build-output/LittleWorlds-16.0-preview.apk
@@ -180,7 +180,7 @@ jobs:
           node qa/forge-raster.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: preview42-raster
+          name: preview43-raster
           if-no-files-found: error
           path: |
             build-output/LittleWorlds-16.0-balance-scenes.jpg
@@ -271,6 +271,7 @@ jobs:
               node qa/browser-momentum.cjs
               node qa/browser-flow.cjs
               node qa/browser-catalog-focus.cjs
+              node qa/browser-route-streak.cjs
               ;;
             depth)
               node qa/browser-logistics.cjs
@@ -290,7 +291,7 @@ jobs:
           esac
       - uses: actions/upload-artifact@v4
         with:
-          name: preview42-browser-${{ matrix.suite }}
+          name: preview43-browser-${{ matrix.suite }}
           if-no-files-found: error
           path: |
             build-output/browser-${{ matrix.suite }}.sha256
@@ -310,7 +311,7 @@ jobs:
             build-output/LittleWorlds-16.0-crown-levels.jpg
           retention-days: 30
   publish:
-    if: github.ref == 'refs/heads/codex/catalog-keyboard'
+    if: github.ref == 'refs/heads/codex/quality-route-streak'
     needs: [build, raster, browser]
     permissions:
       contents: write
@@ -347,7 +348,7 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          pattern: preview42-*
+          pattern: preview43-*
           merge-multiple: true
           path: build-output
       - name: Verify exact tested offline artifact, reports and package before release
@@ -425,6 +426,7 @@ jobs:
           obj['quality_synergy']['browser_checks']='passed: source at 390, 360, 1280 and network-blocked offline; catalog, real late-stage schedule and cargo, flood altars and rest-key clear'
           obj['legacy_browser_gate']='passed: all three viewport suites, including offline'
           obj['catalog_keyboard_browser_checks']='passed: three viewports and blocked-network offline; keyboard favorite toggle/removal, game return and live search focus'
+          obj['route_streak_browser_checks']='passed: three source viewports and blocked-network offline; seeded route continuation, failed/terminal guards and real catalog launch'
           obj['offline_sha256_cross_checked']=True
           p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
           PY
@@ -433,11 +435,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v16.0.0-preview.42 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v16.0.0-preview.43 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Preview tag already exists; refusing to overwrite.'
             exit 1
           fi
           python qa/release-assets.py paths > "$RUNNER_TEMP/release-assets.txt"
           mapfile -t assets < "$RUNNER_TEMP/release-assets.txt"
           test "${#assets[@]}" -gt 1
-          gh release create v16.0.0-preview.42 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 大厅键盘导航（第四十二预览）" --notes-file docs/v16/release-notes-catalog-keyboard.md "${assets[@]}"
+          gh release create v16.0.0-preview.43 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 微光连胜路线（第四十三预览）" --notes-file docs/v16/release-notes-quality-route-streak.md "${assets[@]}"

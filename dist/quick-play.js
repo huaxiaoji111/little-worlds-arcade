@@ -28,5 +28,6 @@ function complete(stat,p,score,qualified,scenario){
  const next=normalize(stat.quickClears);next[p.mode]=Math.max(next[p.mode],p.stage);stat.quickClears=next;return true;
 }
 function puzzleSize(mode){return ({casual:4,normal:5,expert:7})[mode]||5}
-g.ArcadeQuickPlay=Object.freeze({names,route,normalize,plan,configure,complete,puzzleSize});
+function next(p,qualified,scenario){if(!p||p.type==='natural'||!p.stage||qualified!==true||typeof scenario!=='function')return null;const stage=Math.min(6,p.stage+1);if(stage===p.stage)return null;return Object.freeze({...p,stage,seed:((p.seed>>>0)+0x9e3779b9)>>>0,streak:(p.streak||0)+1})}
+g.ArcadeQuickPlay=Object.freeze({names,route,normalize,plan,configure,complete,next,puzzleSize});
 })(typeof window!=='undefined'?window:globalThis);
