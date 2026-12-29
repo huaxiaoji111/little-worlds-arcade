@@ -1,7 +1,7 @@
-name: Build, verify and publish Preview 44
+name: Build, verify and publish Preview 45
 on:
   push:
-    branches: ['codex/quality-route-reward']
+    branches: ['codex/quality-route-receipt']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.ref == 'refs/heads/codex/quality-route-reward'
+    if: github.ref == 'refs/heads/codex/quality-route-receipt'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -68,7 +68,7 @@ jobs:
           cp 'build-output/微光游乐场16.0-晶潮遗城网页版.html' build-output/LittleWorlds-16.0-offline.html
       - uses: actions/upload-artifact@v4
         with:
-          name: preview44-build
+          name: preview45-build
           if-no-files-found: error
           path: |
             build-output/LittleWorlds-16.0-preview.apk
@@ -180,7 +180,7 @@ jobs:
           node qa/forge-raster.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: preview44-raster
+          name: preview45-raster
           if-no-files-found: error
           path: |
             build-output/LittleWorlds-16.0-balance-scenes.jpg
@@ -273,6 +273,7 @@ jobs:
               node qa/browser-catalog-focus.cjs
               node qa/browser-route-streak.cjs
               node qa/browser-route-reward.cjs
+              node qa/browser-route-receipt.cjs
               ;;
             depth)
               node qa/browser-logistics.cjs
@@ -292,7 +293,7 @@ jobs:
           esac
       - uses: actions/upload-artifact@v4
         with:
-          name: preview44-browser-${{ matrix.suite }}
+          name: preview45-browser-${{ matrix.suite }}
           if-no-files-found: error
           path: |
             build-output/browser-${{ matrix.suite }}.sha256
@@ -312,7 +313,7 @@ jobs:
             build-output/LittleWorlds-16.0-crown-levels.jpg
           retention-days: 30
   publish:
-    if: github.ref == 'refs/heads/codex/quality-route-reward'
+    if: github.ref == 'refs/heads/codex/quality-route-receipt'
     needs: [build, raster, browser]
     permissions:
       contents: write
@@ -349,7 +350,7 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          pattern: preview44-*
+          pattern: preview45-*
           merge-multiple: true
           path: build-output
       - name: Verify exact tested offline artifact, reports and package before release
@@ -429,6 +430,7 @@ jobs:
           obj['catalog_keyboard_browser_checks']='passed: three viewports and blocked-network offline; keyboard favorite toggle/removal, game return and live search focus'
           obj['route_streak_browser_checks']='passed: three source viewports and blocked-network offline; seeded route continuation, failed/terminal guards and real catalog launch'
           obj['route_reward_browser_checks']='passed: three source viewports and blocked-network offline; deterministic streak bonus and no-bonus guard'
+          obj['route_receipt_browser_checks']='passed: three source viewports and blocked-network offline; streak reward receipt and persistence-safe result text'
           obj['offline_sha256_cross_checked']=True
           p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
           PY
@@ -437,11 +439,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v16.0.0-preview.44 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v16.0.0-preview.45 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Preview tag already exists; refusing to overwrite.'
             exit 1
           fi
           python qa/release-assets.py paths > "$RUNNER_TEMP/release-assets.txt"
           mapfile -t assets < "$RUNNER_TEMP/release-assets.txt"
           test "${#assets[@]}" -gt 1
-          gh release create v16.0.0-preview.44 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 连胜回馈（第四十四预览）" --notes-file docs/v16/release-notes-quality-route-reward.md "${assets[@]}"
+          gh release create v16.0.0-preview.45 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 连胜回馈明示（第四十五预览）" --notes-file docs/v16/release-notes-quality-route-receipt.md "${assets[@]}"
