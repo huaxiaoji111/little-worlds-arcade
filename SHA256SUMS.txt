@@ -1103,7 +1103,7 @@ b3eebe7f747f08c71c130342e4110c12252c4cbc1aa5361b3431b7ebf7a5dc60  ./qa/browser-f
 e2966d2226d91ffa0790a8f289b8a528b3521ecc79de7f4c8449ab9c392ab131  ./qa/browser-flow.cjs
 54230ee8d96147bbbe12d9c21de9abd32c268464b9113c6f30e31647c84a30b2  ./qa/browser-forge.cjs
 0aa8667b7bef034d779292abf71112cc43a863f9b43af80dbb3cbe371b6d9ebd  ./qa/browser-frontier.cjs
-8aaba12a0971d3bd0ddd5c0c2e0cb7d1103607146de23a1a9540822a221531a6  ./qa/browser-lander.cjs
+976635dd2a552e44a211d4b1fa9aa50b2e3897ea573eb9676ba7b01fbed1ff73  ./qa/browser-lander.cjs
 416dffd544a7b6f90c7cf9585a297f2c9026b0b929643a94ecbe3f700cae1159  ./qa/browser-logistics.cjs
 77dbd5f17e4aec8a4353d797def805bf830c39ae000f55525f8517e3167d91ee  ./qa/browser-mastery-complete.cjs
 fa9ad854ea87b7275951ce6d856685ca0dfed0a4ca0c261fd34afda5305b5ce2  ./qa/browser-mastery-expansion.cjs
