@@ -1261,8 +1261,8 @@ ef67a86827ddad352ddb4c5bbfadc7431704708469dc4cb6ae9a4426e8d8ae71  ./test-strateg
 a98fbfb0c1829641d9c96f6d1d8048b50ce5cc1e3791c5f3da9c569a2e87e1b2  ./test-voyage.cjs
 98286d47d44d2df97ca9dec5ffbb018714633e192a25e75401bf6acb9221a442  ./tests/crystal-balance.js
 e93f0b787b0177f8bb734e6dce7937df44c8532f3f32d46e3a0dd5c4ba892b76  ./docs/v16/release-notes-route-streak.md
-3ff4dfaf5e5f717f28c6be6b4a7f244bfe02ee93065337cee9fc9a43c4ed5ff9  ./qa/browser-route-streak.cjs
+47772d05a186d19eed695742cd0a4a78ee2c71c5420cb7c0e7f14136551ea546  ./qa/browser-route-streak.cjs
 e93f0b787b0177f8bb734e6dce7937df44c8532f3f32d46e3a0dd5c4ba892b76  ./docs/v16/release-notes-quality-route-streak.md
-f8e7665279f483c817a98f31c659803827426250616106fd6dbaf579d5de2f8a  ./qa/browser-route-reward.cjs
+3eeb1720b4eb4ca0640b8fc12b05536e99abdb694a48c1369bce16dacafad304  ./qa/browser-route-reward.cjs
 057fea9ca22f893f6c008a014a35dcec926a39e87dde92de0bb9f58f794cdf94  ./docs/v16/release-notes-quality-route-reward.md
 057fea9ca22f893f6c008a014a35dcec926a39e87dde92de0bb9f58f794cdf94  ./docs/v16/release-notes-route-reward.md
