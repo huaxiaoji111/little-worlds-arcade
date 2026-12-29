@@ -29,5 +29,6 @@ function complete(stat,p,score,qualified,scenario){
 }
 function puzzleSize(mode){return ({casual:4,normal:5,expert:7})[mode]||5}
 function next(p,qualified,scenario){if(!p||p.type==='natural'||!p.stage||qualified!==true||typeof scenario!=='function')return null;const stage=Math.min(6,p.stage+1);if(stage===p.stage)return null;return Object.freeze({...p,stage,seed:((p.seed>>>0)+0x9e3779b9)>>>0,streak:(p.streak||0)+1})}
-g.ArcadeQuickPlay=Object.freeze({names,route,normalize,plan,configure,complete,next,puzzleSize});
+function reward(p){const streak=Number.isInteger(p?.streak)&&p.streak>0?p.streak:0;return {xp:streak*5,coins:streak*2}}
+g.ArcadeQuickPlay=Object.freeze({names,route,normalize,plan,configure,complete,next,reward,puzzleSize});
 })(typeof window!=='undefined'?window:globalThis);

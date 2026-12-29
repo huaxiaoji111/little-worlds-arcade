@@ -4,7 +4,7 @@ d753d306809076580152059622cb50ff4a87c4d214de51ebec01754bbfc79d3d  ./.github/work
 344a788d7a4029f6e352b5b8467e4499a1955f1fc92a574203a5e64bbfca5933  ./.github/workflows/release-v15.yml
 2a83c24e59c6f1c9cc017f68ad6bcecd7c002cd9409bcf47a504c98bae8d3f61  ./.github/workflows/release-v16-balance.yml
 74a7db7192cf64cb237ae43708caa359aecb0dd9c9cacb1da528c8f46635b7fe  ./.github/workflows/release-v16-beacon.yml
-b393457d855873cf04f7d0cdd0fee8db1f80faae3309630d3efd5b883ce2da43  ./.github/workflows/release-v16-catalog-keyboard.yml
+03e05f71794e122597f55632b321a1edb6fe5db9ad6b88bbe447607cfae52756  ./.github/workflows/release-v16-catalog-keyboard.yml
 2d4d6917e45bc9c92f3aaeeecefb7ad901517afbfcf8ab88b92378d12822321a  ./.github/workflows/release-v16-clock-forecast.yml
 5f59fe5f85032dec6b3424b41a7992550d67459796e2c13fda69ee690ad2cf42  ./.github/workflows/release-v16-clock-risk-step.yml
 29ca3234f4c8184f22941673a8fba1c609aa89bea951875fbf004a865807daed  ./.github/workflows/release-v16-clock-safe-prefix.yml
@@ -61,7 +61,7 @@ c577b4bd9e6392a7cbcc719b8ccb4c558d0425a3e464a17a62b74b93a7ad38d1  ./android_game
 60635eb4772e920bb3687f060144afb61fa46248fb36d2505807542a1bb58583  ./android_games_build/littleworlds_v9_manifest.xml
 19d608fab02e183f2311017ecb626724953068d73aa84e0d627c1182987c0341  ./android_games_build/manifest_builder.py
 fd693fb624d28f8370c1168451d34198f59ea74c234a1426f7cb894e81e5c3c3  ./android_games_build/release-public-certificate.der
-b6f0600a26291234ee87f9e9576cb05a8f3f33ab6cb991bc15373148dd1413a1  ./android_games_build/release_version.py
+ba00bfffd172223ecc801b7adc7241ca615d3e3484f651e0810d1ed6088691eb  ./android_games_build/release_version.py
 1ed868f91b095be7d61e26cb0caad852bfc4d5efbfdc1b97479f91e0f2fe301f  ./android_games_build/verify_apk.py
 8c97c9699dd0899149ee097e24dd9f7f4c83e29dabd0087fd2ed6ad3a9160cd0  ./artwork-originals/air.png
 722e7dbe8430a3b115743c4dbceb5ef07a4a2ac00d428efe91e49d30b0f8d06e  ./artwork-originals/alchemy.png
@@ -267,7 +267,7 @@ c9e4eed825fb72d4c7312b77e021789ac1c7ff275c4bf8f41930442c13da06a7  ./cards-shop-a
 cd53f64f245a3f7130f0a1a0df652be026017c4e3ad79e83f8fd4b9ce783f148  ./dist/air.webp
 3e8b663bb107178ed05cc8b8429b84bf8fc7980ead3c20f099e6893e1dbe1b51  ./dist/alchemy.webp
 d0b6a0b6975c97f469fbde37b52196b20a5064e52333d3943051a34de3372692  ./dist/amber.webp
-b6d0fa91dd18710b394651c2502f1a8b87cb705e0f90e08a43be37fb39b89bb7  ./dist/app.js
+64a382fdfec1745b862ff85d596c9dac19f3429d8891413358fb3b6fcbc747b1  ./dist/app.js
 54eba286300b3a25f9cacac887e57c360d58896d61672adf3ce6a1ff18cc0890  ./dist/aqueduct.webp
 2f2e74558fc4d6c30daee2483f6c92c896f6d0d8c76ea47adc42c90f6092c7bc  ./dist/archery.webp
 387a672425501010071234a5719439148ad2de40110199c5f96c197f503a04b8  ./dist/atlas-lab.js
@@ -464,7 +464,7 @@ b85f1fed0e0511c8e7d43f0e89e94e3fa626a1fd77b352a95d323e243cc83c20  ./dist/prism.w
 ae5b8b51ae9d3b2b9bde7e339fb1307b644c319382be43b3de8700fad76c24cc  ./dist/promenade-strategy.js
 77973d55391e2a12cacd9cce73a70d35194685b60b4d472d4306c0785df4ac98  ./dist/puzzle-new.js
 9660045a20319a1aae6d0131b6a97c181e684d1b8589ea72541d9a9578bde4b5  ./dist/quality-contracts.js
-d35b92733cd764984567c7426ae6b5dd6c7155c0c8e4c14de840f27627cfe69c  ./dist/quick-play.js
+b774a44494e307a6c00daf1d00dfd6046a443e99189c1cb5a152f92749de8a5f  ./dist/quick-play.js
 1221dce51af96796133a262f8f093d71c289aed05eaeb7d6e34c7132731f19ac  ./dist/rail.webp
 11d523a8e3460999f3c624f10008a0e8cb4d78b3eee1110c7bbaf685c706ea8b  ./dist/rain.webp
 4fa66070a1740686f4cd53c789e22b5db0bd4115201530640253d78b777a3d21  ./dist/reef.webp
@@ -1261,5 +1261,8 @@ ef67a86827ddad352ddb4c5bbfadc7431704708469dc4cb6ae9a4426e8d8ae71  ./test-strateg
 a98fbfb0c1829641d9c96f6d1d8048b50ce5cc1e3791c5f3da9c569a2e87e1b2  ./test-voyage.cjs
 98286d47d44d2df97ca9dec5ffbb018714633e192a25e75401bf6acb9221a442  ./tests/crystal-balance.js
 e93f0b787b0177f8bb734e6dce7937df44c8532f3f32d46e3a0dd5c4ba892b76  ./docs/v16/release-notes-route-streak.md
-50e44268d9c464951c0638468d96b27b38195159ddbeb9d7f6a8ca9b948b3bf6  ./qa/browser-route-streak.cjs
+47772d05a186d19eed695742cd0a4a78ee2c71c5420cb7c0e7f14136551ea546  ./qa/browser-route-streak.cjs
 e93f0b787b0177f8bb734e6dce7937df44c8532f3f32d46e3a0dd5c4ba892b76  ./docs/v16/release-notes-quality-route-streak.md
+3eeb1720b4eb4ca0640b8fc12b05536e99abdb694a48c1369bce16dacafad304  ./qa/browser-route-reward.cjs
+057fea9ca22f893f6c008a014a35dcec926a39e87dde92de0bb9f58f794cdf94  ./docs/v16/release-notes-quality-route-reward.md
+057fea9ca22f893f6c008a014a35dcec926a39e87dde92de0bb9f58f794cdf94  ./docs/v16/release-notes-route-reward.md
