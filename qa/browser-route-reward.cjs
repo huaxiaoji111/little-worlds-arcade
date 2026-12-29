@@ -20,14 +20,14 @@ async function check(browser, url, viewport, offline) {
       const next = ArcadeQuickPlay.next(first, true, (key, stage) => ArcadeOdyssey.scenario(key, stage));
       const failed = ArcadeQuickPlay.next(first, false, (key, stage) => ArcadeOdyssey.scenario(key, stage));
       const terminal = ArcadeQuickPlay.next({...first, stage: 6}, true, (key, stage) => ArcadeOdyssey.scenario(key, stage));
-      return {first, next, failed, terminal};
+      return {first, next, failed, terminal, rewardNext: ArcadeQuickPlay.reward(next), rewardFirst: ArcadeQuickPlay.reward(first)};
     });
     assert.equal(routeState.first.stage, 3);
     assert.equal(routeState.next.stage, 4);
     assert.equal(routeState.next.streak, 1);
     assert.equal(routeState.next.seed, (12345 + 0x9e3779b9) >>> 0);
-    assert.deepEqual(ArcadeQuickPlay.reward(routeState.next), {xp: 5, coins: 2});
-    assert.deepEqual(ArcadeQuickPlay.reward(routeState.first), {xp: 0, coins: 0});
+    assert.deepEqual(routeState.rewardNext, {xp: 5, coins: 2});
+    assert.deepEqual(routeState.rewardFirst, {xp: 0, coins: 0});
     assert.equal(routeState.failed, null);
     assert.equal(routeState.terminal, null);
 
