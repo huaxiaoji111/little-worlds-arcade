@@ -1262,3 +1262,4 @@ a98fbfb0c1829641d9c96f6d1d8048b50ce5cc1e3791c5f3da9c569a2e87e1b2  ./test-voyage.
 98286d47d44d2df97ca9dec5ffbb018714633e192a25e75401bf6acb9221a442  ./tests/crystal-balance.js
 e93f0b787b0177f8bb734e6dce7937df44c8532f3f32d46e3a0dd5c4ba892b76  ./docs/v16/release-notes-route-streak.md
 50e44268d9c464951c0638468d96b27b38195159ddbeb9d7f6a8ca9b948b3bf6  ./qa/browser-route-streak.cjs
+e93f0b787b0177f8bb734e6dce7937df44c8532f3f32d46e3a0dd5c4ba892b76  ./docs/v16/release-notes-quality-route-streak.md
