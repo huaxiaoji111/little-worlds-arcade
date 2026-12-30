@@ -51,6 +51,11 @@ const migrated=P.init(JSON.parse(JSON.stringify(old)),ArcadeCatalog);for(let key
 A.deepEqual(Q.normalize({casual:999,normal:3,expert:6}),{casual:0,normal:3,expert:6});
 A.deepEqual(Q.normalize({casual:3,normal:6,expert:6}),{casual:2,normal:4,expert:6});
 A.deepEqual(Q.normalize({casual:0,normal:2,expert:4}),{casual:0,normal:0,expert:0});
+const invalid={quickClears:{casual:0,normal:0,expert:0}};
+A.equal(Q.complete(invalid,{key:'luminaries',mode:'glitch',stage:3},999,true,O.scenario),false);
+A.deepEqual(invalid.quickClears,{casual:0,normal:0,expert:0});
+A.equal(Q.complete(invalid,{key:'luminaries',mode:'normal',stage:0},999,true,O.scenario),false);
+A.deepEqual(invalid.quickClears,{casual:0,normal:0,expert:0});
 A.deepEqual(modes.map(Q.puzzleSize),[4,5,7]);
 A.equal(rows.length,84);
 const result={scope:'Engine startup, three modes, direct play, qualified-only progress, every streak settlement, stored difficulty-band progress and migration. Legacy iframe and DOM flows separately covered by browser QA.',games:rows.length,modeStarts:rows.length*3,streakSettlements,directAuthored:rows.filter(r=>r.route!=='natural').length,rows};

@@ -1,16 +1,16 @@
-name: Build, verify and publish Preview 46
+name: Build, verify and publish Preview 47
 on:
   push:
-    branches: ['codex/quality-route-progress']
+    branches: ['codex/quality-save-boundary']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: littleworlds-v16-route-progress-release
+  group: littleworlds-v16-save-boundary-release
   cancel-in-progress: true
 jobs:
   build:
-    if: github.ref == 'refs/heads/codex/quality-route-progress'
+    if: github.ref == 'refs/heads/codex/quality-save-boundary'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -68,7 +68,7 @@ jobs:
           cp 'build-output/微光游乐场16.0-晶潮遗城网页版.html' build-output/LittleWorlds-16.0-offline.html
       - uses: actions/upload-artifact@v4
         with:
-          name: preview46-build
+          name: preview47-build
           if-no-files-found: error
           path: |
             build-output/LittleWorlds-16.0-preview.apk
@@ -180,7 +180,7 @@ jobs:
           node qa/forge-raster.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: preview46-raster
+          name: preview47-raster
           if-no-files-found: error
           path: |
             build-output/LittleWorlds-16.0-balance-scenes.jpg
@@ -204,7 +204,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [diveforecast, nonogram, rescue, beacon, rain, landing, swing, skill, synergy, balance, complete, mastery, current, depth, classic, legacy390, legacy360, legacy1280, routeprogress]
+        suite: [diveforecast, nonogram, rescue, beacon, rain, landing, swing, skill, synergy, balance, complete, mastery, current, depth, classic, legacy390, legacy360, legacy1280, saveboundary]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -288,13 +288,13 @@ jobs:
               node qa/browser-forge.cjs
               node qa/browser-voyage.cjs
               ;;
-            routeprogress) node qa/browser-route-progress.cjs ;;
+            saveboundary) node qa/browser-save-boundary.cjs ;;
             legacy*) QA_WIDTH="${SUITE#legacy}" node qa/browser-v14.cjs ;;
             *) exit 1 ;;
           esac
       - uses: actions/upload-artifact@v4
         with:
-          name: preview46-browser-${{ matrix.suite }}
+          name: preview47-browser-${{ matrix.suite }}
           if-no-files-found: error
           path: |
             build-output/browser-${{ matrix.suite }}.sha256
@@ -314,7 +314,7 @@ jobs:
             build-output/LittleWorlds-16.0-crown-levels.jpg
           retention-days: 30
   publish:
-    if: github.ref == 'refs/heads/codex/quality-route-progress'
+    if: github.ref == 'refs/heads/codex/quality-save-boundary'
     needs: [build, raster, browser]
     permissions:
       contents: write
@@ -351,13 +351,13 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          pattern: preview46-*
+          pattern: preview47-*
           merge-multiple: true
           path: build-output
       - name: Verify exact tested offline artifact, reports and package before release
         run: |
           expected=$(sha256sum build-output/LittleWorlds-16.0-offline.html | cut -d' ' -f1)
-          for suite in diveforecast nonogram rescue beacon rain landing swing skill synergy balance complete mastery current depth classic legacy390 legacy360 legacy1280 routeprogress; do
+          for suite in diveforecast nonogram rescue beacon rain landing swing skill synergy balance complete mastery current depth classic legacy390 legacy360 legacy1280 saveboundary; do
             test "$(cat "build-output/browser-$suite.sha256")" = "$expected"
           done
           python - <<'PY'
@@ -432,7 +432,7 @@ jobs:
           obj['route_streak_browser_checks']='passed: three source viewports and blocked-network offline; seeded route continuation, failed/terminal guards and real catalog launch'
           obj['route_reward_browser_checks']='passed: three source viewports and blocked-network offline; deterministic streak bonus and no-bonus guard'
           obj['route_receipt_browser_checks']='passed: three source viewports and blocked-network offline; streak reward receipt and persistence-safe result text'
-          obj['route_progress_browser_checks']='passed: real catalog launches and deterministic live progression checks, reward receipts, per-mode progress after reload, and blocked-network offline play'
+          obj['save_boundary_browser_checks']='passed: real catalog launch, invalid difficulty rejection, no NaN mutation, three viewports and blocked-network offline'
           obj['offline_sha256_cross_checked']=True
           p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
           PY
@@ -441,11 +441,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v16.0.0-preview.46 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v16.0.0-preview.47 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Preview tag already exists; refusing to overwrite.'
             exit 1
           fi
           python qa/release-assets.py paths > "$RUNNER_TEMP/release-assets.txt"
           mapfile -t assets < "$RUNNER_TEMP/release-assets.txt"
           test "${#assets[@]}" -gt 1
-          gh release create v16.0.0-preview.46 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 连胜进度修复（第四十六预览）" --notes-file docs/v16/release-notes-quality-route-progress.md "${assets[@]}"
+          gh release create v16.0.0-preview.47 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "16.0 · 快速存档边界修复（第四十七预览）" --notes-file docs/v16/release-notes-quality-save-boundary.md "${assets[@]}"

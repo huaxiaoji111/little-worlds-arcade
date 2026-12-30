@@ -29,7 +29,9 @@ function configure(api,p,scenario){
  api.seed=p?.type==='scenario'?p.seed:undefined;
 }
 function complete(stat,p,score,qualified,scenario){
- if(!stat||!p||!p.stage||qualified!==true||!Number.isFinite(score)||score<scenario(p.key,p.stage).goal)return false;
+ if(!stat||!p||!Object.hasOwn(BANDS,p.mode)||!Number.isInteger(p.stage)||p.stage<1||p.stage>FINAL_STAGE||qualified!==true||!Number.isFinite(score)||typeof scenario!=='function')return false;
+ const target=scenario(p.key,p.stage);
+ if(!target||!Number.isFinite(Number(target.goal))||score<target.goal)return false;
  const next=normalize(stat.quickClears);
  const bandEnd=BANDS[p.mode]+1;
  next[p.mode]=Math.max(next[p.mode],Math.min(p.stage,bandEnd));
