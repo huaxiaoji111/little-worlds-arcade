@@ -72,7 +72,7 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.da
 $('#game-search').addEventListener('input',e=>{search=e.target.value;renderCards()});
 $('#clear-search').onclick=()=>{search='';$('#game-search').value='';renderCards();$('#game-search').focus()};
 $('#game-sort').onchange=e=>{sorting=e.target.value;renderCards()};
-$('#random-game').onclick=()=>{let list=visibleGames();if(list.length){let fresh=list.filter(k=>!record.stats[k].played);if(filter==='unplayed'&&fresh.length)list=fresh;select(list[Math.floor(Math.random()*list.length)])}};
+$('#random-game').onclick=()=>{let list=visibleGames();if(list.length){let fresh=list.filter(k=>!record.stats[k].played);if(filter==='unplayed'&&fresh.length)list=fresh;const chosen=list[Math.floor(Math.random()*list.length)];select(chosen);catalogReturn=chosen}};
 const dlg=$('#record-dialog'),growth=$('#growth-dialog');
 function openDialog(d){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}
 function closeDialog(d){if(typeof d.close==='function')d.close();else d.removeAttribute('open')}
